@@ -27,18 +27,18 @@ window.ROBLE = {
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
-  // Pizzas recomendadas por invitado según cómo se sirvan
+  // Porciones por invitado según cómo se sirvan (1 pizza = 6 porciones)
   consumo: {
-    picoteo:   { nombre: 'Cóctel / picoteo',       pizzasPorPersona: 0.5 },
-    principal: { nombre: 'Comida principal',       pizzasPorPersona: 1 },
-    infantil:  { nombre: 'Cumpleaños infantil',    pizzasPorPersona: 0.5 }
+    picoteo:   { nombre: 'Cóctel / picoteo',       porcionesPorPersona: 3 },
+    principal: { nombre: 'Comida principal',       porcionesPorPersona: 4 },
+    infantil:  { nombre: 'Cumpleaños infantil',    porcionesPorPersona: 3 }
   }
 };
 
 window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 window.ROBLE.recomendar = (invitados, consumo) => {
   const c = window.ROBLE.consumo[consumo] || window.ROBLE.consumo.picoteo;
-  return Math.ceil(invitados * c.pizzasPorPersona);
+  return Math.ceil(invitados * c.porcionesPorPersona / window.ROBLE.porcionesPorPizza);
 };
 
 document.addEventListener('DOMContentLoaded', () => {

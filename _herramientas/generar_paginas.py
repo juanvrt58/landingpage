@@ -44,7 +44,7 @@ LANDINGS = [
     ('pizzas-por-mayor.html', 'Pizzas por mayor', 'Compra por cantidad a precio por unidad. 6 sabores para combinar.'),
     ('pizzas-eventos-corporativos.html', 'Eventos corporativos', 'After office, aniversarios, capacitaciones y fiestas de fin de año.'),
     ('pizzas-para-cumpleanos.html', 'Cumpleaños', 'Infantiles, de 15, de 50… calcula cuántas pizzas necesitas.'),
-    ('pizzas-con-horno-para-eventos.html', 'Con horno y pizzero', 'Llevamos el horno y una persona que hornea en tu evento.'),
+    ('pizzas-con-horno-para-eventos.html', 'Con horno y pizzero', 'Llevamos un horno industrial y una persona que hornea en tu evento.'),
 ]
 
 # ───────────────────────── piezas comunes ─────────────────────────
@@ -194,12 +194,12 @@ def plans(lead='', title='Dos formas de tener pizzas en tu evento', sub=None, al
         <article class="plan plan--dark fade-up">
           <span class="plan__badge">Todo incluido</span>
           <h3>Con horno y pizzero</h3>
-          <p>Llegamos con el horno y una persona que hornea y entrega las pizzas recién salidas durante tu evento.</p>
+          <p>Llegamos con un horno clásico industrial y una persona que hornea y entrega las pizzas recién salidas durante tu evento.</p>
           <div class="plan__price">{clp(P_SERV)}</div>
           <div class="plan__unit">por pizza · <strong>mínimo {MIN_SERV} pizzas</strong></div>
           <ul>
             <li>Pizzas rectangulares de 14×34 cm (≈6 porciones c/u)</li>
-            <li>Horno para hornear en el lugar</li>
+            <li>Horno clásico industrial en el lugar</li>
             <li>Una persona que hornea y sirve las pizzas</li>
             <li>Combina los sabores que quieras</li>
           </ul>
@@ -317,7 +317,7 @@ def calc(alt=False, default='picoteo'):
           <div class="field">
             <span class="label">¿Cómo se servirán las pizzas?</span>
             <div class="seg">{opt('picoteo', 'Cóctel / picoteo')}{opt('principal', 'Comida principal')}{opt('infantil', 'Cumpleaños infantil')}</div>
-            <span class="hint">Referencia: ½ pizza por persona en cóctel o infantil, 1 pizza por persona como comida principal.</span>
+            <span class="hint">Referencia: una persona come unas 4 porciones como comida principal (≈⅔ de pizza) y unas 3 en cóctel o cumpleaños infantil (½ pizza).</span>
           </div>
         </div>
         <div class="calc__result" aria-live="polite">
@@ -456,11 +456,11 @@ def write(path, content):
 
 FAQ_HOME = [
     ('¿Cuánto cuestan las pizzas para un evento?', f'Tenemos dos modalidades: con horno y pizzero a {clp(P_SERV)} por pizza (mínimo {MIN_SERV} pizzas), o pizzas selladas para que las hornees tú a {clp(P_SELL)} por pizza (mínimo {MIN_SELL}). Son precios referenciales: tras tu cotización agendamos una llamada para conocer el evento y darte recomendaciones.'),
-    ('¿Qué diferencia hay entre las dos modalidades?', 'Con horno y pizzero, llegamos a tu evento con el horno y una persona que hornea y entrega las pizzas recién salidas. Con pizzas selladas, recibes las pizzas congeladas y las horneas tú en 7 minutos; si no tienes horno, te lo podemos facilitar (se cotiza aparte).'),
-    ('¿Cuántas pizzas necesito para mi evento?', 'Como referencia, media pizza por persona si es cóctel, picoteo o cumpleaños infantil, y una pizza por persona si es la comida principal. Cada pizza de 14×34 cm rinde aproximadamente 6 porciones. En la llamada ajustamos la cantidad a tu evento.'),
+    ('¿Qué diferencia hay entre las dos modalidades?', 'Con horno y pizzero, llegamos a tu evento con un horno clásico industrial y una persona que hornea y entrega las pizzas recién salidas. Con pizzas selladas, recibes las pizzas congeladas y las horneas tú en 7 minutos; si no tienes horno, te lo podemos facilitar (se cotiza aparte).'),
+    ('¿Cuántas pizzas necesito para mi evento?', 'Cada pizza de 14×34 cm rinde 6 porciones y una persona come aproximadamente 4 cuando la pizza es la comida principal (≈⅔ de pizza por persona). Si es cóctel, picoteo o cumpleaños infantil, calcula unas 3 porciones (½ pizza) por persona. En la llamada ajustamos la cantidad a tu evento.'),
     ('¿Qué tamaño tienen las pizzas?', 'Son rectangulares de 14×34 cm, sin bordes, con masa esponjosa y crujiente. Rinden aproximadamente 6 porciones cada una.'),
     ('¿El precio de la cotización es el final?', 'No, es un precio referencial. Después de recibir tu cotización agendamos una llamada para conocer los detalles del evento (lugar, horarios, invitados) y confirmarte el valor final. Puede variar según la comuna o requerimientos especiales.'),
-    ('¿Cómo reservo mi fecha?', 'Con un anticipo del 40% del total. El saldo se paga antes del evento. Te recomendamos cotizar con al menos 2 semanas de anticipación.'),
+    ('¿Cómo reservo mi fecha?', 'Con un anticipo del 40% del total. El saldo se paga antes del evento. Puedes reservar con al menos 4 días de anticipación.'),
     ('¿En qué zonas trabajan?', 'En Santiago y la Región Metropolitana. Para otras zonas, escríbenos y lo conversamos.'),
 ]
 
@@ -542,8 +542,8 @@ landing('pizzas-para-eventos.html', 'Pizzas para eventos',
      product(), flavors(alt=True), calc(), steps(alt=True)],
     [('¿Cuánto cuestan las pizzas para un evento?', FAQ_HOME[0][1]),
      ('¿Cuántas pizzas necesito por persona?', FAQ_HOME[2][1]),
-     ('¿Qué incluye el servicio con horno y pizzero?', f'Las pizzas, el horno y una persona que las hornea y entrega recién salidas durante tu evento. El precio es {clp(P_SERV)} por pizza con un mínimo de {MIN_SERV} pizzas.'),
-     ('¿Con cuánta anticipación debo cotizar?', 'Recomendamos al menos 2 semanas antes, sobre todo en temporada alta (noviembre a enero). Igual escríbenos si tu evento es antes: revisamos disponibilidad.'),
+     ('¿Qué incluye el servicio con horno y pizzero?', f'Las pizzas, un horno clásico industrial y una persona que las hornea y entrega recién salidas durante tu evento. El precio es {clp(P_SERV)} por pizza con un mínimo de {MIN_SERV} pizzas.'),
+     ('¿Con cuánta anticipación debo cotizar?', 'Con al menos 4 días de anticipación. En temporada alta (noviembre a enero) conviene escribir antes para asegurar tu fecha.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para eventos en Santiago', 'Venta de pizzas para eventos por cantidad, con o sin horno y pizzero, en Santiago y la Región Metropolitana.')
 
@@ -568,9 +568,9 @@ landing('pizzas-eventos-masivos.html', 'Eventos masivos',
   </section>
 ''', plans(), steps(alt=True)],
     [('¿Pueden atender eventos de 500 o más personas?', 'Sí. Para eventos grandes planificamos en la llamada la cantidad de pizzas, hornos y personas necesarias según los horarios de tu evento, para mantener un ritmo constante de pizzas saliendo.'),
-     ('¿Cuántas pizzas necesito para 300 personas?', f'Como referencia, en formato cóctel unas 150 pizzas (≈900 porciones) y como comida principal unas 300. Con pizzas selladas serían aprox. {clp(150 * P_SELL)} y con horno y pizzero aprox. {clp(150 * P_SERV)} para el formato cóctel (precios referenciales).'),
+     ('¿Cuántas pizzas necesito para 300 personas?', f'Como referencia, en formato cóctel unas 150 pizzas (≈900 porciones) y como comida principal unas 200 (4 porciones por persona). Con pizzas selladas serían aprox. {clp(150 * P_SELL)} y con horno y pizzero aprox. {clp(150 * P_SERV)} para el formato cóctel (precios referenciales).'),
      ('¿Cuántos hornos se necesitan?', 'Depende de cuántas personas atiendas y en cuánto tiempo. Cada tanda está lista en unos 7 minutos; con esa base calculamos contigo los hornos necesarios en la llamada. Si compras pizzas selladas y no tienes hornos suficientes, te los podemos facilitar (se cotiza aparte).'),
-     ('¿Con cuánta anticipación debo reservar un evento masivo?', 'Mientras antes, mejor: idealmente 3 a 4 semanas para eventos de varios cientos de personas, así aseguramos stock, equipos y personal.'),
+     ('¿Con cuánta anticipación debo reservar un evento masivo?', 'Reservamos con al menos 4 días de anticipación. Para eventos de varios cientos de personas, mientras antes mejor: así aseguramos stock, hornos y personal.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para eventos masivos', 'Pizzas para ferias, colegios, empresas y eventos de cientos de personas en Santiago, con planificación de cantidades y hornos.',
     dict(title='Planifiquemos tu evento masivo', text='Cuéntanos cuántas personas esperas y en qué horario. Te enviamos una propuesta y lo afinamos en una llamada.'))
@@ -596,7 +596,7 @@ landing('pizzas-congeladas-para-eventos.html', 'Pizzas congeladas para eventos',
      flavors(alt=True)],
     [('¿En qué horno se pueden calentar?', 'En cualquier tipo de horno. Están listas en aproximadamente 7 minutos, hasta que el queso burbujee y la base quede crujiente. Te enviamos las indicaciones con tu pedido.'),
      ('¿Cuál es el pedido mínimo de pizzas congeladas?', f'{MIN_SELL} pizzas, a {clp(P_SELL)} cada una (precio referencial). Puedes repartirlas entre los 6 sabores.'),
-     ('¿Cuánto rinde cada pizza?', 'Cada pizza mide 14×34 cm y rinde aproximadamente 6 porciones. Para un cóctel calcula media pizza por persona.'),
+     ('¿Cuánto rinde cada pizza?', 'Cada pizza mide 14×34 cm y rinde 6 porciones. Una persona come unas 4 como comida principal y unas 3 en un cóctel.'),
      ('¿Cómo las mantengo hasta el evento?', 'Congeladas hasta el momento de hornear. Su formato plano y rectangular está pensado para optimizar el espacio en el congelador.'),
      ('¿Y si no tengo horno?', 'Te podemos facilitar hornos para tu evento; se cotiza aparte. También puedes elegir la modalidad con horno y pizzero.')],
     'Pizzas congeladas para eventos', 'Venta de pizzas congeladas y selladas para eventos, listas en 7 minutos en cualquier horno, con opción de facilitar hornos.',
@@ -699,11 +699,11 @@ landing('pizzas-con-horno-para-eventos.html', 'Con horno y pizzero',
     'Pizzas con Horno y Pizzero para tu Evento | $7.500 por pizza — Roble Pizzas',
     f'Servicio de pizzas con horno y pizzero para eventos en Santiago: llevamos el horno y una persona que hornea y sirve. {clp(P_SERV)} por pizza, mínimo {MIN_SERV}. También facilitamos hornos.',
     dict(eyebrow='Servicio con horno', h1='Pizzas con <em>horno y pizzero</em> en tu evento',
-         lead=f'Llevamos el horno y una persona que hornea y entrega las pizzas recién salidas. Tú te preocupas de tus invitados. {clp(P_SERV)} por pizza, mínimo {MIN_SERV}.',
+         lead=f'Llevamos un horno clásico industrial y una persona que hornea y entrega las pizzas recién salidas. Tú te preocupas de tus invitados. {clp(P_SERV)} por pizza, mínimo {MIN_SERV}.',
          image='manos-pizzas-ancho.webp', alt='Invitados sirviéndose pizza recién horneada en un evento',
-         modalidad='servicio', facts=(f'{clp(P_SERV)} por pizza', 'Horno incluido', 'Una persona horneando')),
+         modalidad='servicio', facts=(f'{clp(P_SERV)} por pizza', 'Horno industrial incluido', 'Una persona horneando')),
     [text_section('Qué incluye', 'Todo lo necesario para que salgan pizzas calientes', f'''
-          <ul class="checklist"><li><strong>Las pizzas</strong> que elijas, repartidas entre los 6 sabores.</li><li><strong>El horno</strong> para hornear en el lugar del evento.</li><li><strong>Una persona</strong> que hornea, corta y entrega las pizzas durante el servicio.</li></ul>
+          <ul class="checklist"><li><strong>Las pizzas</strong> que elijas, repartidas entre los 6 sabores.</li><li><strong>Un horno clásico industrial</strong> para hornear en el lugar del evento.</li><li><strong>Una persona</strong> que hornea, corta y entrega las pizzas durante el servicio.</li></ul>
           <p>El precio es de <strong>{clp(P_SERV)} por pizza</strong> con un mínimo de {MIN_SERV} pizzas. Es referencial: en la llamada revisamos el lugar, los horarios y la cantidad de invitados para confirmarte el valor final.</p>''',
           image='pizza-pepperoni-pollo-bbq.webp', alt='Pizzas recién horneadas listas para servir', alt_bg=True),
      f'''
@@ -721,7 +721,7 @@ landing('pizzas-con-horno-para-eventos.html', 'Con horno y pizzero',
 ''', text_section('Solo hornos', '¿Ya tienes las pizzas y te faltan hornos?', '''
           <p>Si compras <a href="pizzas-congeladas-para-eventos.html" style="color:var(--tomato);font-weight:700">pizzas selladas</a> y prefieres hornearlas tú o tu equipo, también te podemos <strong>facilitar hornos</strong> para el evento. Se cotiza aparte según cantidad de hornos y fechas.</p>''', alt_bg=True),
      plans(), flavors(alt=True)],
-    [('¿Qué incluye el servicio con horno y pizzero?', f'Las pizzas, el horno y una persona que hornea y entrega las pizzas durante tu evento. {clp(P_SERV)} por pizza, mínimo {MIN_SERV} (precio referencial).'),
+    [('¿Qué incluye el servicio con horno y pizzero?', f'Las pizzas, un horno clásico industrial y una persona que hornea y entrega las pizzas durante tu evento. {clp(P_SERV)} por pizza, mínimo {MIN_SERV} (precio referencial).'),
      ('¿Pueden facilitarme solo el horno?', 'Sí, para pedidos de pizzas selladas podemos facilitar hornos. Se cotiza aparte según la cantidad y las fechas.'),
      ('¿Qué necesito tener en el lugar?', 'Lo revisamos en la llamada según el lugar del evento: espacio para el horno, acceso y horarios. Así llegamos preparados.'),
      ('¿Cuánto demora cada pizza?', 'Aproximadamente 7 minutos por tanda, por eso el servicio mantiene un ritmo constante de pizzas saliendo.'),
@@ -846,7 +846,7 @@ cot = head('Cotizar Pizzas para tu Evento — Roble Pizzas',
           <div class="q-step"><div class="q-step__n">1</div><h2>¿Cómo quieres tus pizzas?</h2></div>
           <div class="q-modes">
             <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
-              <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">{clp(P_SERV)} / pizza · mín. {MIN_SERV}</div><div class="q-mode__desc">Llevamos el horno y una persona que hornea y sirve en tu evento.</div></div></label>
+              <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">{clp(P_SERV)} / pizza · mín. {MIN_SERV}</div><div class="q-mode__desc">Llevamos un horno industrial y una persona que hornea y sirve en tu evento.</div></div></label>
             <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
               <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">{clp(P_SELL)} / pizza · mín. {MIN_SELL}</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno.</div></div></label>
           </div>
