@@ -1,777 +1,235 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cotizar Evento — Roble Pizzas</title>
-  <meta name="description" content="Cotiza tu evento con Roble Pizzas. Pizzería napolitana móvil para matrimonios, cumpleaños, eventos corporativos y más." />
-  <link rel="stylesheet" href="style.css" />
-   <!-- ══ FAVICONS ══ -->
-  <link rel="icon" href="/favicon.png" sizes="any" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/site.webmanifest" />
-  <style>
-    .cotizador-layout {
-      display: grid;
-      grid-template-columns: 1fr 360px;
-      gap: 3rem;
-      align-items: start;
-    }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotizar Pizzas para tu Evento — Roble Pizzas</title>
+  <meta name="description" content="Cotiza pizzas para tu evento en línea: elige modalidad, cantidad y sabores, ve el precio referencial al instante y envíalo por WhatsApp.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#F7F2EA">
+  <meta name="geo.region" content="CL-RM">
+  <meta name="geo.placename" content="Santiago, Chile">
+  <link rel="canonical" href="https://roblepizzas.cl/cotizar.html">
 
-    .step-label {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .step-label__num {
-      width: 34px; height: 34px;
-      background: var(--acento);
-      color: var(--blanco);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.8rem; font-weight: 700;
-      flex-shrink: 0;
-    }
-    .step-label h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--texto);
-    }
-    .step-label__line {
-      flex: 1; height: 1px;
-      background: linear-gradient(90deg, var(--borde), transparent);
-    }
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
 
-    .form-card {
-      background: var(--blanco);
-      border-radius: 10px;
-      padding: 2.2rem;
-      margin-bottom: 2rem;
-      border: 1px solid var(--borde);
-      box-shadow: 0 2px 20px rgba(26,16,8,0.07);
-    }
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="Roble Pizzas">
+  <meta property="og:title" content="Cotizar Pizzas para tu Evento — Roble Pizzas">
+  <meta property="og:description" content="Cotiza pizzas para tu evento en línea: elige modalidad, cantidad y sabores, ve el precio referencial al instante y envíalo por WhatsApp.">
+  <meta property="og:url" content="https://roblepizzas.cl/cotizar.html">
+  <meta property="og:image" content="https://roblepizzas.cl/img/og-roble-pizzas.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
-    .form-grid .full { grid-column: 1 / -1; }
-
-    .field { display: flex; flex-direction: column; gap: 0.4rem; }
-    .field label {
-      font-size: 0.7rem; font-weight: 700;
-      letter-spacing: 0.15em; text-transform: uppercase;
-      color: var(--texto-suave);
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://roblepizzas.cl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cotizar",
+      "item": "https://roblepizzas.cl/cotizar.html"
     }
-    .field input, .field select, .field textarea {
-      border: 1.5px solid var(--borde);
-      border-radius: 6px;
-      padding: 0.75rem 1rem;
-      font-family: 'Lato', sans-serif;
-      font-size: 0.92rem;
-      color: var(--texto);
-      background: var(--fondo);
-      transition: var(--transicion);
-      outline: none;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--acento);
-      background: var(--blanco);
-      box-shadow: 0 0 0 3px rgba(200,96,26,0.1);
-    }
-    .field textarea { resize: vertical; min-height: 90px; }
-    .field .hint { font-size: 0.72rem; color: #a08060; font-style: italic; }
-
-    .pizzas-bar {
-      background: linear-gradient(135deg, var(--acento) 0%, #a84d14 100%);
-      border-radius: 8px;
-      padding: 1.2rem 1.6rem;
-      display: flex; align-items: center; gap: 1rem;
-      margin-bottom: 1.5rem;
-      color: var(--blanco);
-    }
-    .pizzas-bar__num {
-      font-family: 'Playfair Display', serif;
-      font-size: 3rem; font-weight: 900; line-height: 1; flex-shrink: 0;
-    }
-    .pizzas-bar__info { flex: 1; }
-    .pizzas-bar__info strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
-    .pizzas-bar__info small  { font-size: 0.75rem; opacity: 0.8; }
-    .cortesia-badge {
-      background: rgba(255,255,255,0.2);
-      border: 1px solid rgba(255,255,255,0.3);
-      padding: 0.3rem 0.8rem; border-radius: 20px;
-      font-size: 0.72rem; font-weight: 700; white-space: nowrap;
-    }
-
-    .pizza-row {
-      display: grid;
-      grid-template-columns: 48px 1fr 130px;
-      align-items: center; gap: 1rem;
-      padding: 1rem 0;
-      border-bottom: 1px dashed var(--borde);
-    }
-    .pizza-row:last-child { border-bottom: none; }
-    .pizza-emoji {
-      width: 48px; height: 48px;
-      background: var(--fondo-alt); border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem;
-      border: 2px solid var(--borde); flex-shrink: 0;
-    }
-    .pizza-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 1rem; font-weight: 700; color: var(--texto); margin-bottom: 2px;
-    }
-    .pizza-desc { font-size: 0.75rem; color: var(--texto-suave); line-height: 1.4; }
-
-    .qty-control {
-      display: flex; align-items: center;
-      border: 1.5px solid var(--borde); border-radius: 8px;
-      overflow: hidden; background: var(--fondo);
-    }
-    .qty-control button {
-      width: 34px; height: 40px; border: none; background: transparent;
-      cursor: pointer; font-size: 1.1rem; color: var(--acento);
-      transition: background 0.15s; font-weight: 700;
-    }
-    .qty-control button:hover { background: var(--fondo-alt); }
-    .qty-control input {
-      width: 48px; height: 40px; border: none;
-      border-left: 1px solid var(--borde); border-right: 1px solid var(--borde);
-      border-radius: 0; text-align: center;
-      font-size: 0.95rem; font-weight: 700;
-      background: var(--blanco); color: var(--texto); padding: 0; outline: none; box-shadow: none;
-    }
-
-    .qty-display {
-      min-width: 48px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Playfair Display', serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--acento);
-      background: var(--fondo-alt);
-      border: 1.5px solid var(--borde);
-      border-radius: 8px;
-      padding: 0 0.75rem;
-    }
-
-    .warning-bar {
-      background: #fff3cd; border: 1px solid #ffc107;
-      border-radius: 6px; padding: 0.7rem 1rem;
-      font-size: 0.82rem; color: #856404;
-      display: none; margin-top: 1rem;
-    }
-    .warning-bar.show { display: block; }
-
-    .sidebar-sticky { position: sticky; top: 100px; }
-
-    .resumen-card {
-      background: #0D0804; border-radius: 12px; padding: 2rem;
-      color: var(--blanco); border: 1px solid rgba(200,96,26,0.2);
-    }
-    .resumen-card h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.5rem; font-weight: 700; color: var(--acento); margin-bottom: 0.2rem;
-    }
-    .resumen-subtitle {
-      font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
-      color: rgba(253,250,246,0.35); margin-bottom: 1.5rem; padding-bottom: 1.2rem;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .res-row {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      gap: 0.5rem; padding: 0.6rem 0;
-      border-bottom: 1px dashed rgba(255,255,255,0.06);
-    }
-    .res-row:last-of-type { border-bottom: none; }
-    .res-row .res-label {
-      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
-      color: rgba(253,250,246,0.4); flex-shrink: 0; padding-top: 2px;
-    }
-    .res-row .res-value { font-size: 0.88rem; font-weight: 700; color: var(--blanco); text-align: right; }
-    .res-row .res-value.accent { color: var(--acento); }
-
-    .divider-orange {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--acento), transparent);
-      margin: 1.2rem 0;
-    }
-
-    .total-block {
-      background: rgba(200,96,26,0.1); border: 1px solid rgba(200,96,26,0.25);
-      border-radius: 10px; padding: 1.2rem; text-align: center; margin-top: 1rem;
-    }
-    .total-block .total-label {
-      font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase;
-      color: rgba(253,250,246,0.4); margin-bottom: 0.3rem;
-    }
-    .total-block .total-value {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.4rem; font-weight: 900; color: var(--acento); line-height: 1;
-    }
-    .total-block .total-sub { font-size: 0.65rem; color: rgba(253,250,246,0.3); margin-top: 0.2rem; }
-
-    .anticipo-block {
-      background: rgba(255,255,255,0.05); border-radius: 8px; padding: 1rem; margin-top: 0.8rem;
-    }
-    .anticipo-block .ant-label {
-      font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
-      color: rgba(253,250,246,0.4); margin-bottom: 0.5rem;
-    }
-    .anticipo-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-    .anticipo-row .ant-val {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.4rem; font-weight: 700; color: rgba(253,250,246,0.85);
-    }
-    .anticipo-row .ant-pct {
-      font-size: 0.7rem; background: rgba(200,96,26,0.25);
-      color: var(--acento); padding: 0.2rem 0.5rem; border-radius: 20px; font-weight: 700;
-    }
-    .saldo-row {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 0.6rem; padding-top: 0.6rem;
-      border-top: 1px dashed rgba(255,255,255,0.08);
-    }
-    .saldo-row .saldo-label { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(253,250,246,0.3); }
-    .saldo-row .saldo-val  { font-size: 1rem; font-weight: 700; color: rgba(253,250,246,0.55); }
-
-    .res-disclaimer {
-      font-size: 0.7rem; color: rgba(253,250,246,0.25);
-      font-style: italic; line-height: 1.5; margin-top: 0.8rem;
-    }
-
-    .btn-wsp {
-      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
-      width: 100%; margin-top: 1.4rem; padding: 1rem;
-      background: #25D366; color: white; border: none; border-radius: 8px;
-      font-family: 'Lato', sans-serif; font-size: 0.88rem; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      cursor: pointer; text-decoration: none;
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 4px 20px rgba(37,211,102,0.25);
-    }
-    .btn-wsp:hover {
-      background: #1ebe5d; transform: translateY(-2px);
-      box-shadow: 0 6px 28px rgba(37,211,102,0.4);
-    }
-    .btn-wsp:active { transform: translateY(0); }
-    .wsp-icon { width: 20px; height: 20px; flex-shrink: 0; }
-
-    .empty-ph {
-      text-align: center; padding: 2rem; color: var(--texto-suave); font-size: 0.88rem;
-    }
-    .empty-ph .ep-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
-
-    @media (max-width: 960px) {
-      .cotizador-layout { grid-template-columns: 1fr; }
-      .sidebar-sticky { position: static; }
-      .form-grid { grid-template-columns: 1fr; }
-      .form-grid .full { grid-column: 1; }
-    }
-    @media (max-width: 520px) {
-      .pizza-row { grid-template-columns: 40px 1fr 110px; gap: 0.6rem; }
-      .form-card { padding: 1.4rem; }
-      .resumen-card { padding: 1.4rem; }
-    }
-    .nav.scrolled {
-  background: #0D0804; /* fondo negro/café oscuro */
-  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  ]
 }
-  </style>
+  </script>
 </head>
-<body>
-
-  <!-- NAV -->
-  <!-- NAV -->
-  <nav class="nav">
+<body class="has-mobilebar">
+  <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
-      <a href="index.html" class="nav__logo">
-        <img src="favicon.png" alt="Roble Pizzas" style="height:52px;width:auto;display:block;border-radius: 180%;" />
+      <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
+        <img src="/img/logo-roble-pizzas.webp" alt="" width="48" height="48">
+        <span class="nav__logo-text">Roble Pizzas<small>Pizzas para eventos</small></span>
       </a>
       <ul class="nav__links">
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="nosotros.html">Nosotros</a></li>
-        <li><a href="archivo.html">Galería</a></li>
-        <li><a href="cotizar.html" class="btn btn-primary nav__cta">Cotizar evento</a></li>
+        <li><a href="/">Inicio</a></li><li><a href="/#modalidades">Modalidades</a></li><li><a href="/#sabores">Sabores</a></li><li><a href="/nosotros.html">Nosotros</a></li><li><a href="/archivo.html">Galería</a></li>
+        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar ahora</a></li>
       </ul>
-      <button class="hamburger" aria-label="Menú">
-        <span></span><span></span><span></span>
-      </button>
+      <button class="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </nav>
 
+  <header class="q-header">
+    <div class="container fade-up">
+      <span class="eyebrow">Cotizador</span>
+      <h1>Cotiza tus pizzas</h1>
+      <p>Elige modalidad, cantidad y sabores. Ves el precio referencial al instante y nos lo envías por WhatsApp.</p>
+    </div>
+  </header>
 
-  <!-- PAGE HEADER -->
-  <section class="page-header">
-    <div class="container">
-      <span class="eyebrow" style="color:var(--acento);">Sin compromiso · Respuesta en 24h</span>
-      <h1>Cotiza tu Evento</h1>
-      <p>Completa el formulario, ve el precio en tiempo real y envíame todo directo por WhatsApp.</p>
+  <section class="section" style="padding-top:16px">
+    <div class="container q-layout">
+      <form id="q-form" novalidate onsubmit="return false">
+
+        <div class="q-card">
+          <div class="q-step"><div class="q-step__n">1</div><h2>¿Cómo quieres tus pizzas?</h2></div>
+          <div class="q-modes">
+            <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
+              <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">$7.500 / pizza · mín. 35</div><div class="q-mode__desc">Llevamos el horno y una persona que hornea y sirve en tu evento.</div></div></label>
+            <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
+              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$6.700 / pizza · mín. 25</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno.</div></div></label>
+          </div>
+          <label class="q-check" id="horno-wrap" hidden><input type="checkbox" id="horno"><div><strong>Necesito que me faciliten horno(s)</strong><span>Lo cotizamos aparte en la llamada, según cantidad y fechas.</span></div></label>
+        </div>
+
+        <div class="q-card">
+          <div class="q-step"><div class="q-step__n">2</div><h2>Tu evento</h2></div>
+          <div class="q-grid">
+            <div class="field full"><label for="nombre">Nombre *</label><input id="nombre" autocomplete="name" placeholder="Ej: María González"></div>
+            <div class="field"><label for="telefono">Teléfono *</label><input id="telefono" type="tel" autocomplete="tel" placeholder="+56 9 XXXX XXXX"></div>
+            <div class="field"><label for="tipo">Tipo de evento</label>
+              <select id="tipo"><option value="">Selecciona…</option><option>Cumpleaños</option><option>Cumpleaños infantil</option><option>Matrimonio</option><option>Evento corporativo</option><option>Colegio / centro de padres</option><option>Evento masivo / feria</option><option>Graduación</option><option>Fiesta familiar</option><option>Otro</option></select></div>
+            <div class="field"><label for="fecha">Fecha del evento</label><input id="fecha" type="date"></div>
+            <div class="field"><label for="invitados">Número de invitados *</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
+            <div class="field full"><span class="label">¿Cómo se servirán las pizzas?</span>
+              <div class="seg">
+                <label><input type="radio" name="consumo" value="picoteo" checked><span>Cóctel / picoteo</span></label>
+                <label><input type="radio" name="consumo" value="principal"><span>Comida principal</span></label>
+                <label><input type="radio" name="consumo" value="infantil"><span>Cumpleaños infantil</span></label>
+              </div></div>
+            <div class="field"><label for="comuna">Comuna *</label><input id="comuna" autocomplete="address-level2" placeholder="Ej: Ñuñoa"></div>
+            <div class="field"><label for="direccion">Dirección del evento</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-step"><div class="q-step__n">3</div><h2>Cantidad de pizzas</h2></div>
+          <div class="q-qty">
+            <div class="stepper" id="qty-stepper"><button type="button" data-d="-1" aria-label="Una pizza menos">−</button><input type="number" id="qty" inputmode="numeric" aria-label="Cantidad total de pizzas"><button type="button" data-d="1" aria-label="Una pizza más">+</button></div>
+            <div class="q-reco" id="reco">Ingresa tus invitados y te recomendamos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.</div>
+          </div>
+          <div class="q-warning" id="qty-warn"></div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-step"><div class="q-step__n">4</div><h2>Sabores</h2></div>
+          <div class="q-flavor-status" id="flv-status"></div>
+          <div id="flv-list">
+            <div class="q-flavor" data-i="0">
+              <div class="q-flavor__img"><img src="/img/sabor-pepperoni.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Pepperoni</div><div class="q-flavor__desc">Queso y pepperoni en abundancia. La clásica que no puede faltar en ningún evento.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Pepperoni">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Pepperoni"><button type="button" data-d="1" aria-label="Agregar una Pepperoni">+</button></div>
+            </div>
+            <div class="q-flavor" data-i="1">
+              <div class="q-flavor__img"><img src="/img/sabor-pollo-bbq.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Pollo BBQ</div><div class="q-flavor__desc">Pollo desmenuzado con salsa barbecue sobre queso gratinado.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Pollo BBQ">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Pollo BBQ"><button type="button" data-d="1" aria-label="Agregar una Pollo BBQ">+</button></div>
+            </div>
+            <div class="q-flavor" data-i="2">
+              <div class="q-flavor__img"><img src="/img/sabor-mechada.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Mechada</div><div class="q-flavor__desc">Carne mechada acompañada con cebolla crispy.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Mechada">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Mechada"><button type="button" data-d="1" aria-label="Agregar una Mechada">+</button></div>
+            </div>
+            <div class="q-flavor" data-i="3">
+              <div class="q-flavor__img"><img src="/img/sabor-capresse.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Capresse</div><div class="q-flavor__desc">Pesto y tomate deshidratado sobre queso gratinado.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Capresse">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Capresse"><button type="button" data-d="1" aria-label="Agregar una Capresse">+</button></div>
+            </div>
+            <div class="q-flavor" data-i="4">
+              <div class="q-flavor__img"><img src="/img/sabor-vegetariana.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Vegetariana</div><div class="q-flavor__desc">Tomate deshidratado, alcachofa, champiñón y aceitunas.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Vegetariana">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Vegetariana"><button type="button" data-d="1" aria-label="Agregar una Vegetariana">+</button></div>
+            </div>
+            <div class="q-flavor" data-i="5">
+              <div class="q-flavor__img"><img src="/img/sabor-queso.webp" alt="" loading="lazy"></div>
+              <div><div class="q-flavor__name">Queso</div><div class="q-flavor__desc">Queso gratinado, simple y perfecta para los más chicos.</div></div>
+              <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Queso">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Queso"><button type="button" data-d="1" aria-label="Agregar una Queso">+</button></div>
+            </div>
+          </div>
+          <label class="q-check"><input type="checkbox" id="flv-skip"><div><strong>Prefiero que me recomienden los sabores</strong><span>Lo vemos juntos en la llamada.</span></div></label>
+        </div>
+
+        <div class="q-card">
+          <div class="q-step"><div class="q-step__n">5</div><h2>Para la llamada</h2></div>
+          <div class="q-grid">
+            <div class="field"><label for="horario">¿Cuándo prefieres que te llamemos?</label>
+              <select id="horario"><option>Cualquier horario</option><option>Mañana (9:00 – 13:00)</option><option>Tarde (14:00 – 18:00)</option><option>Después de las 18:00</option></select></div>
+            <div class="field full"><label for="comentarios">Comentarios</label><textarea id="comentarios" placeholder="Horario del evento, restricciones alimentarias, si el lugar tiene horno, estacionamiento…"></textarea></div>
+          </div>
+        </div>
+      </form>
+
+      <aside class="q-sticky" id="resumen">
+        <div class="q-summary">
+          <h3>Tu cotización</h3>
+          <div class="q-summary__sub">Se actualiza en tiempo real</div>
+          <div class="q-row"><span>Modalidad</span><span id="r-mod">—</span></div>
+          <div class="q-row"><span>Evento</span><span id="r-evento">—</span></div>
+          <div class="q-row"><span>Fecha</span><span id="r-fecha">—</span></div>
+          <div class="q-row"><span>Comuna</span><span id="r-comuna">—</span></div>
+          <div class="q-row"><span>Invitados</span><span id="r-inv">—</span></div>
+          <div class="q-row"><span>Pizzas</span><span id="r-qty" class="accent">—</span></div>
+          <div class="q-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
+          <div class="q-row" id="r-horno-row" hidden><span>Horno</span><span>A cotizar en la llamada</span></div>
+          <div class="q-total"><div class="q-total__label">Total referencial</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
+          <div class="q-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
+          <p class="q-disclaimer"><strong>Precio referencial.</strong> Al recibir tu cotización agendamos una llamada para conocer los detalles de tu evento y darte recomendaciones. El total puede variar según comuna y requerimientos especiales.</p>
+          <button type="button" class="btn btn-wsp" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Enviar por WhatsApp</button>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <!-- COTIZADOR -->
-  <section class="section">
-    <div class="container">
-      <div class="cotizador-layout">
+  <div class="q-mobilebar" aria-hidden="true"><div><small>Total referencial</small><strong id="m-total">$—</strong></div><a href="#resumen" class="btn btn-primary">Ver y enviar</a></div>
 
-        <!-- COLUMNA PRINCIPAL -->
-        <div>
-
-          <!-- PASO 1 -->
-          <div class="step-label">
-            <div class="step-label__num">1</div>
-            <h2>Datos del Evento</h2>
-            <div class="step-label__line"></div>
-          </div>
-          <div class="form-card">
-            <div class="form-grid">
-              <div class="field full">
-                <label>Nombre completo *</label>
-                <input type="text" id="nombre" placeholder="Ej: María González" oninput="actualizarResumen()" />
-              </div>
-              <div class="field">
-                <label>Tipo de evento *</label>
-                <select id="tipo" onchange="actualizarResumen()">
-                  <option value="" disabled selected>Selecciona...</option>
-                  <option>Matrimonio</option>
-                  <option>Cumpleaños</option>
-                  <option>Evento corporativo</option>
-                  <option>Graduación</option>
-                  <option>Aniversario</option>
-                  <option>Fiesta familiar</option>
-                  <option>Otro</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Cantidad de invitados *</label>
-                <input type="number" id="invitados" placeholder="Ej: 40" min="15" max="500" oninput="actualizarPizzas()" />
-                <span class="hint">Mínimo 15 personas</span>
-              </div>
-              <div class="field">
-                <label>Fecha del evento</label>
-                <input type="date" id="fecha" oninput="actualizarResumen()" />
-              </div>
-              <div class="field">
-  <label>Hora de la primera pizza *</label>
-  <input type="time" id="horaPrimeraPizza" oninput="actualizarResumen()" />
-  <span class="hint">La hora en que quieres que salga la primera pizza.</span>
-</div>
-              <div class="field">
-                <label>Teléfono de contacto *</label>
-                <input type="tel" id="telefono" placeholder="+56 9 XXXX XXXX" oninput="actualizarResumen()" />
-              </div>
-              <div class="field full">
-                <label>Dirección del evento *</label>
-                <input type="text" id="direccion" placeholder="Calle, número, depto..." oninput="actualizarResumen()" />
-              </div>
-              <div class="field">
-                <label>Comuna / Ciudad *</label>
-                <input type="text" id="comuna" placeholder="Ej: Las Condes" oninput="actualizarResumen()" />
-              </div>
-            </div>
-          </div>
-
-          <!-- PASO 2 -->
-          <div class="step-label">
-            <div class="step-label__num">2</div>
-            <h2>Distribución de Pizzas</h2>
-            <div class="step-label__line"></div>
-          </div>
-
-          <div id="pizzas-bar" class="pizzas-bar" style="display:none;">
-            <div class="pizzas-bar__num" id="num-pizzas-bar">0 Pizzas</div>
-            <div class="pizzas-bar__info">
-              <strong id="pizzas-bar-titulo">Referencia de pizzas</strong>
-              <small>Distribución de referencia · El servicio es ilimitado ♾️</small>
-            </div>
-            <div class="cortesia-badge">♾️ Pizzas ilimitadas</div>
-          </div>
-
-          <div id="pizzas-placeholder" class="form-card">
-            <div class="empty-ph">
-              <div class="ep-icon">🍕</div>
-              Ingresa la cantidad de invitados para ver la distribución de pizzas recomendada.
-            </div>
-          </div>
-
-          <!-- PASO 3 -->
-          <div class="step-label">
-            <div class="step-label__num">3</div>
-            <h2>Elige tu Menú</h2>
-            <div class="step-label__line"></div>
-          </div>
-          <div class="form-card" id="menu-card">
-            <div id="menu-container">
-              <div class="empty-ph">
-                <div class="ep-icon">🌿</div>
-                Ingresa la cantidad de invitados para ver la distribución de referencia.
-              </div>
-            </div>
-            <div id="ilimitado-note" style="display:none;margin-top:1.2rem;padding:1rem 1.2rem;background:linear-gradient(135deg,rgba(200,96,26,0.08),rgba(200,96,26,0.04));border:1px solid rgba(200,96,26,0.2);border-radius:8px;">
-              <p style="font-size:0.82rem;color:var(--texto-suave);margin:0;max-width:none;">
-                🔥 <strong style="color:var(--texto);">Las pizzas son ilimitadas.</strong> Esta distribución es una referencia calculada para que todos coman bien. Si tus invitados quieren más, siempre tenemos pizzas saliendo del horno.
-              </p>
-            </div>
-          </div>
-
-          <!-- PASO 4 -->
-          <div class="step-label">
-            <div class="step-label__num">4</div>
-            <h2>Comentarios Adicionales</h2>
-            <div class="step-label__line"></div>
-          </div>
-          <div class="form-card">
-            <div class="field">
-              <label>Solicitudes especiales</label>
-              <textarea id="comentarios"
-                placeholder="¿Alergias o restricciones alimentarias? ¿Horario de llegada preferido? ¿Necesitas más pizzas de algún tipo? Cuéntame todo."
-                oninput="actualizarResumen()"></textarea>
-              <span class="hint">El mínimo calculado no puede reducirse. Puedes pedir pizzas adicionales aquí.</span>
-            </div>
-          </div>
-
-        </div><!-- /columna principal -->
-
-        <!-- SIDEBAR -->
-        <div class="sidebar-sticky">
-          <div class="resumen-card">
-            <h3>Resumen</h3>
-            <div class="resumen-subtitle">Tu cotización en tiempo real</div>
-
-            <div class="res-row">
-              <span class="res-label">Cliente</span>
-              <span class="res-value" id="res-nombre">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Evento</span>
-              <span class="res-value" id="res-tipo">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Fecha</span>
-              <span class="res-value" id="res-fecha">—</span>
-            </div>
-            <div class="res-row">
-  <span class="res-label">Primera pizza</span>
-  <span class="res-value" id="res-hora-primera-pizza">—</span>
-</div>
-            <div class="res-row">
-              <span class="res-label">Lugar</span>
-              <span class="res-value" id="res-comuna">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Invitados</span>
-              <span class="res-value accent" id="res-invitados">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Pizzas mínimas</span>
-              <span class="res-value accent" id="res-pizzas">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Servicio</span>
-              <span class="res-value" id="res-pedazos">—</span>
-            </div>
-            <div class="res-row">
-              <span class="res-label">Precio / persona</span>
-              <span class="res-value" id="res-precio-pp">—</span>
-            </div>
-
-            <div class="divider-orange"></div>
-
-            <div class="total-block">
-              <div class="total-label">Total estimado</div>
-              <div class="total-value" id="res-total">$—</div>
-              <div class="total-sub">Servicio 3 horas · Todo incluido</div>
-            </div>
-
-            <div class="anticipo-block">
-              <div class="ant-label">Desglose de pago</div>
-              <div class="anticipo-row">
-                <div>
-                  <div style="font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(253,250,246,0.35);margin-bottom:2px;">Anticipo para confirmar</div>
-                  <div class="ant-val" id="res-anticipo">$—</div>
-                </div>
-                <div class="ant-pct">40%</div>
-              </div>
-              <div class="saldo-row">
-                <span class="saldo-label">Saldo restante (60%)</span>
-                <span class="saldo-val" id="res-resto">$—</span>
-              </div>
-            </div>
-
-            <p class="res-disclaimer">
-              * El total puede variar por distancia u otros costos adicionales no considerados en esta cotización inicial.
-            </p>
-
-            <a href="#" class="btn-wsp" onclick="enviarWsp(event)">
-              <svg class="wsp-icon" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-              </svg>
-              Enviar por WhatsApp
-            </a>
-          </div>
-        </div><!-- /sidebar -->
-
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
       <div class="footer__grid">
         <div>
-          <div class="footer__brand-name">Roble Pizzas</div>
-          <div class="footer__brand-sub">Pizzería Napolitana para Eventos</div>
-          <p class="footer__desc">Pizza artesanal en vivo para tu celebración. Masa de fermentación lenta, ingredientes premium y el sabor único del roble.</p>
+          <div class="footer__brand"><img src="/img/logo-roble-pizzas.webp" alt="" width="52" height="52" loading="lazy"><strong>Roble Pizzas</strong></div>
+          <p>Pizzas para eventos en Santiago, vendidas por cantidad. Con horno y pizzero en tu evento, o selladas para que las hornees tú.</p>
+        </div>
+        <div>
+          <h4>Servicios</h4>
+          <ul><li><a href="/pizzas-para-eventos/">Pizzas para eventos</a></li><li><a href="/pizzas-eventos-masivos/">Eventos masivos</a></li><li><a href="/pizzas-congeladas-para-eventos/">Pizzas congeladas</a></li><li><a href="/pizzas-por-mayor/">Pizzas por mayor</a></li><li><a href="/pizzas-eventos-corporativos/">Eventos corporativos</a></li><li><a href="/pizzas-para-cumpleanos/">Cumpleaños</a></li><li><a href="/pizzas-con-horno-para-eventos/">Con horno y pizzero</a></li></ul>
         </div>
         <div>
           <h4>Navegar</h4>
           <ul>
-            <li><a href="index.html">Inicio</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="archivo.html">Galería</a></li>
-            <li><a href="cotizar.html">Cotizar evento</a></li>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/#sabores">Sabores</a></li>
+            <li><a href="/nosotros.html">Nosotros</a></li>
+            <li><a href="/archivo.html">Galería</a></li>
+            <li><a href="/cotizar.html">Cotizar</a></li>
           </ul>
         </div>
         <div>
           <h4>Contacto</h4>
-          <div class="footer__contact-item">📞 <span>+56 9 9199 9301</span></div>
-          <div class="footer__contact-item">🌐 <a href="https://www.jvialeventos.cl" style="color:rgba(253,250,246,0.55);">jvialeventos.cl</a></div>
-          <div class="footer__contact-item" style="margin-top:0.5rem;">👨‍🍳 <span>Juan Vial — Dueño & Pizzaiolo</span></div>
+          <ul>
+            <li><a href="https://wa.me/56991999301" target="_blank" rel="noopener">WhatsApp +56 9 9199 9301</a></li>
+            <li><a href="tel:+56991999301">Llamar +56 9 9199 9301</a></li>
+            <li><a href="https://www.instagram.com/roblepizzas" target="_blank" rel="noopener">Instagram @roblepizzas</a></li>
+            <li>Santiago y Región Metropolitana</li>
+          </ul>
         </div>
       </div>
       <div class="footer__bottom">
-        <span>© 2024 Roble Pizzas. Todos los derechos reservados.</span>
-        <span>Hecho con 🔥 en Santiago, Chile</span>
+        <span>© 2026 Roble Pizzas · Juan Vial</span>
+        <span>Precios referenciales en pesos chilenos (CLP)</span>
       </div>
     </div>
   </footer>
-<script>
-  /* ================================================================
-    ROBLE PIZZAS — Cotizador (mínimo $280.000 para 15–20 invitados)
-     Emojis en el menú, "min" en precio por persona cuando aplica mínimo
-  ================================================================ */
 
-  const PIZZAS_MENU = [
-    { emoji: '🍕', nombre: 'La Clásica Pepperoni',  desc: 'Salsa italiana, mozzarella premium, pepperoni artesanal' },
-    { emoji: '🌿', nombre: 'Margherita',             desc: 'Base napolitana, albahaca fresca, aceite de oliva virgen' },
-    { emoji: '🌱', nombre: 'Pesto Capresse',         desc: 'Tomates cherry mix, pesto de albahaca ahumado, fior di latte' },
-    { emoji: '🥩', nombre: 'Jamón Serrano',          desc: 'Jamón serrano, rúcula fresca, champiñones' },
-    { emoji: '🍄', nombre: 'Champiñón',              desc: 'Jamón de pierna, pistacho, champiñones' },
-    { emoji: '🧀', nombre: 'Queso Azul',             desc: 'Queso azul, cebolla caramelizada, salsa de vino tinto' },
-  ];
+  <a class="wsp-float" href="https://wa.me/56991999301?text=Hola%20Roble%20Pizzas%2C%20quiero%20cotizar%20pizzas%20para%20un%20evento" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
-  // Precio por persona (referencia para 20 o más invitados)
-  const PRECIOS = {
-    15: 14900, 20: 13500, 25: 11300, 30: 12400, 35: 10900,
-    40:  9900, 45:  9000, 50:  8400, 60:  7800, 70:  7500,
-    80:  7000, 90:  7000,100:  7000,110:  7000,120:  7000,
-   130:  7000,140:  7000,150:  7000,160:  7000,170:  7000,
-   180:  7000,190:  7000,200:  7000,
-  };
-
-  function calcularPizzasMinimas(p) { return Math.ceil(p * 6 / 8); }
-
-  function obtenerPrecio(p) {
-    if (PRECIOS[p] !== undefined) return PRECIOS[p];
-    const llaves = Object.keys(PRECIOS).map(Number).sort((a,b) => a - b);
-    for (const k of llaves) { if (p <= k) return PRECIOS[k]; }
-    return 7000;
-  }
-
-  function calcularTotal(inv) {
-    if (inv < 15) return 0;
-
-    const minimo = 280000;
-    let totalAnterior = minimo;
-
-    for (let cantidad = 21; cantidad <= inv; cantidad++) {
-      const totalTabla = obtenerPrecio(cantidad) * cantidad;
-      totalAnterior = Math.max(totalTabla, totalAnterior);
-    }
-
-    return totalAnterior;
-  }
-
-  function formatCLP(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
-
-  function renderMenu(minPizzas) {
-    const base  = Math.floor(minPizzas / PIZZAS_MENU.length);
-    const extra = minPizzas % PIZZAS_MENU.length;
-    document.getElementById('menu-container').innerHTML = PIZZAS_MENU.map((p, i) => {
-      const qty = base + (i < extra ? 1 : 0);
-      return `<div class="pizza-row">
-        <div class="pizza-emoji">${p.emoji}</div>
-        <div>
-          <div class="pizza-name">${p.nombre}</div>
-          <div class="pizza-desc">${p.desc}</div>
-        </div>
-        <div class="qty-display">${qty}</div>
-      </div>`;
-    }).join('');
-  }
-
-  function actualizarPizzas() {
-    const inv = parseInt(document.getElementById('invitados').value) || 0;
-    const bar = document.getElementById('pizzas-bar');
-    const ph  = document.getElementById('pizzas-placeholder');
-
-    if (inv < 1) {
-      bar.style.display = 'none';
-      ph.style.display  = 'block';
-      document.getElementById('menu-container').innerHTML =
-        '<div class="empty-ph"><div class="ep-icon">---</div>Ingresa la cantidad de invitados para personalizar el menú.</div>';
-      actualizarResumen();
-      return;
-    }
-
-    const min = calcularPizzasMinimas(inv);
-    bar.style.display = 'flex';
-    ph.style.display  = 'none';
-    document.getElementById('num-pizzas-bar').textContent    = min;
-    document.getElementById('pizzas-bar-titulo').textContent = 'Pizzas | Referencia para ' + inv + ' personas';
-    renderMenu(min);
-    document.getElementById('ilimitado-note').style.display = 'block';
-    actualizarResumen();
-  }
-
-  function actualizarResumen() {
-    const nombre = document.getElementById('nombre').value.trim();
-    const tipo   = document.getElementById('tipo').value;
-    const inv    = parseInt(document.getElementById('invitados').value) || 0;
-    const fecha  = document.getElementById('fecha').value;
-    const horaPrimeraPizza = document.getElementById('horaPrimeraPizza').value;
-    const comuna = document.getElementById('comuna').value.trim();
-
-    document.getElementById('res-nombre').textContent = nombre || '—';
-    document.getElementById('res-tipo').textContent   = tipo || '—';
-    document.getElementById('res-comuna').textContent = comuna || '—';
-
-    if (fecha) {
-      const d = new Date(fecha + 'T12:00:00');
-      document.getElementById('res-fecha').textContent =
-        d.toLocaleDateString('es-CL', { day:'numeric', month:'long', year:'numeric' });
-    } else {
-      document.getElementById('res-fecha').textContent = '—';
-    }
-
-    document.getElementById('res-hora-primera-pizza').textContent =
-      horaPrimeraPizza || '—';
-
-    if (inv < 1) {
-      ['res-invitados','res-pizzas','res-pedazos','res-precio-pp','res-total','res-anticipo','res-resto']
-        .forEach(id => { document.getElementById(id).textContent = '—'; });
-      const aviso = document.getElementById('min-aviso');
-      if (aviso) aviso.style.display = 'none';
-      document.querySelector('.total-sub').textContent = 'Servicio 3 horas · Todo incluido';
-      return;
-    }
-
-    const minPizzas = calcularPizzasMinimas(inv);
-    const total = calcularTotal(inv);
-    const aplicaMinimo = inv >= 15 && inv <= 20;
-    const precioMostrado = formatCLP(total / inv) + ' / persona';
-
-    document.getElementById('res-invitados').textContent = inv + ' personas';
-    document.getElementById('res-pizzas').textContent    = minPizzas + ' pizzas de referencia';
-    document.getElementById('res-pedazos').textContent   = 'Servicio ilimitado';
-    document.getElementById('res-precio-pp').textContent = precioMostrado;
-    document.getElementById('res-total').textContent     = formatCLP(total);
-    document.getElementById('res-anticipo').textContent  = formatCLP(total * 0.4);
-    document.getElementById('res-resto').textContent     = formatCLP(total * 0.6);
-
-    const aviso = document.getElementById('min-aviso');
-    if (aviso) {
-      if (aplicaMinimo) {
-        aviso.style.display = 'block';
-        aviso.textContent = 'Se aplica tarifa mínima de $280.000 para eventos de 15 a 20 personas.';
-      } else {
-        aviso.style.display = 'none';
-      }
-    }
-    document.querySelector('.total-sub').textContent =
-      aplicaMinimo
-        ? 'Servicio 3 horas · Mínimo $280.000 aplicado'
-        : 'Servicio 3 horas · Todo incluido';
-  }
-
-  function enviarWsp(e) {
-    e.preventDefault();
-
-    const nombre  = document.getElementById('nombre').value.trim();
-    const tipo    = document.getElementById('tipo').value;
-    const inv     = parseInt(document.getElementById('invitados').value) || 0;
-    const fecha   = document.getElementById('fecha').value;
-    const horaPrimeraPizza = document.getElementById('horaPrimeraPizza').value;
-    const dir     = document.getElementById('direccion').value.trim();
-    const comuna  = document.getElementById('comuna').value.trim();
-    const tel     = document.getElementById('telefono').value.trim();
-    const coment  = document.getElementById('comentarios').value.trim();
-
-    if (!nombre || inv < 15 || !dir || !comuna || !tel || !horaPrimeraPizza) {
-      alert('Por favor completa: nombre, teléfono, invitados (mínimo 15), dirección, comuna y la hora de la primera pizza.');
-      return;
-    }
-
-    const min      = calcularPizzasMinimas(inv);
-    const total = calcularTotal(inv);
-    const aplicaMinimo = inv >= 15 && inv <= 20;
-    // Para el mensaje mostramos el precio por persona real, no "min"
-    const precioPorPersonaReal = total / inv;
-
-    const fechaStr = fecha
-      ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CL', { day:'numeric', month:'long', year:'numeric' })
-      : 'No indicada';
-
-    const base  = Math.floor(min / PIZZAS_MENU.length);
-    const extra = min % PIZZAS_MENU.length;
-    let menuDet = '';
-    PIZZAS_MENU.forEach((p, i) => {
-      const qty = base + (i < extra ? 1 : 0);
-      menuDet += '\n     ' + p.nombre + ': ' + qty + ' pizzas';  // sin emoji
-    });
-
-    const msg =
-      'COTIZACIÓN - ROBLE PIZZAS\n\n' +
-      'Cliente: ' + nombre + '\n' +
-      'Teléfono: ' + tel + '\n' +
-      'Tipo de evento: ' + (tipo || 'No indicado') + '\n' +
-      'Invitados: ' + inv + ' personas\n' +
-      'Fecha: ' + fechaStr + '\n' +
-      'Hora primera pizza: ' + horaPrimeraPizza + '\n' +
-      'Dirección: ' + dir + ', ' + comuna + '\n\n' +
-      'Pizzas de referencia: ' + min + ' (servicio ilimitado)\n' +
-      'Distribución de referencia:' + menuDet + '\n\n' +
-      'Precio por persona: ' + formatCLP(precioPorPersonaReal) + '\n' +
-      'Total estimado: ' + formatCLP(total) +
-      (aplicaMinimo ? ' (mínimo $280.000 aplicado)' : '') + '\n' +
-      'Anticipo para confirmar (40%): ' + formatCLP(total * 0.4) + '\n' +
-      'Saldo restante (60%): ' + formatCLP(total * 0.6) + '\n' +
-      (coment ? '\nComentarios: ' + coment : '') +
-      '\n\nCotización referencial. El total puede variar por costos de traslado u otros gastos adicionales.' +
-      '\n\n¿Quieres dejar reservada tu fecha?';
-
-    window.open('https://wa.me/56991999301?text=' + encodeURIComponent(msg), '_blank');
-    if (typeof gtag === 'function') {
-      gtag('event', 'conversion', { 'send_to': 'AW-857287577/wLv0COPKvYUcEJnX5JgD' });
-    }
-  }
-  // Nav con fondo al hacer scroll
-const nav = document.querySelector('.nav');
-window.addEventListener('scroll', function() {
-  if (window.scrollY > 20) {
-    nav.classList.add('scrolled');
-  } else {
-    nav.classList.remove('scrolled');
-  }
-});
-</script>
+  <script src="/script.js"></script>
+  <script src="/cotizar.js"></script>
 </body>
 </html>

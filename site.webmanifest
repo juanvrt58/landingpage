@@ -1,0 +1,15 @@
+{
+  "name": "Roble Pizzas",
+  "short_name": "Roble Pizzas",
+  "icons": [
+    {
+      "src": "logo-roble-pizzas.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#F7F2EA",
+  "background_color": "#F7F2EA",
+  "display": "standalone",
+  "start_url": "/"
+}

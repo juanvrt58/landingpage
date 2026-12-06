@@ -1,0 +1,13 @@
+# Fotos originales en alta resolución (las versiones optimizadas para la web están en img/)
+Fotos/
+Fotos 1/
+*.heic
+Con todo el AMOR.zip - 1.png
+
+# Respaldo local de la versión anterior (ya está en el historial de git)
+_respaldo_2026-12-06/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

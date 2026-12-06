@@ -1,230 +1,169 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nosotros — Roble Pizzas</title>
-  <meta name="description" content="La historia detrás de Roble Pizzas. Conoce a Juan Vial, pizzaiolo y fundador, y la filosofía que convierte cada evento en una experiencia única." />
-  <link rel="stylesheet" href="style.css" />
- <!-- ══ FAVICONS ══ -->
-  <link rel="icon" href="/favicon.png" sizes="any" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/site.webmanifest" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nosotros — Roble Pizzas | Pizzas para eventos en Santiago</title>
+  <meta name="description" content="Conoce a Roble Pizzas y a Juan Vial: experiencia en eventos y servicio, ahora enfocados en pizzas por cantidad para celebraciones en Santiago.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#F7F2EA">
+  <meta name="geo.region" content="CL-RM">
+  <meta name="geo.placename" content="Santiago, Chile">
+  <link rel="canonical" href="https://roblepizzas.cl/nosotros.html">
 
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
 
-    <!-- ══ OPEN GRAPH ══ -->
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="es_CL" />
-  <meta property="og:site_name" content="Roble Pizzas" />
-  <meta property="og:title" content="Roble Pizzas | Pizza Napolitana para Eventos en Santiago" />
-  <meta property="og:description" content="Pizzería napolitana móvil para tu evento. Masa de fermentación lenta 36–42h, horno a 480°, pizzas ilimitadas y servicio completo en Santiago, Chile." />
-  <meta property="og:url" content="https://roblepizzas.cl/" />
-  <meta property="og:image" content="https://roblepizzas.cl/imagenes/roble-pizzas-evento.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Roble Pizzas preparando pizza napolitana artesanal en vivo para un evento en Santiago, Chile" />
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="Roble Pizzas">
+  <meta property="og:title" content="Nosotros — Roble Pizzas | Pizzas para eventos en Santiago">
+  <meta property="og:description" content="Conoce a Roble Pizzas y a Juan Vial: experiencia en eventos y servicio, ahora enfocados en pizzas por cantidad para celebraciones en Santiago.">
+  <meta property="og:url" content="https://roblepizzas.cl/nosotros.html">
+  <meta property="og:image" content="https://roblepizzas.cl/img/og-roble-pizzas.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://roblepizzas.cl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Nosotros",
+      "item": "https://roblepizzas.cl/nosotros.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
-
-  <!-- NAV -->
-  <nav class="nav scrolled">
+  <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
-      <a href="index.html" class="nav__logo">
-        <img src="/favicon.png" alt="Roble Pizzas" style="height:52px;width:auto;display:block;border-radius:180%" />
+      <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
+        <img src="/img/logo-roble-pizzas.webp" alt="" width="48" height="48">
+        <span class="nav__logo-text">Roble Pizzas<small>Pizzas para eventos</small></span>
       </a>
       <ul class="nav__links">
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="nosotros.html">Nosotros</a></li>
-        <li><a href="archivo.html">Galería</a></li>
-        <li><a href="cotizar.html" class="btn btn-primary nav__cta">Cotizar evento</a></li>
+        <li><a href="/">Inicio</a></li><li><a href="/#modalidades">Modalidades</a></li><li><a href="/#sabores">Sabores</a></li><li><a href="/nosotros.html" class="active">Nosotros</a></li><li><a href="/archivo.html">Galería</a></li>
+        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar ahora</a></li>
       </ul>
-      <button class="hamburger" aria-label="Menú">
-        <span></span><span></span><span></span>
-      </button>
+      <button class="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </nav>
 
-  <!-- PAGE HEADER -->
-  <section class="about-hero">
-    <div class="container">
-      <span class="eyebrow">La historia</span>
-      <h1>Pasión por la<br><em>cocina artesanal</em></h1>
-      <p style="color:rgba(253,250,246,0.65);max-width:52ch;margin-top:1rem;font-size:1.05rem;">De la sala a la cocina. Del restaurante al evento. De la receta al arte.</p>
-    </div>
-  </section>
-
-  <!-- HISTORIA DEL FUNDADOR -->
-  <section class="section">
-    <div class="container">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;">
-        <div class="fade-up">
-          <span class="eyebrow">El fundador</span>
-          <h2>Juan Vial<br><em style="font-size:1.4rem;">Dueño & Pizzaiolo</em></h2>
-          <div class="ornament"><span>🪵</span></div>
-
-          <p style="margin-bottom:1.2rem;">Mi nombre es Juan y soy quien está detrás de Roble Pizzas.</p>
-          <p style="margin-bottom:1.2rem;">Mi pasión por la cocina comenzó cuando trabajé como garzón en un restaurante, donde aprendí lo importante que es el servicio y la experiencia del cliente. Con el tiempo llegué a trabajar en cocinas de eventos y banquetería boutique, donde aprendí de masas, procesos y organización de eventos.</p>
-          <p style="margin-bottom:1.2rem;">Las recetas de nuestras masas no provienen de internet: son el resultado de años de pruebas considerando la proteína de la harina, el clima, la temperatura ambiente y, lo más importante, el gusto de las personas.</p>
-          <p style="margin-bottom:1.2rem;">Las pizzas de Roble Pizzas han sido probadas por miles de personas en eventos, quienes destacan su sabor y la experiencia de verlas prepararse en vivo.</p>
-          <p>Los ingredientes los selecciono personalmente: todo es fresco, la salsa es 100% italiana y el queso es de calidad premium. El equipo es capacitado directamente por mí y cada evento es tratado como una experiencia única.</p>
-
-          <div style="margin-top:2.5rem;">
-            <a href="cotizar.html" class="btn btn-primary">Cotizar mi evento →</a>
-          </div>
-        </div>
-
-        <div class="fade-up" style="display:flex;flex-direction:column;gap:1.5rem;">
-         <!-- Foto Juan -->
-<div style="background:var(--fondo-alt);border-radius:8px;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--borde);">
-  <img 
-    src="./Fotos/IMG_9981.jpg" 
-    alt="Juan Vial, fundador de Roble Pizzas" 
-    style="width:100%;height:100%;object-fit:cover;display:block;"
-  />
-</div>
-
-          <!-- Quote destacado -->
-          <div style="background:var(--roble);border-radius:8px;padding:2rem;position:relative;overflow:hidden;">
-            <div style="position:absolute;top:-1rem;left:1rem;font-family:'Playfair Display',serif;font-size:5rem;color:rgba(192,57,43,0.2);line-height:1;">"</div>
-            <p style="font-family:'Playfair Display',serif;font-size:1.05rem;font-style:italic;color:rgba(253,250,246,0.9);position:relative;z-index:1;">Cada evento es una oportunidad de demostrar que la pizza artesanal puede ser la estrella de cualquier celebración.</p>
-            <div style="margin-top:1rem;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--madera);">— Juan Vial</div>
-          </div>
-        </div>
+  <header class="hero hero--landing">
+    <div class="container hero__grid">
+      <div class="fade-up">
+        <nav class="breadcrumb" aria-label="Ruta"><a href="/">Inicio</a><span>/</span>Nosotros</nav>
+        <span class="eyebrow">Quiénes somos</span>
+        <h1>Gente de eventos, <em>obsesionada con que todo salga bien</em></h1>
+        <p class="hero__lead">Roble Pizzas nació haciendo pizza en eventos. Hoy nos enfocamos en lo que más nos piden: pizzas ricas, en cantidad y con un servicio que no falla.</p>
       </div>
+      <div class="hero__media fade-up"><div class="hero__img"><img src="/img/juan-vial-roble-pizzas.webp" alt="Juan Vial, fundador de Roble Pizzas, en un evento" width="1400" height="1050" fetchpriority="high"></div></div>
+    </div>
+  </header>
+  <div class="checker" aria-hidden="true"></div>
+
+  <section class="section">
+    <div class="container split">
+      <div class="fade-up">
+        <span class="eyebrow">El fundador</span>
+        <h2>Juan Vial</h2>
+        <div class="prose" style="margin-top:1.2rem">
+          <p>Mi pasión por la cocina comenzó trabajando como garzón en un restaurante, donde aprendí lo importante que es el servicio y la experiencia del cliente. Con el tiempo llegué a cocinas de eventos y banquetería boutique, donde aprendí de masas, procesos y organización.</p>
+          <p>Con Roble Pizzas he estado en cumpleaños, matrimonios y eventos de empresa. Lo que más aprendí ahí es que en un evento la comida tiene que ser rica, llegar a tiempo y funcionar sin que el anfitrión tenga que preocuparse.</p>
+          <p>Por eso hoy trabajamos con las pizzas de <strong>Come Salvaje</strong>: un producto consistente, fácil de hornear y pensado para volumen. Nosotros ponemos lo que sabemos hacer: la planificación, el horno, el servicio y el trato directo contigo.</p>
+        </div>
+        <div style="margin-top:2rem"><a href="/cotizar.html" class="btn btn-primary">Cotizar mi evento →</a></div>
+      </div>
+      <div class="media-card media-card--45 fade-up"><img src="/img/equipo-roble-evento.webp" alt="Equipo de Roble Pizzas sirviendo en un evento" width="1120" height="1400" loading="lazy" decoding="async"></div>
     </div>
   </section>
 
-  <!-- MISIÓN / VISIÓN / VALORES -->
   <section class="section section--alt">
     <div class="container">
-      <div class="text-center fade-up" style="margin-bottom:3rem;">
-        <span class="eyebrow">Lo que nos mueve</span>
-        <h2>Misión, Visión y Valores</h2>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:3rem;">
-        <div style="background:var(--blanco);border-radius:8px;padding:2.5rem;border:1px solid var(--borde);" class="fade-up">
-          <div style="font-size:2rem;margin-bottom:1rem;">🎯</div>
-          <h3 style="margin-bottom:1rem;">Nuestra Misión</h3>
-          <p>Llevar la auténtica pizza napolitana a cada celebración de Chile, creando una experiencia gastronómica en vivo que sorprenda, conecte personas y haga de cada evento algo verdaderamente memorable. Trabajamos con ingredientes seleccionados, procesos artesanales honestos y un servicio profesional que lo abarca todo.</p>
-        </div>
-
-        <div style="background:var(--blanco);border-radius:8px;padding:2.5rem;border:1px solid var(--borde);" class="fade-up">
-          <div style="font-size:2rem;margin-bottom:1rem;">🌟</div>
-          <h3 style="margin-bottom:1rem;">Nuestra Visión</h3>
-          <p>Ser la pizzería napolitana móvil de referencia en eventos de Chile, reconocida por la calidad excepcional de sus productos y por transformar cada celebración en una experiencia gastronómica única. Queremos que cada persona que pruebe nuestras pizzas recuerde ese momento para siempre.</p>
-        </div>
-      </div>
-
-      <div class="values-grid">
-        <div class="value-card fade-up">
-          <div class="value-card__icon">🪵</div>
-          <h4>Artesanía</h4>
-          <p>Cada pizza es hecha a mano, con respeto por los procesos y los tiempos. Sin atajos.</p>
-        </div>
-        <div class="value-card fade-up">
-          <div class="value-card__icon">🌾</div>
-          <h4>Calidad</h4>
-          <p>Ingredientes premium, seleccionados personalmente. La calidad no es negociable.</p>
-        </div>
-        <div class="value-card fade-up">
-          <div class="value-card__icon">🔥</div>
-          <h4>Pasión</h4>
-          <p>Detrás de cada pizza hay horas de trabajo, pruebas y amor por lo que hacemos.</p>
-        </div>
-        <div class="value-card fade-up">
-          <div class="value-card__icon">🤝</div>
-          <h4>Cercanía</h4>
-          <p>Trato directo y honesto con cada cliente. Tu evento importa tanto como me importa a mí.</p>
-        </div>
-        <div class="value-card fade-up">
-          <div class="value-card__icon">✨</div>
-          <h4>Experiencia</h4>
-          <p>No solo cocinamos: creamos un momento gastronómico que tus invitados recordarán.</p>
-        </div>
+      <div class="section-head text-center fade-up"><span class="eyebrow">Cómo trabajamos</span><h2>Lo que puedes esperar de nosotros</h2></div>
+      <div class="steps">
+        <div class="step fade-up"><h3>Precios claros</h3><p>Precio por pizza y un total referencial desde el primer momento. Sin letra chica.</p></div>
+        <div class="step fade-up"><h3>Te asesoramos</h3><p>En una llamada revisamos tu evento y te recomendamos cantidades y sabores.</p></div>
+        <div class="step fade-up"><h3>Puntualidad</h3><p>Llegamos con tiempo y cumplimos lo acordado. En un evento, eso lo es todo.</p></div>
+        <div class="step fade-up"><h3>Trato directo</h3><p>Hablas conmigo desde la cotización hasta el día del evento.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- EL EQUIPO -->
-  <section class="section section--dark">
+  <section class="section section--tight">
     <div class="container">
-      <div class="text-center fade-up" style="margin-bottom:3rem;">
-        <span class="eyebrow">Las personas</span>
-        <h2>El equipo detrás de cada evento</h2>
-        <p style="margin:1rem auto 0;">Cada integrante del equipo es capacitado directamente por Juan. Profesionalismo y calidez en cada servicio.</p>
-      </div>
-
-      <!-- Video placeholder -->
-      <div style="background:rgba(255,255,255,0.05);border:1px dashed rgba(164,113,72,0.3);border-radius:8px;aspect-ratio:16/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;margin-bottom:3rem;" class="fade-up">
-        <span style="font-size:3rem;">🎬</span>
-        <span style="font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(253,250,246,0.4);">Video del equipo en acción</span>
-        <span style="font-size:0.8rem;color:rgba(253,250,246,0.3);">(próximamente)</span>
-      </div>
-
-      <!-- Fotos del equipo placeholders -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;" class="fade-up">
-        <div style="background:rgba(255,255,255,0.05);border-radius:6px;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5rem;border:1px dashed rgba(164,113,72,0.25);">
-          <span style="font-size:2.5rem;">👨‍🍳</span>
-          <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(253,250,246,0.35);">Juan — Pizzaiolo</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.05);border-radius:6px;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5rem;border:1px dashed rgba(164,113,72,0.25);">
-          <span style="font-size:2.5rem;">🧑‍🍳</span>
-          <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(253,250,246,0.35);">Equipo — Evento</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.05);border-radius:6px;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5rem;border:1px dashed rgba(164,113,72,0.25);">
-          <span style="font-size:2.5rem;">🍕</span>
-          <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(253,250,246,0.35);">Servicio en acción</span>
-        </div>
-      </div>
+      <figure class="media-card media-card--wide fade-up"><img src="/img/invitados-evento.webp" alt="Invitados disfrutando pizza en un evento de Roble Pizzas" width="1400" height="933" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
-  <!-- CTA -->
   <section class="cta-band">
     <div class="container fade-up">
-      <span class="eyebrow" style="color:var(--madera);">¿Conversamos?</span>
-      <h2>Tu evento merece<br>la mejor pizza</h2>
-      <p>Cuéntame sobre tu celebración y diseñamos juntos un servicio que se adapte perfecto a lo que necesitas.</p>
-      <a href="cotizar.html" class="btn btn-primary">Cotizar mi evento →</a>
+      <h2>¿Conversamos sobre tu evento?</h2>
+      <p>Cuéntanos qué estás organizando y te ayudamos a calcular cuántas pizzas necesitas.</p>
+      <div class="cta-band__btns">
+        <a href="/cotizar.html" class="btn btn-primary">Cotizar ahora →</a>
+        <a href="https://wa.me/56991999301" target="_blank" rel="noopener" class="btn btn-light">Escribir por WhatsApp</a>
+      </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
       <div class="footer__grid">
         <div>
-          <div class="footer__brand-name">Roble Pizzas</div>
-          <div class="footer__brand-sub">Pizzería Napolitana para Eventos</div>
-          <p class="footer__desc">Pizza artesanal en vivo para tu celebración. Masa de fermentación lenta, ingredientes premium y el sabor único del roble.</p>
+          <div class="footer__brand"><img src="/img/logo-roble-pizzas.webp" alt="" width="52" height="52" loading="lazy"><strong>Roble Pizzas</strong></div>
+          <p>Pizzas para eventos en Santiago, vendidas por cantidad. Con horno y pizzero en tu evento, o selladas para que las hornees tú.</p>
+        </div>
+        <div>
+          <h4>Servicios</h4>
+          <ul><li><a href="/pizzas-para-eventos/">Pizzas para eventos</a></li><li><a href="/pizzas-eventos-masivos/">Eventos masivos</a></li><li><a href="/pizzas-congeladas-para-eventos/">Pizzas congeladas</a></li><li><a href="/pizzas-por-mayor/">Pizzas por mayor</a></li><li><a href="/pizzas-eventos-corporativos/">Eventos corporativos</a></li><li><a href="/pizzas-para-cumpleanos/">Cumpleaños</a></li><li><a href="/pizzas-con-horno-para-eventos/">Con horno y pizzero</a></li></ul>
         </div>
         <div>
           <h4>Navegar</h4>
           <ul>
-            <li><a href="index.html">Inicio</a></li>
-            <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="archivo.html">Galería</a></li>
-            <li><a href="cotizar.html">Cotizar evento</a></li>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/#sabores">Sabores</a></li>
+            <li><a href="/nosotros.html">Nosotros</a></li>
+            <li><a href="/archivo.html">Galería</a></li>
+            <li><a href="/cotizar.html">Cotizar</a></li>
           </ul>
         </div>
         <div>
           <h4>Contacto</h4>
-          <div class="footer__contact-item">📞 <span>+56 9 9199 9301</span></div>
-          <div class="footer__contact-item">🌐 <a href="https://www.jvialeventos.cl" style="color:rgba(253,250,246,0.55);">jvialeventos.cl</a></div>
-          <div class="footer__contact-item" style="margin-top:0.5rem;">👨‍🍳 <span>Juan Vial — Dueño & Pizzaiolo</span></div>
+          <ul>
+            <li><a href="https://wa.me/56991999301" target="_blank" rel="noopener">WhatsApp +56 9 9199 9301</a></li>
+            <li><a href="tel:+56991999301">Llamar +56 9 9199 9301</a></li>
+            <li><a href="https://www.instagram.com/roblepizzas" target="_blank" rel="noopener">Instagram @roblepizzas</a></li>
+            <li>Santiago y Región Metropolitana</li>
+          </ul>
         </div>
       </div>
       <div class="footer__bottom">
-        <span>© 2024 Roble Pizzas. Todos los derechos reservados.</span>
-        <span>Hecho con 🔥 en Santiago, Chile</span>
+        <span>© 2026 Roble Pizzas · Juan Vial</span>
+        <span>Precios referenciales en pesos chilenos (CLP)</span>
       </div>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <a class="wsp-float" href="https://wa.me/56991999301?text=Hola%20Roble%20Pizzas%2C%20quiero%20cotizar%20pizzas%20para%20un%20evento" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+  <script src="/script.js"></script>
 </body>
 </html>

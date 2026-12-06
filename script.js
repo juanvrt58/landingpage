@@ -1,144 +1,139 @@
 /* ============================================================
-   ROBLE PIZZAS — Global JavaScript
+   ROBLE PIZZAS — JavaScript global
+   ------------------------------------------------------------
+   ✏️ PRECIOS Y REGLAS: edita solo el bloque ROBLE de abajo.
+   El cotizador y la calculadora de la portada lo leen de aquí.
+   (Los textos de las páginas HTML tienen los precios escritos;
+   si cambias un precio, búscalo también en los .html)
    ============================================================ */
+
+window.ROBLE = {
+  whatsapp: '56991999301',
+  anticipo: 0.4,             // 40% para confirmar la fecha
+  porcionesPorPizza: 6,      // pizza 14×34 cm ≈ 6 porciones
+  modalidades: {
+    servicio: {
+      nombre: 'Servicio con horno y pizzero',
+      corto: 'Con horno y pizzero',
+      precio: 7500,
+      minimo: 35,
+      incluye: 'Pizzas + horno + una persona que hornea en tu evento'
+    },
+    selladas: {
+      nombre: 'Pizzas selladas para eventos',
+      corto: 'Pizzas selladas',
+      precio: 6700,
+      minimo: 25,
+      incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
+    }
+  },
+  // Pizzas recomendadas por invitado según cómo se sirvan
+  consumo: {
+    picoteo:   { nombre: 'Cóctel / picoteo',       pizzasPorPersona: 0.5 },
+    principal: { nombre: 'Comida principal',       pizzasPorPersona: 1 },
+    infantil:  { nombre: 'Cumpleaños infantil',    pizzasPorPersona: 0.5 }
+  }
+};
+
+window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
+window.ROBLE.recomendar = (invitados, consumo) => {
+  const c = window.ROBLE.consumo[consumo] || window.ROBLE.consumo.picoteo;
+  return Math.ceil(invitados * c.pizzasPorPersona);
+};
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  const hostname = window.location.hostname.toLowerCase();
-  if (hostname === 'www.roblepizzas.cl') {
-    const canonicalUrl = window.location.href.replace(/^https?:\/\//i, 'https://').replace('://www.roblepizzas.cl', '://roblepizzas.cl');
-    if (canonicalUrl !== window.location.href) {
-      window.location.replace(canonicalUrl);
-      return;
-    }
-  }
-
-  /* Carrusel  */
-  /* ── Carousel ── */
-const track  = document.getElementById('carouselTrack');
-const dotsEl = document.getElementById('carouselDots');
-
-if (track && dotsEl) {
-  const slides  = track.querySelectorAll('.carousel__slide');
-  const total   = slides.length;
-  let current   = 0;
-  let autoTimer = null;
-
-  // Crear dots
-  slides.forEach((_, i) => {
-    const d = document.createElement('button');
-    d.className = 'carousel__dot' + (i === 0 ? ' active' : '');
-    d.setAttribute('aria-label', `Slide ${i + 1}`);
-    d.addEventListener('click', () => goTo(i));
-    dotsEl.appendChild(d);
-  });
-
-  function goTo(idx) {
-    current = (idx + total) % total;
-    track.style.transform = `translateX(-${current * 100}%)`;
-    dotsEl.querySelectorAll('.carousel__dot').forEach((d, i) => {
-      d.classList.toggle('active', i === current);
-    });
-  }
-
-  function next() { goTo(current + 1); }
-  function prev() { goTo(current - 1); }
-
-  function startAuto() {
-    stopAuto();
-    autoTimer = setInterval(next, 4000);
-  }
-  function stopAuto() { clearInterval(autoTimer); }
-
-  document.querySelector('.carousel__btn--next')
-    ?.addEventListener('click', () => { next(); startAuto(); });
-  document.querySelector('.carousel__btn--prev')
-    ?.addEventListener('click', () => { prev(); startAuto(); });
-
-  // Pausa al hover
-  track.closest('.carousel')?.addEventListener('mouseenter', stopAuto);
-  track.closest('.carousel')?.addEventListener('mouseleave', startAuto);
-
-  // Swipe táctil
-  let touchStartX = 0;
-  track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', e => {
-    const diff = touchStartX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) { diff > 0 ? next() : prev(); startAuto(); }
-  });
-
-  startAuto();
-}
-  /* ── Sticky nav ── */
+  /* ── Nav: sombra al hacer scroll ── */
   const nav = document.querySelector('.nav');
   if (nav) {
-    window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 60);
-    });
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
   }
 
-  /* ── Mobile hamburger ── */
-  const hamburger = document.querySelector('.hamburger');
-  const navLinks  = document.querySelector('.nav__links');
-  if (hamburger && navLinks) {
-    hamburger.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
-      const spans = hamburger.querySelectorAll('span');
-      if (navLinks.classList.contains('open')) {
-        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-        spans[1].style.opacity = '0';
-        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
-      } else {
-        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
-      }
+  /* ── Menú móvil ── */
+  const burger = document.querySelector('.hamburger');
+  const links = document.querySelector('.nav__links');
+  if (burger && links) {
+    burger.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      burger.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
     });
-    navLinks.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        hamburger.querySelectorAll('span').forEach(s => {
-          s.style.transform = ''; s.style.opacity = '';
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      links.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }));
+  }
+
+  /* ── Aparición al hacer scroll ── */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+  }
+
+  /* ── Calculadora "¿Cuántas pizzas necesito?" ── */
+  const calc = document.getElementById('calc');
+  if (calc) {
+    const R = window.ROBLE;
+    const inv = document.getElementById('calc-invitados');
+    const out = {
+      pizzas: document.getElementById('calc-pizzas'),
+      porciones: document.getElementById('calc-porciones'),
+      servicio: document.getElementById('calc-servicio'),
+      selladas: document.getElementById('calc-selladas'),
+      link: document.getElementById('calc-link')
+    };
+    const update = () => {
+      const n = Math.max(0, parseInt(inv.value, 10) || 0);
+      const tipo = (calc.querySelector('input[name="calc-tipo"]:checked') || {}).value || 'picoteo';
+      const reco = n ? R.recomendar(n, tipo) : 0;
+      const ms = R.modalidades.servicio, mv = R.modalidades.selladas;
+      const qS = Math.max(reco, ms.minimo), qV = Math.max(reco, mv.minimo);
+      out.pizzas.textContent = reco || '—';
+      out.porciones.textContent = reco ? `≈ ${reco * R.porcionesPorPizza} porciones` : 'Ingresa tus invitados';
+      out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
+      out.selladas.textContent = reco ? `${R.formatCLP(qV * mv.precio)}${qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
+      out.link.href = `/cotizar.html?invitados=${n || ''}&consumo=${tipo}${reco ? `&pizzas=${reco}` : ''}`;
+    };
+    calc.addEventListener('input', update);
+    calc.addEventListener('change', update);
+    update();
+  }
+
+  /* ── Galería: filtros + lightbox ── */
+  const masonry = document.querySelector('.masonry');
+  if (masonry) {
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        masonry.querySelectorAll('figure').forEach(fig => {
+          fig.classList.toggle('hidden', f !== 'todos' && fig.dataset.cat !== f);
         });
       });
     });
-  }
-
-  /* ── Active nav link ── */
-  const currentPage = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav__links a').forEach(a => {
-    const href = a.getAttribute('href');
-    if (href === currentPage || (currentPage === '' && href === 'index.html')) {
-      a.classList.add('active');
+    const lb = document.querySelector('.lightbox');
+    const lbImg = lb && lb.querySelector('img');
+    if (lb && lbImg) {
+      masonry.querySelectorAll('figure').forEach(fig => fig.addEventListener('click', () => {
+        const img = fig.querySelector('img');
+        lbImg.src = img.src; lbImg.alt = img.alt;
+        lb.classList.add('open');
+      }));
+      const close = () => lb.classList.remove('open');
+      lb.addEventListener('click', e => { if (e.target !== lbImg) close(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     }
-  });
-
-  /* ── Scroll fade-up ── */
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-  /* ── Lightbox ── */
-  const overlay = document.querySelector('.lightbox-overlay');
-  const closeBtn = document.querySelector('.lightbox-close');
-  if (overlay) {
-    document.querySelectorAll('.gallery-item').forEach(item => {
-      item.addEventListener('click', () => {
-        overlay.classList.add('active');
-      });
-    });
-    closeBtn && closeBtn.addEventListener('click', () => overlay.classList.remove('active'));
-    overlay.addEventListener('click', e => {
-      if (e.target === overlay) overlay.classList.remove('active');
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') overlay.classList.remove('active');
-    });
   }
-
 });
