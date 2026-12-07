@@ -87,7 +87,7 @@
       "name": "¿Cuántas pizzas necesito para un bautizo de 60 personas?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Como referencia, unas 30 pizzas en formato cóctel (3 porciones por persona) o 40 si la pizza es la comida principal. Con pizzas selladas serían aprox. $201.000 y $268.000, respectivamente."
+        "text": "Mínimo 42 pizzas (4 porciones por persona más un margen). Con pizzas selladas serían aprox. $281.400 y con horno y pizzero aprox. $315.000."
       }
     },
     {
@@ -100,10 +100,10 @@
     },
     {
       "@type": "Question",
-      "name": "¿Qué sabores recomiendan si hay muchos niños?",
+      "name": "¿Puedo elegir los sabores?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Más Queso y Pepperoni para los niños, y Mechada, Capresse o Pollo BBQ para los adultos."
+        "text": "Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo, en que repartimos en partes iguales entre los 6 sabores."
       }
     },
     {
@@ -161,7 +161,7 @@
         <h1>Pizzas para <em>celebraciones familiares</em></h1>
         <p class="hero__lead">Bautizos, primeras comuniones, baby shower, aniversarios y reuniones familiares. Una comida que gusta a abuelos, tíos y niños por igual, sin que tengas que cocinar para todos.</p>
         <div class="hero__btns">
-          <a href="/cotizar.html?tipo=Fiesta familiar&consumo=picoteo" class="btn btn-primary">Cotizar ahora →</a>
+          <a href="/cotizar.html?tipo=Fiesta familiar" class="btn btn-primary">Cotizar ahora →</a>
           <a href="#modalidades" class="btn btn-ghost">Ver precios</a>
         </div>
         <ul class="hero__facts"><li>Para niños y adultos</li><li>6 sabores</li><li>Santiago y RM</li></ul>
@@ -177,10 +177,9 @@
   <section class="section section--alt">
     <div class="container split">
       <div class="media-card media-card--45 fade-up"><img src="/img/porciones-coctel.webp" alt="Porciones de pizza de distintos sabores listas para servir" width="1000" height="1250" loading="lazy" decoding="async"></div>
-      <div class="fade-up"><span class="eyebrow">Para toda la familia</span><h2>Una mezcla de sabores que deja contentos a todos</h2><div class="prose" style="margin-top:1.2rem">
-          <p>En una celebración familiar hay de todo: niños que solo comen queso, adultos que quieren algo distinto y alguien que no come carne. Por eso recomendamos mezclar:</p>
-          <ul class="checklist"><li><strong>Para los niños:</strong> Queso y Pepperoni.</li><li><strong>Para los adultos:</strong> Mechada, Capresse y Pollo BBQ.</li><li><strong>Sin carne:</strong> la Vegetariana, con tomate deshidratado, alcachofa, champiñón y aceitunas.</li></ul>
-          <p>Si no sabes cómo repartir, marca “Prefiero que me recomienden los sabores” en el cotizador y lo vemos en la llamada.</p></div></div>
+      <div class="fade-up"><span class="eyebrow">Para toda la familia</span><h2>Sabores para todos</h2><div class="prose" style="margin-top:1.2rem">
+          <p>En una celebración familiar hay de todo: niños que prefieren queso, adultos que quieren algo distinto y alguien que no come carne. Tienes dos formas de pedir:</p>
+          <ul class="checklist"><li><strong>Surtido a tu gusto:</strong> eliges cuántas pizzas de cada sabor. Por ejemplo, más Queso y Pepperoni si hay muchos niños.</li><li><strong>Aleatorio equitativo:</strong> no eliges nada y repartimos tu pedido en partes iguales entre los 6 sabores.</li></ul></div></div>
     </div>
   </section>
 
@@ -204,11 +203,7 @@
             <label for="calc-invitados">Número de invitados</label>
             <input type="number" id="calc-invitados" min="1" max="5000" value="50" inputmode="numeric">
           </div>
-          <div class="field">
-            <span class="label">¿Cómo se servirán las pizzas?</span>
-            <div class="seg"><label><input type="radio" name="calc-tipo" value="picoteo" checked><span>Cóctel / picoteo</span></label><label><input type="radio" name="calc-tipo" value="principal"><span>Comida principal</span></label><label><input type="radio" name="calc-tipo" value="infantil"><span>Cumpleaños infantil</span></label></div>
-            <span class="hint">Referencia: una persona come unas 4 porciones como comida principal (≈⅔ de pizza) y unas 3 en cóctel o cumpleaños infantil (½ pizza).</span>
-          </div>
+          <p class="hint">Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.</p>
         </div>
         <div class="calc__result" aria-live="polite">
           <p style="margin-bottom:.3rem">Te recomendamos</p>
@@ -270,7 +265,7 @@
       <div class="section-head text-center fade-up">
         <span class="eyebrow">Sabores</span>
         <h2>Seis sabores para todos los gustos</h2>
-        <p>Reparte tu pedido entre los sabores que quieras. Si no sabes cuáles elegir, te recomendamos una mezcla en la llamada.</p>
+        <p>Pide un <strong>surtido a tu gusto</strong>, eligiendo cuántas pizzas de cada sabor, o un <strong>aleatorio equitativo</strong>: repartimos tu pedido en partes iguales entre los 6 sabores.</p>
       </div>
       <div class="flavors">
         <article class="flavor fade-up">
@@ -304,7 +299,7 @@
   <section class="section section--alt" id="preguntas">
     <div class="container">
       <div class="section-head text-center fade-up"><span class="eyebrow">Dudas</span><h2>Preguntas frecuentes</h2></div>
-      <div class="faq"><details class="fade-up"><summary>¿Cuántas pizzas necesito para un bautizo de 60 personas?</summary><p>Como referencia, unas 30 pizzas en formato cóctel (3 porciones por persona) o 40 si la pizza es la comida principal. Con pizzas selladas serían aprox. $201.000 y $268.000, respectivamente.</p></details><details class="fade-up"><summary>¿Pueden llevar las pizzas a una parroquia o un salón?</summary><p>Sí, en Santiago y la Región Metropolitana. Con la modalidad con horno y pizzero llevamos un horno clásico industrial; revisamos el espacio en la llamada.</p></details><details class="fade-up"><summary>¿Qué sabores recomiendan si hay muchos niños?</summary><p>Más Queso y Pepperoni para los niños, y Mechada, Capresse o Pollo BBQ para los adultos.</p></details><details class="fade-up"><summary>¿El precio es final?</summary><p>No, es un precio referencial. Después de recibir tu cotización agendamos una llamada para conocer los detalles del evento (lugar, horarios, invitados) y confirmarte el valor final. Puede variar según la comuna o requerimientos especiales.</p></details></div>
+      <div class="faq"><details class="fade-up"><summary>¿Cuántas pizzas necesito para un bautizo de 60 personas?</summary><p>Mínimo 42 pizzas (4 porciones por persona más un margen). Con pizzas selladas serían aprox. $281.400 y con horno y pizzero aprox. $315.000.</p></details><details class="fade-up"><summary>¿Pueden llevar las pizzas a una parroquia o un salón?</summary><p>Sí, en Santiago y la Región Metropolitana. Con la modalidad con horno y pizzero llevamos un horno clásico industrial; revisamos el espacio en la llamada.</p></details><details class="fade-up"><summary>¿Puedo elegir los sabores?</summary><p>Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo, en que repartimos en partes iguales entre los 6 sabores.</p></details><details class="fade-up"><summary>¿El precio es final?</summary><p>No, es un precio referencial. Después de recibir tu cotización agendamos una llamada para conocer los detalles del evento (lugar, horarios, invitados) y confirmarte el valor final. Puede variar según la comuna o requerimientos especiales.</p></details></div>
     </div>
   </section>
 
@@ -320,7 +315,7 @@
       <h2>¿Cuántas pizzas necesita tu evento?</h2>
       <p>Cotiza en 2 minutos, ve el precio al instante y te llamamos para afinar los detalles.</p>
       <div class="cta-band__btns">
-        <a href="/cotizar.html?tipo=Fiesta familiar&consumo=picoteo" class="btn btn-primary">Cotizar ahora →</a>
+        <a href="/cotizar.html?tipo=Fiesta familiar" class="btn btn-primary">Cotizar ahora →</a>
         <a href="https://wa.me/56991999301" target="_blank" rel="noopener" class="btn btn-light">Escribir por WhatsApp</a>
       </div>
     </div>
@@ -357,7 +352,7 @@
           </ul>
         </div>
       </div>
-      <div class="footer__more"><h4>Pizzas para…</h4><ul><li><a href="/pizza-para-matrimonios/">Matrimonios</a></li><li><a href="/pizzas-para-trasnoche/">Trasnoche</a></li><li><a href="/pizza-para-graduaciones/">Graduaciones y licenciaturas</a></li><li><a href="/pizza-para-fiestas/">Fiestas en casa</a></li><li><a href="/pizza-para-celebraciones/">Celebraciones familiares</a></li><li><a href="/pizzas-para-colegios/">Colegios</a></li><li><a href="/pizzada-solidaria/">Pizzada solidaria</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Fiesta de fin de año</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/pizza-party-precios/">Precios</a></li><li><a href="/cuantas-pizzas-por-persona/">Cuántas pizzas por persona</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Evento de 100 personas</a></li></ul></div>
+      <div class="footer__more"><h4>Pizzas para…</h4><ul><li><a href="/pizza-para-matrimonios/">Matrimonios</a></li><li><a href="/pizzas-para-trasnoche/">Trasnoche</a></li><li><a href="/pizza-para-graduaciones/">Graduaciones y licenciaturas</a></li><li><a href="/pizza-para-fiestas/">Fiestas en casa</a></li><li><a href="/pizza-para-celebraciones/">Celebraciones familiares</a></li><li><a href="/pizzas-para-colegios/">Colegios</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Fiesta de fin de año</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/pizza-party-precios/">Precios</a></li><li><a href="/cuantas-pizzas-por-persona/">Cuántas pizzas por persona</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Evento de 100 personas</a></li></ul></div>
       <div class="footer__bottom">
         <span>© 2026 Roble Pizzas · Juan Vial</span>
         <span>Precios referenciales en pesos chilenos (CLP)</span>

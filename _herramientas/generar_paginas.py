@@ -56,7 +56,6 @@ EXTRA = [
     ('pizza-para-fiestas.html', 'Fiestas en casa', 'Fiestas de 18, despedidas y celebraciones en casa, sin cocinar.'),
     ('pizza-para-celebraciones.html', 'Celebraciones familiares', 'Bautizos, primeras comuniones, baby shower y aniversarios.'),
     ('pizzas-para-colegios.html', 'Colegios', 'Kermesses, aniversarios, día del alumno y actividades de curso.'),
-    ('pizzada-solidaria.html', 'Pizzada solidaria', 'Reúne fondos para giras, beneficios y campeonatos vendiendo pizza.'),
     ('pizzas-fiesta-fin-de-ano.html', 'Fiesta de fin de año', 'Para empresas, condominios, clubes y cursos en diciembre.'),
     ('catering-para-eventos-santiago.html', 'Catering de pizzas', 'Una alternativa simple al catering tradicional, con precio por pizza.'),
     ('pizza-party-santiago.html', 'Pizza party', 'Horno, pizzero y pizzas saliendo cada 7 minutos en tu evento.'),
@@ -310,7 +309,7 @@ def flavors(alt=False, title='Seis sabores para todos los gustos'):
       <div class="section-head text-center fade-up">
         <span class="eyebrow">Sabores</span>
         <h2>{title}</h2>
-        <p>Reparte tu pedido entre los sabores que quieras. Si no sabes cuáles elegir, te recomendamos una mezcla en la llamada.</p>
+        <p>Pide un <strong>surtido a tu gusto</strong>, eligiendo cuántas pizzas de cada sabor, o un <strong>aleatorio equitativo</strong>: repartimos tu pedido en partes iguales entre los 6 sabores.</p>
       </div>
       <div class="flavors">{cards}
       </div>
@@ -318,9 +317,7 @@ def flavors(alt=False, title='Seis sabores para todos los gustos'):
   </section>
 '''
 
-def calc(alt=False, default='picoteo'):
-    def opt(v, label):
-        return f'<label><input type="radio" name="calc-tipo" value="{v}"{" checked" if v == default else ""}><span>{label}</span></label>'
+def calc(alt=False):
     return f'''
   <section class="section{' section--alt' if alt else ''}" id="calculadora">
     <div class="container">
@@ -335,11 +332,7 @@ def calc(alt=False, default='picoteo'):
             <label for="calc-invitados">Número de invitados</label>
             <input type="number" id="calc-invitados" min="1" max="5000" value="50" inputmode="numeric">
           </div>
-          <div class="field">
-            <span class="label">¿Cómo se servirán las pizzas?</span>
-            <div class="seg">{opt('picoteo', 'Cóctel / picoteo')}{opt('principal', 'Comida principal')}{opt('infantil', 'Cumpleaños infantil')}</div>
-            <span class="hint">Referencia: una persona come unas 4 porciones como comida principal (≈⅔ de pizza) y unas 3 en cóctel o cumpleaños infantil (½ pizza).</span>
-          </div>
+          <p class="hint">{RULE}</p>
         </div>
         <div class="calc__result" aria-live="polite">
           <p style="margin-bottom:.3rem">Te recomendamos</p>
@@ -382,7 +375,7 @@ def uses(exclude='', alt=False, title='Pizzas para cada tipo de evento', items=N
 '''
 
 def qs(modalidad='', tipo='', consumo=''):
-    q = '&'.join(x for x in [f'modalidad={modalidad}' if modalidad else '', f'tipo={tipo}' if tipo else '', f'consumo={consumo}' if consumo else ''] if x)
+    q = '&'.join(x for x in [f'modalidad={modalidad}' if modalidad else '', f'tipo={tipo}' if tipo else ''] if x)
     return '?' + q if q else ''
 
 def cta(title='¿Cuántas pizzas necesita tu evento?', text='Cotiza en 2 minutos, ve el precio al instante y te llamamos para afinar los detalles.', modalidad='', tipo='', consumo=''):
@@ -400,14 +393,17 @@ def cta(title='¿Cuántas pizzas necesita tu evento?', text='Cotiza en 2 minutos
   </section>
 '''
 
-def npz(guests, porc):
-    """Pizzas recomendadas: invitados × porciones por persona / 6 porciones por pizza."""
-    return -(-guests * porc // 6)
+# Regla de cantidad (la misma de script.js): 4 porciones por persona + margen = 0,7 pizzas por invitado.
+RULE = 'Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.'
 
-def ref_table(guests=(50, 100, 200, 300, 500, 1000), porc=3, caption='cóctel / picoteo (3 porciones por persona)'):
+def npz(guests):
+    """Pizzas recomendadas: 0,7 por invitado, redondeado hacia arriba."""
+    return -(-guests * 7 // 10)
+
+def ref_table(guests=(50, 100, 200, 300, 500, 1000), caption='0,7 pizzas por invitado (4 porciones por persona más un margen)'):
     rows = ''
     for g in guests:
-        p = npz(g, porc)
+        p = npz(g)
         rows += f'<tr><td>{g:,} personas'.replace(',', '.') + f'</td><td>{p:,}'.replace(',', '.') + f'</td><td>{clp(max(p, MIN_SERV) * P_SERV)}</td><td>{clp(max(p, MIN_SELL) * P_SELL)}</td></tr>'
     return f'''<div class="table-wrap fade-up"><table class="ref-table">
           <thead><tr><th>Invitados</th><th>Pizzas</th><th>Con horno y pizzero</th><th>Selladas</th></tr></thead>
@@ -487,7 +483,7 @@ def write(path, content):
 FAQ_HOME = [
     ('¿Cuánto cuestan las pizzas para un evento?', f'Tenemos dos modalidades: con horno y pizzero a {clp(P_SERV)} por pizza (mínimo {MIN_SERV} pizzas), o pizzas selladas para que las hornees tú a {clp(P_SELL)} por pizza (mínimo {MIN_SELL}). Son precios referenciales: tras tu cotización agendamos una llamada para conocer el evento y darte recomendaciones.'),
     ('¿Qué diferencia hay entre las dos modalidades?', 'Con horno y pizzero, llegamos a tu evento con un horno clásico industrial y una persona que hornea y entrega las pizzas recién salidas. Con pizzas selladas, recibes las pizzas congeladas y las horneas tú en 7 minutos; si no tienes horno, te lo podemos facilitar (se cotiza aparte).'),
-    ('¿Cuántas pizzas necesito para mi evento?', 'Cada pizza de 14×34 cm rinde 6 porciones y una persona come aproximadamente 4 cuando la pizza es la comida principal (≈⅔ de pizza por persona). Si es cóctel, picoteo o cumpleaños infantil, calcula unas 3 porciones (½ pizza) por persona. En la llamada ajustamos la cantidad a tu evento.'),
+    ('¿Cuántas pizzas necesito para mi evento?', 'Cada pizza de 14×34 cm rinde 6 porciones. Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 50 personas son 35 pizzas y para 100 personas, mínimo 70. En la llamada ajustamos la cantidad a tu evento.'),
     ('¿Qué tamaño tienen las pizzas?', 'Son rectangulares de 14×34 cm, sin bordes, con masa esponjosa y crujiente. Rinden aproximadamente 6 porciones cada una.'),
     ('¿El precio de la cotización es el final?', 'No, es un precio referencial. Después de recibir tu cotización agendamos una llamada para conocer los detalles del evento (lugar, horarios, invitados) y confirmarte el valor final. Puede variar según la comuna o requerimientos especiales.'),
     ('¿Cómo reservo mi fecha?', 'Con un anticipo del 40% del total. El saldo se paga antes del evento. Puedes reservar con al menos 4 días de anticipación.'),
@@ -594,13 +590,13 @@ landing('pizzas-eventos-masivos.html', 'Eventos masivos',
      f'''
   <section class="section section--alt">
     <div class="container" style="max-width:960px">
-      <div class="section-head text-center fade-up"><span class="eyebrow">Referencia</span><h2>¿Cuántas pizzas para un evento masivo?</h2><p>Valores aproximados para un formato cóctel (3 porciones por persona). Para comida principal, calcula unas 4 porciones por persona.</p></div>
+      <div class="section-head text-center fade-up"><span class="eyebrow">Referencia</span><h2>¿Cuántas pizzas para un evento masivo?</h2><p>{RULE}</p></div>
       {ref_table()}
     </div>
   </section>
 ''', plans(), steps(alt=True)],
     [('¿Pueden atender eventos de 500 o más personas?', 'Sí. Para eventos grandes planificamos en la llamada la cantidad de pizzas, hornos y personas necesarias según los horarios de tu evento, para mantener un ritmo constante de pizzas saliendo.'),
-     ('¿Cuántas pizzas necesito para 300 personas?', f'Como referencia, en formato cóctel unas 150 pizzas (≈900 porciones) y como comida principal unas 200 (4 porciones por persona). Con pizzas selladas serían aprox. {clp(150 * P_SELL)} y con horno y pizzero aprox. {clp(150 * P_SERV)} para el formato cóctel (precios referenciales).'),
+     ('¿Cuántas pizzas necesito para 300 personas?', f'Mínimo {npz(300)} pizzas (≈{npz(300) * 6} porciones): 4 porciones por persona más un margen. Con pizzas selladas serían aprox. {clp(npz(300) * P_SELL)} y con horno y pizzero aprox. {clp(npz(300) * P_SERV)} (precios referenciales).'),
      ('¿Cuántos hornos se necesitan?', 'Depende de cuántas personas atiendas y en cuánto tiempo. Cada tanda está lista en unos 7 minutos; con esa base calculamos contigo los hornos necesarios en la llamada. Si compras pizzas selladas y no tienes hornos suficientes, te los podemos facilitar (se cotiza aparte).'),
      ('¿Con cuánta anticipación debo reservar un evento masivo?', 'Reservamos con al menos 4 días de anticipación. Para eventos de varios cientos de personas, mientras antes mejor: así aseguramos stock, hornos y personal.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
@@ -628,7 +624,7 @@ landing('pizzas-congeladas-para-eventos.html', 'Pizzas congeladas para eventos',
      flavors(alt=True)],
     [('¿En qué horno se pueden calentar?', 'En cualquier tipo de horno. Están listas en aproximadamente 7 minutos, hasta que el queso burbujee y la base quede crujiente. Te enviamos las indicaciones con tu pedido.'),
      ('¿Cuál es el pedido mínimo de pizzas congeladas?', f'{MIN_SELL} pizzas, a {clp(P_SELL)} cada una (precio referencial). Puedes repartirlas entre los 6 sabores.'),
-     ('¿Cuánto rinde cada pizza?', 'Cada pizza mide 14×34 cm y rinde 6 porciones. Una persona come unas 4 como comida principal y unas 3 en un cóctel.'),
+     ('¿Cuánto rinde cada pizza?', 'Cada pizza mide 14×34 cm y rinde 6 porciones. Calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado.'),
      ('¿Cómo las mantengo hasta el evento?', 'Congeladas hasta el momento de hornear. Su formato plano y rectangular está pensado para optimizar el espacio en el congelador.'),
      ('¿Y si no tengo horno?', 'Te podemos facilitar hornos para tu evento; se cotiza aparte. También puedes elegir la modalidad con horno y pizzero.')],
     'Pizzas congeladas para eventos', 'Venta de pizzas congeladas y selladas para eventos, listas en 7 minutos en cualquier horno, con opción de facilitar hornos.',
@@ -663,7 +659,7 @@ landing('pizzas-por-mayor.html', 'Pizzas por mayor',
           image='hero-manos-pizzas.webp', alt='Varias personas tomando porciones de pizza de una tabla'),
      plans(lead='selladas', alt=True), flavors()],
     [('¿Cuál es el mínimo para comprar pizzas por mayor?', f'{MIN_SELL} pizzas selladas a {clp(P_SELL)} c/u, o {MIN_SERV} pizzas con horno y pizzero a {clp(P_SERV)} c/u. Precios referenciales.'),
-     ('¿Puedo combinar sabores en un mismo pedido?', 'Sí. En el cotizador repartes la cantidad entre los 6 sabores. Si prefieres, te recomendamos una mezcla en la llamada.'),
+     ('¿Puedo combinar sabores en un mismo pedido?', 'Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo, en que repartimos tu pedido en partes iguales entre los 6 sabores.'),
      ('¿Hay precio especial para volúmenes grandes o compras recurrentes?', 'Los precios publicados son referenciales. Si necesitas volúmenes grandes o compras periódicas, cuéntanos en la cotización y lo conversamos en la llamada.'),
      ('¿Cuánto rinde cada pizza?', 'Cada pizza de 14×34 cm rinde aproximadamente 6 porciones.'),
      ('¿Cómo se paga?', 'Se reserva con un anticipo del 40% y el saldo se paga antes de la entrega o del evento.')],
@@ -687,7 +683,7 @@ landing('pizzas-eventos-corporativos.html', 'Eventos corporativos',
     <div class="container">
       <div class="section-head text-center fade-up"><span class="eyebrow">Ocasiones</span><h2>¿Para qué tipo de actividad?</h2></div>
       <div class="steps">
-        <div class="step fade-up"><h3>After office</h3><p>Pizzas saliendo del horno mientras el equipo conversa. Formato cóctel, ½ pizza por persona.</p></div>
+        <div class="step fade-up"><h3>After office</h3><p>Pizzas saliendo del horno mientras el equipo conversa, en porciones fáciles de comer de pie.</p></div>
         <div class="step fade-up"><h3>Capacitaciones</h3><p>Almuerzo rápido y rico entre jornadas, sin salir de la oficina.</p></div>
         <div class="step fade-up"><h3>Aniversarios y fin de año</h3><p>Celebraciones grandes con horno y pizzero para que nadie del equipo tenga que cocinar.</p></div>
         <div class="step fade-up"><h3>Lanzamientos y ferias</h3><p>Para atraer público al stand o atender a clientes e invitados.</p></div>
@@ -697,7 +693,7 @@ landing('pizzas-eventos-corporativos.html', 'Eventos corporativos',
 ''', plans(alt=True, tipo='Evento corporativo'), flavors()],
     [('¿Pueden llevar las pizzas a nuestra oficina?', 'Sí, trabajamos en Santiago y la Región Metropolitana. Con la modalidad con horno y pizzero llegamos con todo; con las pizzas selladas coordinamos la entrega en la llamada.'),
      ('¿Hay opciones vegetarianas?', 'Sí, la pizza Vegetariana lleva tomate deshidratado, alcachofa, champiñón y aceitunas. Puedes combinarla con los demás sabores.'),
-     ('¿Cuántas pizzas pido para un after office de 40 personas?', f'Como referencia, unas 20 pizzas (≈120 porciones). Recuerda que el mínimo con horno y pizzero es {MIN_SERV} pizzas y con pizzas selladas, {MIN_SELL}.'),
+     ('¿Cuántas pizzas pido para un after office de 40 personas?', f'Mínimo {npz(40)} pizzas (4 porciones por persona más un margen). Recuerda que el mínimo con horno y pizzero es {MIN_SERV} pizzas y con pizzas selladas, {MIN_SELL}.'),
      ('¿Qué espacio necesita el servicio con horno?', 'Lo coordinamos en la llamada según el lugar: revisamos el espacio, los horarios y el acceso para que todo funcione sin interrumpir la actividad.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para eventos corporativos', 'Pizzas para after office, aniversarios, capacitaciones y fiestas de empresa en Santiago.',
@@ -711,14 +707,14 @@ landing('pizzas-para-cumpleanos.html', 'Cumpleaños',
          lead='Cumpleaños infantiles, de 15, de 30 o de 60. Calcula cuántas pizzas necesitas, elige los sabores y cotiza en minutos. Tú te dedicas a celebrar.',
          image='hero-manos-pizzas.webp', alt='Manos tomando porciones de pizza en una celebración de cumpleaños',
          tipo='Cumpleaños', facts=('Infantiles y adultos', 'Sabor queso para niños', 'Desde 25 pizzas')),
-    [calc(default='infantil'),
+    [calc(),
      text_section('Consejos', 'Qué sabores elegir según el cumpleaños', '''
           <p><strong>Cumpleaños infantil:</strong> los niños van a lo seguro. Recomendamos mayoría de <strong>Queso</strong> y <strong>Pepperoni</strong>, y algo de Pollo BBQ para los papás.</p>
           <p><strong>Cumpleaños de adultos:</strong> una mezcla de clásicos y sabores distintos funciona muy bien: Pepperoni, <strong>Mechada</strong>, <strong>Capresse</strong> y Pollo BBQ, más una Vegetariana para quien no come carne.</p>
           <p><strong>¿Quieres desentenderte?</strong> Con horno y pizzero, una persona hornea y entrega las pizzas recién salidas mientras tú estás con tus invitados.</p>''',
           image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas de pepperoni y pollo BBQ servidas en un cumpleaños', alt_bg=True),
      plans(tipo='Cumpleaños'), flavors(alt=True)],
-    [('¿Cuántas pizzas necesito para un cumpleaños infantil?', 'Como referencia, media pizza por niño (≈3 porciones). Para 30 niños serían unas 15 pizzas; considera el mínimo de pedido según la modalidad y suma pizzas para los adultos.'),
+    [('¿Cuántas pizzas necesito para un cumpleaños infantil?', f'Calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado. Para 30 niños, mínimo {npz(30)} pizzas; suma también a los adultos.'),
      ('¿Cuál es el sabor favorito de los niños?', 'Queso y Pepperoni son los más seguros para los más chicos.'),
      ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas selladas ({clp(P_SELL)} c/u) o {MIN_SERV} pizzas con horno y pizzero ({clp(P_SERV)} c/u). Precios referenciales.'),
      ('¿Llegan a la casa?', 'Sí, en Santiago y la Región Metropolitana. Los detalles de la llegada o la entrega los coordinamos en la llamada.'),
@@ -762,8 +758,8 @@ landing('pizzas-con-horno-para-eventos.html', 'Con horno y pizzero',
     dict(modalidad='servicio', title='Lleva el horno a tu evento', text=f'{clp(P_SERV)} por pizza, mínimo {MIN_SERV}. Cotiza en 2 minutos y te llamamos para coordinar.'))
 
 # ───────────────────────── LANDINGS POR INTENCIÓN DE BÚSQUEDA ─────────────────────────
-# Cada página responde una búsqueda concreta y termina en el cotizador con el tipo de evento
-# (y la forma de consumo) ya marcados.
+# Cada página responde una búsqueda concreta y termina en el cotizador con el tipo de evento ya marcado.
+# Cantidades: siempre 4 porciones por persona + margen = 0,7 pizzas por invitado (npz).
 
 LNK = 'style="color:var(--tomato);font-weight:700"'
 
@@ -800,87 +796,90 @@ def simple_table(head_cols, rows, note):
         <p class="table-note">{note}</p>'''
 
 def scenario_table(g):
-    rows = [(f'{n} ({porc} porc.)', npz(g, porc), tsell(npz(g, porc)), tserv(npz(g, porc)))
-            for n, porc in (('Cóctel', 3), ('Principal', 4))]
-    return simple_table(('Formato', 'Pizzas', 'Selladas', 'Con pizzero'), rows,
-                        f'Cóctel: 3 porciones por persona. Comida principal: 4. Precios referenciales en CLP; mínimo {MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero.')
+    p = npz(g)
+    rows = [('Selladas', p, f'≈{p * 6}', tsell(p)), ('Con pizzero', max(p, MIN_SERV), f'≈{max(p, MIN_SERV) * 6}', tserv(p))]
+    return simple_table(('Modalidad', 'Pizzas', 'Porciones', 'Total'), rows,
+                        f'{RULE} Precios referenciales en CLP; mínimo {MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero.')
 
-def mix_list(mix):
-    return '<ul class="checklist">' + ''.join(f'<li><strong>{n} {s}</strong>{" · " + why if why else ""}</li>' for n, s, why in mix) + '</ul>'
+def flavor_modes(n, alt=False):
+    base, extra = divmod(n, 6)
+    reparto = f'{base} de cada sabor' if not extra else f'{base + 1} pizzas de {extra} sabores y {base} de los otros {6 - extra}'
+    return text_section('Sabores', 'Surtido a tu gusto o aleatorio equitativo', f'''
+          <ul class="checklist"><li><strong>Surtido a tu gusto:</strong> eliges cuántas pizzas quieres de cada sabor en el cotizador.</li><li><strong>Aleatorio equitativo:</strong> no eliges nada y repartimos tu pedido en partes iguales entre los 6 sabores. Con {n} pizzas serían {reparto}.</li></ul>
+          <p>Pepperoni, Pollo BBQ, Mechada, Capresse, Vegetariana y Queso.</p>''', alt_bg=alt)
 
 # 8. Matrimonios (dirección del sitio anterior)
-p150 = npz(150, 3)
+p150 = npz(150)
 landing('pizza-para-matrimonios.html', 'Matrimonios',
     'Pizzas para Matrimonios | Trasnoche con horno y pizzero — Roble Pizzas',
     f'Pizzas para el trasnoche de tu matrimonio en Santiago: llevamos un horno industrial y una persona que hornea y entrega porciones calientes. {clp(P_SERV)} por pizza, mín. {MIN_SERV}. Cotiza en línea.',
     dict(eyebrow='Matrimonios', h1='Pizzas para el <em>trasnoche</em> de tu matrimonio',
          lead='Cuando ya pasó la cena y la pista está llena, llegan las pizzas. Llevamos un horno clásico industrial y una persona que hornea, corta y entrega porciones calientes mientras tus invitados siguen bailando.',
          image='invitados-evento.webp', alt='Invitados de una celebración tomando porciones de pizza durante el trasnoche',
-         modalidad='servicio', tipo='Matrimonio', consumo='picoteo', facts=('Trasnoche', 'Horno y pizzero', 'Se come bailando')),
+         modalidad='servicio', tipo='Matrimonio', facts=('Trasnoche', 'Horno y pizzero', 'Se come bailando')),
     [text_section('El mejor trasnoche', 'Por qué la pizza funciona en un matrimonio', '''
           <p>A esa hora nadie quiere volver a sentarse. La pizza rectangular se corta en porciones parejas, se toma con la mano y se come de pie, sin platos ni cubiertos: la fiesta no se detiene.</p>
           <ul class="checklist"><li><strong>Calientes de verdad:</strong> el horno está en el lugar y cada tanda sale en unos 7 minutos.</li><li><strong>Sin trabajo para los novios:</strong> una persona de nuestro equipo hornea, corta y entrega.</li><li><strong>Para todos:</strong> 6 sabores, incluida una vegetariana.</li><li><strong>Coordinado con tu centro de eventos:</strong> en la llamada vemos espacio, acceso y horario del servicio.</li></ul>''',
           image='manos-pizzas-ancho.webp', alt='Manos tomando porciones de pizza en una fiesta', alt_bg=True),
-     table_section('Referencia', '¿Cuántas pizzas para el trasnoche?', 'Calculado con 3 porciones por invitado. Si la cena fue abundante puede bastar con menos: lo ajustamos en la llamada.',
-                   ref_table((80, 100, 150, 200, 250, 300), 3, 'un trasnoche con 3 porciones por invitado')),
+     table_section('Referencia', '¿Cuántas pizzas para el trasnoche?', RULE, ref_table((80, 100, 150, 200, 250, 300))),
      plans(alt=True, tipo='Matrimonio'), flavors(), steps(alt=True)],
-    [('¿Cuántas pizzas necesito para el trasnoche de un matrimonio de 150 personas?', f'Como referencia, unas {p150} pizzas (3 porciones por invitado). Con horno y pizzero serían aprox. {tserv(p150)}. Si la cena fue abundante puede bastar con menos; lo vemos en la llamada.'),
+    [('¿Cuántas pizzas necesito para el trasnoche de un matrimonio de 150 personas?', f'Unas {p150} pizzas: calculamos 4 porciones por persona y sumamos un margen para que nada falte. Con horno y pizzero serían aprox. {tserv(p150)} (precio referencial).'),
      ('¿El centro de eventos tiene que tener horno?', 'No. En la modalidad con horno y pizzero llevamos un horno clásico industrial. Antes del evento revisamos con el centro de eventos el espacio y el acceso.'),
      ('¿Se puede contratar aunque ya tenga banquetero?', 'Sí. Las pizzas se suman como trasnoche a la comida de tu banquetero; coordinamos el horario para no interferir con su servicio.'),
      ('¿A qué hora se sirven las pizzas?', 'A la hora que tú definas. Lo habitual es después de la cena, cuando la fiesta está en su punto; en la llamada acordamos la hora de llegada y de inicio.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para matrimonios', 'Trasnoche de pizzas para matrimonios en Santiago, con horno industrial y una persona que hornea en el lugar.',
-    dict(modalidad='servicio', tipo='Matrimonio', consumo='picoteo', title='Cotiza el trasnoche de tu matrimonio', text='Indica invitados y fecha. Ves el total referencial al instante y lo afinamos en una llamada.'),
+    dict(modalidad='servicio', tipo='Matrimonio', title='Cotiza el trasnoche de tu matrimonio', text='Indica invitados y fecha. Ves el total referencial al instante y lo afinamos en una llamada.'),
     related=['pizzas-para-trasnoche.html', 'pizza-party-santiago.html', 'pizzas-con-horno-para-eventos.html', 'pizza-para-celebraciones.html', 'pizza-party-precios.html'])
 
 # 9. Trasnoche
-p100 = npz(100, 3)
+p100 = npz(100)
 landing('pizzas-para-trasnoche.html', 'Trasnoche',
     'Pizzas para Trasnoche en Santiago | Fiestas, 18 y Año Nuevo — Roble Pizzas',
     f'Pizzas para el trasnoche de tu fiesta: con horno y pizzero ({clp(P_SERV)} c/u) o selladas para hornear en 7 minutos ({clp(P_SELL)} c/u). Fiestas de 18, Año Nuevo y matrimonios. Santiago y RM.',
     dict(eyebrow='Trasnoche', h1='Pizzas para el <em>trasnoche</em>, calientes cuando más se necesitan',
          lead='Fiestas de 18, Año Nuevo, matrimonios y celebraciones que se alargan. Pizzas que salen del horno en 7 minutos para recargar energía sin cortar la fiesta.',
          image='porciones-coctel.webp', alt='Porciones de pizza listas para servir en el trasnoche de una fiesta',
-         consumo='picoteo', facts=('Listas en 7 minutos', 'Con o sin pizzero', f'Desde {MIN_SELL} pizzas')),
+         facts=('Listas en 7 minutos', 'Con o sin pizzero', f'Desde {MIN_SELL} pizzas')),
     [text_section('Dos formas', '¿Hay horno en el lugar?', f'''
           <p><strong>Si hay horno</strong> (en tu casa, la parcela o el salón), las <a href="pizzas-congeladas-para-eventos.html" {LNK}>pizzas selladas</a> son lo más simple: las mantienes congeladas y, cuando llega el momento, horneas tandas de 7 minutos.</p>
           <p><strong>Si no hay horno o no quieres estar pendiente</strong>, elige <a href="pizzas-con-horno-para-eventos.html" {LNK}>con horno y pizzero</a>: llevamos un horno clásico industrial y una persona que hornea y entrega.</p>''',
           image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas de pollo BBQ y pepperoni recién horneadas', alt_bg=True),
      tips('Consejos', 'Para que el trasnoche salga perfecto', [
-         ('Calcula 3 porciones por persona', 'Es una buena referencia para un trasnoche: con una pizza de 6 porciones comen unas dos personas.'),
+         ('4 porciones por persona', 'Y siempre con margen: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.'),
          ('Hornea en tandas', 'Mejor que salgan pizzas cada pocos minutos que todas de una vez: siempre hay algo caliente en la mesa.'),
-         ('Sabores que gustan a todos', 'Pepperoni, Queso y Pollo BBQ son apuesta segura. Suma una Vegetariana para quien no come carne.'),
+         ('Surtido o equitativo', 'Elige cuántas de cada sabor, o pide aleatorio equitativo y repartimos parejo entre los 6.'),
          ('Reserva con tiempo', 'Pide con al menos 4 días de anticipación. En diciembre y fiestas de fin de año, mientras antes mejor.')]),
-     table_section('Referencia', '¿Cuántas pizzas para el trasnoche?', 'Calculado con 3 porciones por persona.', ref_table((30, 50, 80, 100, 150, 200), 3, 'un trasnoche con 3 porciones por persona'), alt=True),
+     table_section('Referencia', '¿Cuántas pizzas para el trasnoche?', RULE, ref_table((30, 50, 80, 100, 150, 200)), alt=True),
      plans(), flavors(alt=True)],
-    [('¿Cuántas pizzas necesito para el trasnoche de 100 personas?', f'Unas {p100} pizzas, con 3 porciones por persona. Selladas serían aprox. {tsell(p100)} y con horno y pizzero aprox. {tserv(p100)} (precios referenciales).'),
+    [('¿Cuántas pizzas necesito para el trasnoche de 100 personas?', f'Mínimo {p100} pizzas (4 porciones por persona más un margen). Selladas serían aprox. {tsell(p100)} y con horno y pizzero aprox. {tserv(p100)} (precios referenciales).'),
      ('¿Sirven para Año Nuevo?', 'Sí. Para fechas como Año Nuevo te recomendamos cotizar con varios días de anticipación, porque son fechas de mucha demanda.'),
      ('¿Puedo hornearlas en el horno de mi casa?', 'Sí. Las pizzas selladas se hornean en cualquier tipo de horno en unos 7 minutos.'),
-     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero. {MIN_SELL} pizzas son ≈{MIN_SELL * 6} porciones: alcanzan para el trasnoche de unas {MIN_SELL * 2} personas.')],
+     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero. {MIN_SELL} pizzas alcanzan para unas {MIN_SELL * 10 // 7} personas.')],
     'Pizzas para trasnoche', 'Pizzas para el trasnoche de fiestas, matrimonios y Año Nuevo en Santiago, con o sin horno y pizzero.',
     related=['pizza-para-matrimonios.html', 'pizza-para-fiestas.html', 'pizzas-fiesta-fin-de-ano.html', 'pizzas-congeladas-para-eventos.html', 'pizza-party-santiago.html'])
 
 # 10. Graduaciones (dirección del sitio anterior)
-p120 = npz(120, 3)
+p120 = npz(120)
 landing('pizza-para-graduaciones.html', 'Graduaciones y licenciaturas',
     'Pizzas para Graduaciones y Licenciaturas en Santiago | Roble Pizzas',
     f'Pizzas para licenciaturas, graduaciones y fiestas de egreso: precio por pizza, fácil de dividir entre apoderados. Con horno y pizzero o selladas desde {clp(P_SELL)}. Cotiza en línea.',
     dict(eyebrow='Graduaciones', h1='Pizzas para <em>graduaciones y licenciaturas</em>',
          lead='Licenciaturas de cuarto medio, graduaciones universitarias, fiestas de egreso y cierres de año de curso. Una comida que les gusta a alumnos y familias, con un precio por pizza fácil de dividir.',
          image='mesa-evento-pizzas.webp', alt='Mesa con tabla de pizzas lista para una celebración de graduación',
-         tipo='Graduación', consumo='picoteo', facts=('Alumnos y familias', 'Precio por pizza', 'Santiago y RM')),
+         tipo='Graduación', facts=('Alumnos y familias', 'Precio por pizza', 'Santiago y RM')),
     [text_section('Para el curso', 'Fácil de organizar entre apoderados', f'''
-          <p>La comida de una licenciatura suele quedar en manos de una directiva de apoderados. Con un precio por pizza el cálculo es simple: invitados, porciones y total.</p>
-          <p><strong>Ejemplo:</strong> un curso de 40 alumnos con sus familias, unas 120 personas en formato cóctel, necesita cerca de {p120} pizzas. Con pizzas selladas son aprox. {tsell(p120)}, unos {clp(round(max(p120, MIN_SELL) * P_SELL / 120))} por persona.</p>
+          <p>La comida de una licenciatura suele quedar en manos de una directiva de apoderados. Con un precio por pizza el cálculo es simple: invitados, pizzas y total.</p>
+          <p><strong>Ejemplo:</strong> un curso de 40 alumnos con sus familias, unas 120 personas, necesita mínimo {p120} pizzas. Con pizzas selladas son aprox. {tsell(p120)}, unos {clp(round(max(p120, MIN_SELL) * P_SELL / 120))} por persona.</p>
           <ul class="checklist"><li><strong>Total claro desde la cotización</strong>, para presentarlo a la directiva.</li><li><strong>Se come de pie</strong>, ideal para el patio del colegio o un salón.</li><li><strong>Hornos si los necesitas:</strong> te los facilitamos o llevamos horno y pizzero.</li></ul>''',
           image='hero-manos-pizzas.webp', alt='Varias personas tomando porciones de pizza de una tabla', alt_bg=True),
      calc(), plans(alt=True, tipo='Graduación'), flavors(), steps(alt=True)],
-    [('¿Cuántas pizzas necesito para una licenciatura?', f'Depende de cuántas personas asistan. En formato cóctel calcula 3 porciones por persona (media pizza): para 120 personas serían unas {p120} pizzas.'),
+    [('¿Cuántas pizzas necesito para una licenciatura?', f'Calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado. Para 120 personas, mínimo {p120} pizzas.'),
      ('¿Pueden llevar las pizzas al colegio o a la universidad?', 'Sí, trabajamos en Santiago y la Región Metropolitana. Coordinamos el acceso y el horario en la llamada.'),
-     ('¿Hay opción vegetariana?', 'Sí, la pizza Vegetariana lleva tomate deshidratado, alcachofa, champiñón y aceitunas. Puedes combinarla con los demás sabores.'),
+     ('¿Hay opción vegetariana?', 'Sí, la pizza Vegetariana lleva tomate deshidratado, alcachofa, champiñón y aceitunas. Puedes pedir un surtido a tu gusto o aleatorio equitativo entre los 6 sabores.'),
      ('¿Cómo se reserva?', FAQ_HOME[5][1])],
     'Pizzas para graduaciones', 'Pizzas para licenciaturas, graduaciones y fiestas de egreso en Santiago.',
-    related=['pizzas-para-colegios.html', 'pizzada-solidaria.html', 'pizza-para-fiestas.html', 'cuantas-pizzas-por-persona.html', 'pizzas-para-100-personas.html'])
+    related=['pizzas-para-colegios.html', 'pizza-para-fiestas.html', 'cuantas-pizzas-por-persona.html', 'pizzas-para-100-personas.html', 'pizzas-por-mayor.html'])
 
 # 11. Fiestas en casa (dirección del sitio anterior)
 landing('pizza-para-fiestas.html', 'Fiestas en casa',
@@ -889,14 +888,14 @@ landing('pizza-para-fiestas.html', 'Fiestas en casa',
     dict(eyebrow='Fiestas', h1='Pizzas para tu fiesta, <em>sin pasar la noche cocinando</em>',
          lead='Fiestas de 18, despedidas de soltero o soltera, cumpleaños en casa y juntas con amigos. Tú pones la música; las pizzas salen de tu horno en 7 minutos.',
          image='pizza-pepperoni-pollo-bbq-ancho.webp', alt='Pizzas rectangulares de pepperoni y pollo BBQ para una fiesta',
-         modalidad='selladas', consumo='picoteo', facts=('Se hornean en tu horno', 'Listas en 7 minutos', f'Desde {MIN_SELL} pizzas')),
+         modalidad='selladas', facts=('Se hornean en tu horno', 'Listas en 7 minutos', f'Desde {MIN_SELL} pizzas')),
     [text_section('En casa', 'Así de simple es una fiesta con pizzas selladas', f'''
           <ul class="checklist"><li><strong>Las recibes congeladas y selladas</strong> y las guardas en el congelador.</li><li><strong>Precalienta tu horno</strong>: sirve cualquier tipo de horno.</li><li><strong>Hornea tandas de unos 7 minutos</strong> a medida que llegan los invitados.</li><li><strong>Corta cada pizza en ≈6 porciones</strong> y a la mesa.</li></ul>
           <p>¿No quieres estar en la cocina? Elige <a href="pizzas-con-horno-para-eventos.html" {LNK}>con horno y pizzero</a> y una persona de nuestro equipo hornea por ti.</p>''',
           image='pizza-pepperoni-pollo-bbq.webp', alt='Pizza de pepperoni y de pollo BBQ sobre papel a cuadros', alt_bg=True),
-     table_section('Referencia', '¿Cuántas pizzas para tu fiesta?', 'Calculado con 3 porciones por persona, formato picoteo.', ref_table((30, 50, 80, 100, 150), 3, 'una fiesta con 3 porciones por persona')),
+     table_section('Referencia', '¿Cuántas pizzas para tu fiesta?', RULE, ref_table((30, 50, 80, 100, 150))),
      plans(lead='selladas', alt=True), flavors()],
-    [('¿Para cuántas personas alcanza el pedido mínimo?', f'{MIN_SELL} pizzas son ≈{MIN_SELL * 6} porciones: alcanzan para unas {MIN_SELL * 6 // 3} personas en formato picoteo o unas {MIN_SELL * 6 // 4} si la pizza es la comida principal.'),
+    [('¿Para cuántas personas alcanza el pedido mínimo?', f'{MIN_SELL} pizzas son ≈{MIN_SELL * 6} porciones: alcanzan para unas {MIN_SELL * 10 // 7} personas, con 4 porciones por persona más un margen.'),
      ('¿Sirve el horno de mi casa?', 'Sí. Se hornean en cualquier tipo de horno en unos 7 minutos.'),
      ('¿Qué hago con las que no alcance a hornear?', 'Mantenlas congeladas hasta usarlas. Su formato plano ocupa poco espacio en el congelador.'),
      ('¿Con cuánta anticipación pido?', 'Con al menos 4 días de anticipación.')],
@@ -910,11 +909,10 @@ landing('pizza-para-celebraciones.html', 'Celebraciones familiares',
     dict(eyebrow='Celebraciones familiares', h1='Pizzas para <em>celebraciones familiares</em>',
          lead='Bautizos, primeras comuniones, baby shower, aniversarios y reuniones familiares. Una comida que gusta a abuelos, tíos y niños por igual, sin que tengas que cocinar para todos.',
          image='tabla-capresse-mechada-ancho.webp', alt='Tabla con porciones de pizza Capresse y Mechada para una celebración familiar',
-         tipo='Fiesta familiar', consumo='picoteo', facts=('Para niños y adultos', '6 sabores', 'Santiago y RM')),
-    [text_section('Para toda la familia', 'Una mezcla de sabores que deja contentos a todos', '''
-          <p>En una celebración familiar hay de todo: niños que solo comen queso, adultos que quieren algo distinto y alguien que no come carne. Por eso recomendamos mezclar:</p>
-          <ul class="checklist"><li><strong>Para los niños:</strong> Queso y Pepperoni.</li><li><strong>Para los adultos:</strong> Mechada, Capresse y Pollo BBQ.</li><li><strong>Sin carne:</strong> la Vegetariana, con tomate deshidratado, alcachofa, champiñón y aceitunas.</li></ul>
-          <p>Si no sabes cómo repartir, marca “Prefiero que me recomienden los sabores” en el cotizador y lo vemos en la llamada.</p>''',
+         tipo='Fiesta familiar', facts=('Para niños y adultos', '6 sabores', 'Santiago y RM')),
+    [text_section('Para toda la familia', 'Sabores para todos', '''
+          <p>En una celebración familiar hay de todo: niños que prefieren queso, adultos que quieren algo distinto y alguien que no come carne. Tienes dos formas de pedir:</p>
+          <ul class="checklist"><li><strong>Surtido a tu gusto:</strong> eliges cuántas pizzas de cada sabor. Por ejemplo, más Queso y Pepperoni si hay muchos niños.</li><li><strong>Aleatorio equitativo:</strong> no eliges nada y repartimos tu pedido en partes iguales entre los 6 sabores.</li></ul>''',
           image='porciones-coctel.webp', alt='Porciones de pizza de distintos sabores listas para servir', alt_bg=True),
      tips('Ocasiones', '¿Qué estás celebrando?', [
          ('Bautizos', 'Para la recepción después de la ceremonia, en casa o en un salón.'),
@@ -922,9 +920,9 @@ landing('pizza-para-celebraciones.html', 'Celebraciones familiares',
          ('Baby shower', 'Porciones fáciles de comer mientras se abren los regalos.'),
          ('Aniversarios', 'Bodas de plata, de oro o reuniones grandes de la familia.')]),
      calc(alt=True), plans(tipo='Fiesta familiar'), flavors(alt=True)],
-    [('¿Cuántas pizzas necesito para un bautizo de 60 personas?', f'Como referencia, unas {npz(60, 3)} pizzas en formato cóctel (3 porciones por persona) o {npz(60, 4)} si la pizza es la comida principal. Con pizzas selladas serían aprox. {tsell(npz(60, 3))} y {tsell(npz(60, 4))}, respectivamente.'),
+    [('¿Cuántas pizzas necesito para un bautizo de 60 personas?', f'Mínimo {npz(60)} pizzas (4 porciones por persona más un margen). Con pizzas selladas serían aprox. {tsell(npz(60))} y con horno y pizzero aprox. {tserv(npz(60))}.'),
      ('¿Pueden llevar las pizzas a una parroquia o un salón?', 'Sí, en Santiago y la Región Metropolitana. Con la modalidad con horno y pizzero llevamos un horno clásico industrial; revisamos el espacio en la llamada.'),
-     ('¿Qué sabores recomiendan si hay muchos niños?', 'Más Queso y Pepperoni para los niños, y Mechada, Capresse o Pollo BBQ para los adultos.'),
+     ('¿Puedo elegir los sabores?', 'Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo, en que repartimos en partes iguales entre los 6 sabores.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para celebraciones familiares', 'Pizzas para bautizos, primeras comuniones, baby shower y aniversarios en Santiago.',
     related=['pizzas-para-cumpleanos.html', 'pizza-para-fiestas.html', 'como-organizar-comida-evento-50-personas.html', 'pizzas-congeladas-para-eventos.html', 'pizza-party-santiago.html'])
@@ -936,57 +934,27 @@ landing('pizzas-para-colegios.html', 'Colegios',
     dict(eyebrow='Colegios', h1='Pizzas para <em>colegios</em> y centros de padres',
          lead='Kermesses, aniversarios del colegio, día del alumno, convivencias y actividades deportivas. Pizzas por cantidad para un curso, un nivel o el colegio completo.',
          image='manos-pizzas-ancho.webp', alt='Manos tomando porciones de pizza en una actividad',
-         tipo='Colegio / centro de padres', consumo='infantil', facts=('Un curso o el colegio completo', 'Sabor queso para niños', 'Hornos si los necesitas')),
-    [text_section('Para el colegio', 'Pensado para actividades con muchos niños', f'''
-          <ul class="checklist"><li><strong>Porciones parejas:</strong> cada pizza se corta en ≈6 porciones iguales, sin peleas por el pedazo más grande.</li><li><strong>Sabores seguros:</strong> Queso y Pepperoni para los más chicos, y opciones para profesores y apoderados.</li><li><strong>Si el colegio tiene casino o cocina</strong>, las pizzas selladas se hornean ahí en 7 minutos.</li><li><strong>Si no hay horno</strong>, te facilitamos hornos o llevamos horno y pizzero.</li></ul>
-          <p>¿Están reuniendo fondos? Mira cómo funciona una <a href="pizzada-solidaria.html" {LNK}>pizzada solidaria</a>.</p>''',
+         tipo='Colegio / centro de padres', facts=('Un curso o el colegio completo', 'Sabor queso para niños', 'Hornos si los necesitas')),
+    [text_section('Para el colegio', 'Pensado para actividades con muchos niños', '''
+          <ul class="checklist"><li><strong>Porciones parejas:</strong> cada pizza se corta en ≈6 porciones iguales, sin peleas por el pedazo más grande.</li><li><strong>Sabores a elección:</strong> surtido a tu gusto (por ejemplo, más Queso y Pepperoni para los más chicos) o aleatorio equitativo entre los 6 sabores.</li><li><strong>Si el colegio tiene casino o cocina</strong>, las pizzas selladas se hornean ahí en 7 minutos.</li><li><strong>Si no hay horno</strong>, te facilitamos hornos o llevamos horno y pizzero.</li></ul>''',
           image='tabla-capresse-mechada.webp', alt='Tabla con muchas porciones de pizza para una actividad escolar', alt_bg=True),
-     table_section('Referencia', '¿Cuántas pizzas para una actividad del colegio?', 'Calculado con 3 porciones por alumno (media pizza).',
-                   ref_table((40, 100, 200, 400, 600, 1000), 3, 'actividades con niños (3 porciones por persona)')),
+     table_section('Referencia', '¿Cuántas pizzas para una actividad del colegio?', RULE, ref_table((40, 100, 200, 400, 600, 1000))),
      plans(alt=True, tipo='Colegio / centro de padres'), flavors()],
-    [('¿Cuántas pizzas necesito para un curso de 40 alumnos?', f'Unas {npz(40, 3)} pizzas (3 porciones por alumno). El pedido mínimo es de {MIN_SELL} pizzas selladas, así que puedes sumar pizzas para profesores y apoderados.'),
+    [('¿Cuántas pizzas necesito para un curso de 40 alumnos?', f'Mínimo {npz(40)} pizzas (4 porciones por persona más un margen). Si participan profesores o apoderados, súmalos a los invitados.'),
      ('¿Pueden ir al colegio en horario de clases?', 'Sí, coordinamos el horario y el acceso con el colegio en la llamada.'),
      ('¿Qué pasa si el colegio no tiene horno?', 'Te podemos facilitar hornos (se cotiza aparte) o puedes elegir la modalidad con horno y pizzero: llevamos un horno clásico industrial y una persona que hornea.'),
      ('¿Pueden atender a todo el colegio?', 'Sí. Para actividades de cientos de alumnos planificamos en la llamada la cantidad de pizzas, hornos y personas necesarias.')],
     'Pizzas para colegios', 'Pizzas por cantidad para colegios y centros de padres en Santiago: kermesses, aniversarios y actividades de curso.',
-    related=['pizzada-solidaria.html', 'pizza-para-graduaciones.html', 'pizzas-eventos-masivos.html', 'pizzas-por-mayor.html', 'pizzas-para-cumpleanos.html'])
+    related=['pizza-para-graduaciones.html', 'pizzas-eventos-masivos.html', 'pizzas-por-mayor.html', 'pizzas-para-cumpleanos.html', 'pizzas-para-100-personas.html'])
 
-# 14. Pizzada solidaria
-def pizzada_table(n=50):
-    rows = []
-    for precio in (1500, 2000, 2500):
-        venta = precio * 6
-        rows.append((clp(precio), clp(venta), clp(venta - P_SELL), clp((venta - P_SELL) * n)))
-    return simple_table(('Precio por porción', 'Venta por pizza (6 porciones)', 'Diferencia por pizza', f'Con {n} pizzas'), rows,
-                        f'Ejemplo con pizzas selladas a {clp(P_SELL)} (precio referencial). El precio de venta lo defines tú. No incluye otros gastos, como servilletas o el arriendo de hornos.')
-
-landing('pizzada-solidaria.html', 'Pizzada solidaria',
-    'Pizzada Solidaria | Pizzas para Reunir Fondos en Santiago — Roble Pizzas',
-    f'Organiza una pizzada para reunir fondos: compra pizzas selladas a {clp(P_SELL)} c/u (desde {MIN_SELL}), hornéalas en 7 minutos y véndelas por porción. Para giras de estudio, beneficios y clubes.',
-    dict(eyebrow='Pizzada solidaria', h1='Pizzada solidaria: <em>reúne fondos</em> vendiendo pizza',
-         lead='Para giras de estudio, beneficios, campeonatos, parroquias y juntas de vecinos. Compras las pizzas selladas por cantidad, las horneas en 7 minutos y las vendes por porción o enteras.',
-         image='porciones-coctel.webp', alt='Porciones de pizza listas para vender en una pizzada',
-         modalidad='selladas', tipo='Otro', consumo='picoteo', facts=(f'{clp(P_SELL)} por pizza', '6 porciones por pizza', 'Listas en 7 minutos')),
-    [text_section('Cómo funciona', 'Una pizzada en 4 pasos', f'''
-          <ul class="checklist"><li><strong>Cotiza la cantidad:</strong> desde {MIN_SELL} pizzas selladas a {clp(P_SELL)} cada una.</li><li><strong>Guárdalas congeladas</strong> hasta el día de la venta.</li><li><strong>Hornea en tandas de 7 minutos</strong> en cualquier horno. Si no tienen horno, se los podemos facilitar.</li><li><strong>Vende por porción o pizza entera:</strong> cada pizza se corta en ≈6 porciones parejas.</li></ul>''',
-          image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas recién horneadas para una venta solidaria', alt_bg=True),
-     table_section('Haz los números', '¿Cuánto se puede reunir?', 'Un ejemplo con 50 pizzas selladas, para que calcules antes de organizar.', pizzada_table()),
-     plans(lead='selladas', alt=True), flavors()],
-    [('¿Cuántas pizzas debo comprar para una pizzada?', 'Depende de cuánta gente esperas y de cuántas porciones compra cada persona. Cuéntanos tu actividad en la cotización y en la llamada te recomendamos una cantidad.'),
-     ('¿Puedo vender las pizzas enteras?', 'Sí. Tú decides si vendes porciones, pizzas enteras o ambas.'),
-     ('¿Qué pasa si no tenemos horno?', 'Te podemos facilitar hornos para el día de la venta; se cotiza aparte.'),
-     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas selladas, a {clp(P_SELL)} cada una (precio referencial).')],
-    'Pizzada solidaria', 'Pizzas selladas por cantidad para pizzadas solidarias, beneficios y actividades para reunir fondos en Santiago.',
-    related=['pizzas-para-colegios.html', 'pizzas-por-mayor.html', 'pizzas-congeladas-para-eventos.html', 'pizzas-eventos-masivos.html', 'pizza-para-graduaciones.html'])
-
-# 15. Fiesta de fin de año
+# 14. Fiesta de fin de año
 landing('pizzas-fiesta-fin-de-ano.html', 'Fiesta de fin de año',
     'Pizzas para Fiestas de Fin de Año | Empresas y Condominios — Roble Pizzas',
     f'Pizzas para la fiesta de fin de año de tu empresa, condominio, club o curso. Con horno y pizzero ({clp(P_SERV)} c/u) o selladas ({clp(P_SELL)} c/u). Reserva con al menos 4 días. Cotiza en línea.',
     dict(eyebrow='Fin de año', h1='Pizzas para la <em>fiesta de fin de año</em>',
          lead='Para la empresa, el condominio, el club deportivo o el curso. Una celebración de diciembre sin cocinar, con un precio por pizza que se presupuesta en minutos.',
          image='mesa-evento-pizzas.webp', alt='Mesa con pizzas lista para una fiesta de fin de año',
-         tipo='Evento corporativo', consumo='picoteo', facts=('Diciembre', 'Precio por pizza', 'Santiago y RM')),
+         tipo='Evento corporativo', facts=('Diciembre', 'Precio por pizza', 'Santiago y RM')),
     [tips('Para quién', 'Fiestas de fin de año que atendemos', [
          ('Empresas', 'La celebración del equipo en la oficina, el casino o un espacio arrendado.'),
          ('Condominios', 'La fiesta de fin de año en el quincho o el espacio común.'),
@@ -996,16 +964,16 @@ landing('pizzas-fiesta-fin-de-ano.html', 'Fiesta de fin de año',
           <p>Diciembre es el mes con más celebraciones del año. Puedes reservar con al menos 4 días de anticipación, pero si tu fiesta cae un viernes o sábado de diciembre, te recomendamos cotizar lo antes posible.</p>
           <ul class="checklist"><li><strong>Cotiza en 2 minutos</strong> y ve el total referencial al instante.</li><li><strong>Agendamos una llamada</strong> para afinar cantidades y horario.</li><li><strong>Reservas con un anticipo del 40%</strong>; el saldo se paga antes del evento.</li></ul>''',
           image='pizza-pepperoni-pollo-bbq.webp', alt='Pizzas de pepperoni y pollo BBQ para una fiesta de fin de año', alt_bg=True),
-     table_section('Referencia', '¿Cuántas pizzas para tu fiesta?', 'Calculado con 3 porciones por persona, formato cóctel.', ref_table((30, 50, 80, 100, 150, 200), 3)),
+     table_section('Referencia', '¿Cuántas pizzas para tu fiesta?', RULE, ref_table((30, 50, 80, 100, 150, 200))),
      plans(alt=True, tipo='Evento corporativo'), flavors()],
-    [('¿Cuántas pizzas necesito para una fiesta de fin de año de 80 personas?', f'Unas {npz(80, 3)} pizzas en formato cóctel o {npz(80, 4)} si la pizza es la comida principal.'),
+    [('¿Cuántas pizzas necesito para una fiesta de fin de año de 80 personas?', f'Mínimo {npz(80)} pizzas: 4 porciones por persona más un margen para que nada falte.'),
      ('¿Atienden fiestas en el quincho de un condominio?', 'Sí. Con la modalidad con horno y pizzero llevamos un horno clásico industrial; revisamos el espacio y el acceso en la llamada.'),
      ('¿Con cuánta anticipación reservo?', 'Con al menos 4 días. En diciembre conviene cotizar antes, porque hay más eventos.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para fiestas de fin de año', 'Pizzas para fiestas de fin de año de empresas, condominios, clubes y cursos en Santiago.',
     related=['pizzas-eventos-corporativos.html', 'pizzas-para-trasnoche.html', 'pizzas-con-horno-para-eventos.html', 'pizza-party-precios.html', 'pizzas-para-100-personas.html'])
 
-# 16. Catering de pizzas (dirección del sitio anterior)
+# 15. Catering de pizzas (dirección del sitio anterior)
 landing('catering-para-eventos-santiago.html', 'Catering de pizzas',
     'Catering de Pizzas para Eventos en Santiago | Precio por pizza — Roble Pizzas',
     f'Catering de pizzas para eventos en Santiago: pizzas, horno industrial y una persona que hornea por {clp(P_SERV)} c/u, o pizzas selladas por {clp(P_SELL)}. Cotiza en línea y te llamamos.',
@@ -1019,20 +987,20 @@ landing('catering-para-eventos-santiago.html', 'Catering de pizzas',
           ('Mínimo', f'{MIN_SERV} pizzas', f'{MIN_SELL} pizzas'),
           ('Horno', 'Horno clásico industrial incluido', 'El tuyo, o te facilitamos (se cotiza aparte)'),
           ('Quién hornea', 'Una persona de nuestro equipo', 'Tú o tu equipo, en 7 minutos'),
-          ('Sabores', '6 para combinar', '6 para combinar')],
+          ('Sabores', 'Surtido a tu gusto o aleatorio equitativo', 'Surtido a tu gusto o aleatorio equitativo')],
          'Precios referenciales en CLP. El total se confirma en una llamada según tu evento.')),
      text_section('Por qué pizzas', 'Ventajas de un catering de pizzas', '''
           <ul class="checklist"><li><strong>Presupuesto simple:</strong> cantidad de pizzas × precio por pizza.</li><li><strong>Se come de pie:</strong> porciones parejas, sin platos ni cubiertos.</li><li><strong>Gusta a casi todos:</strong> 6 sabores, incluida una vegetariana y una de queso para niños.</li><li><strong>Ritmo constante:</strong> cada tanda sale en unos 7 minutos.</li></ul>''',
           image='invitados-evento.webp', alt='Invitados disfrutando pizza en un evento', alt_bg=True),
      plans(), calc(alt=True), steps()],
     [('¿Qué incluye el catering de pizzas?', f'En la modalidad con horno y pizzero: las pizzas, un horno clásico industrial y una persona que hornea, corta y entrega durante el evento, a {clp(P_SERV)} por pizza (mínimo {MIN_SERV}).'),
-     ('¿Cuánto cuesta un catering de pizzas para 100 personas?', f'En formato cóctel (3 porciones por persona) son unas {npz(100, 3)} pizzas: aprox. {tserv(npz(100, 3))} con horno y pizzero o {tsell(npz(100, 3))} con pizzas selladas. Precios referenciales.'),
+     ('¿Cuánto cuesta un catering de pizzas para 100 personas?', f'Para 100 personas son mínimo {npz(100)} pizzas: aprox. {tserv(npz(100))} con horno y pizzero o {tsell(npz(100))} con pizzas selladas. Precios referenciales.'),
      ('¿Puedo agregar otras cosas además de pizza?', 'Nos especializamos en pizzas. Si necesitas algo más para tu evento, coméntalo en la cotización y lo conversamos en la llamada.'),
      ('¿En qué zonas trabajan?', FAQ_HOME[6][1])],
     'Catering de pizzas para eventos', 'Catering de pizzas en Santiago con horno industrial y una persona que hornea, o pizzas selladas para hornear.',
     related=['pizza-party-santiago.html', 'pizzas-para-eventos.html', 'pizza-party-precios.html', 'pizzas-eventos-corporativos.html', 'pizza-para-matrimonios.html'])
 
-# 17. Pizza party (dirección del sitio anterior)
+# 16. Pizza party (dirección del sitio anterior)
 landing('pizza-party-santiago.html', 'Pizza party',
     'Pizza Party en Santiago | Horno, pizzero y pizzas — Roble Pizzas',
     f'Pizza party para tu evento en Santiago: llevamos un horno industrial y una persona que hornea pizzas cada 7 minutos. {clp(P_SERV)} por pizza, mínimo {MIN_SERV}. Cotiza en línea.',
@@ -1041,34 +1009,33 @@ landing('pizza-party-santiago.html', 'Pizza party',
          image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas recién salidas del horno en una pizza party',
          modalidad='servicio', facts=(f'{clp(P_SERV)} por pizza', f'Mínimo {MIN_SERV} pizzas', 'Tandas de 7 minutos')),
     [text_section('El mínimo', '¿Para cuántas personas alcanza una pizza party?', f'''
-          <p>El pedido mínimo es de <strong>{MIN_SERV} pizzas</strong>, unas {MIN_SERV * 6} porciones. Alcanza para unas <strong>{MIN_SERV * 6 // 3} personas</strong> en formato cóctel o unas <strong>{MIN_SERV * 6 // 4}</strong> si la pizza es la comida principal.</p>
+          <p>El pedido mínimo es de <strong>{MIN_SERV} pizzas</strong>, unas {MIN_SERV * 6} porciones. Alcanza para <strong>{MIN_SERV * 10 // 7} personas</strong>: calculamos 4 porciones por persona más un margen para que nada falte.</p>
           <p>Desde ahí sumas las pizzas que necesites. El precio es siempre el mismo por pizza: <strong>{clp(P_SERV)}</strong>, con horno, pizzero y los sabores que elijas.</p>
           <ul class="checklist"><li>Horno clásico industrial en el lugar</li><li>Una persona que hornea, corta y entrega</li><li>Pizzas saliendo cada 7 minutos</li></ul>''',
           image='invitados-evento.webp', alt='Invitados en una pizza party', alt_bg=True),
-     table_section('Referencia', 'Precio de una pizza party según invitados', 'Calculado con 3 porciones por persona, formato cóctel.', ref_table((50, 70, 100, 150, 200, 300), 3)),
+     table_section('Referencia', 'Precio de una pizza party según invitados', RULE, ref_table((50, 70, 100, 150, 200, 300))),
      plans(alt=True), flavors()],
     [('¿Qué es una pizza party?', 'Es un servicio en que llevamos el horno y una persona que hornea las pizzas en tu evento, para que se sirvan recién salidas durante toda la celebración.'),
      ('¿Cuánto cuesta una pizza party?', f'{clp(P_SERV)} por pizza, con un mínimo de {MIN_SERV} pizzas (desde {clp(MIN_SERV * P_SERV)}). Es un precio referencial; lo confirmamos en la llamada.'),
      ('¿Qué necesito tener en el lugar?', 'Lo revisamos en la llamada: espacio para el horno, acceso y horarios. Nosotros llevamos el horno clásico industrial.'),
-     ('¿Qué sabores hay?', 'Pepperoni, Pollo BBQ, Mechada, Capresse, Vegetariana y Queso. Puedes combinarlos como quieras.')],
+     ('¿Qué sabores hay?', 'Pepperoni, Pollo BBQ, Mechada, Capresse, Vegetariana y Queso. Puedes pedir un surtido a tu gusto o aleatorio equitativo entre los 6.')],
     'Pizza party', 'Pizza party en Santiago con horno industrial y una persona que hornea en tu evento.',
     related=['pizzas-con-horno-para-eventos.html', 'pizza-party-precios.html', 'catering-para-eventos-santiago.html', 'pizza-para-matrimonios.html', 'pizzas-eventos-corporativos.html'])
 
-# 18. Precios (dirección del sitio anterior)
+# 17. Precios (dirección del sitio anterior)
 landing('pizza-party-precios.html', 'Precios',
     'Precio de Pizzas para Eventos | Desde $6.700 por pizza — Roble Pizzas',
-    f'¿Cuánto cuestan las pizzas para un evento? {clp(P_SELL)} por pizza sellada (mín. {MIN_SELL}) o {clp(P_SERV)} con horno y pizzero (mín. {MIN_SERV}). Tablas de precios según invitados.',
+    f'¿Cuánto cuestan las pizzas para un evento? {clp(P_SELL)} por pizza sellada (mín. {MIN_SELL}) o {clp(P_SERV)} con horno y pizzero (mín. {MIN_SERV}). Tabla de precios según invitados.',
     dict(eyebrow='Precios', h1='¿Cuánto cuestan las pizzas <em>para un evento</em>?',
-         lead=f'Precio por pizza, sin cobro por persona: {clp(P_SELL)} selladas o {clp(P_SERV)} con horno y pizzero. Más abajo tienes tablas con el total según tus invitados.',
+         lead=f'Precio por pizza, sin cobro por persona: {clp(P_SELL)} selladas o {clp(P_SERV)} con horno y pizzero. Más abajo tienes una tabla con el total según tus invitados.',
          image='tabla-capresse-mechada-ancho.webp', alt='Tabla con porciones de pizza para un evento',
          facts=(f'Selladas {clp(P_SELL)}', f'Con servicio {clp(P_SERV)}', 'Anticipo 40%')),
     [plans(),
-     table_section('Cóctel o picoteo', 'Precio según invitados: cóctel', 'Calculado con 3 porciones por persona (media pizza).', ref_table((30, 50, 80, 100, 150, 200, 300), 3), alt=True),
-     table_section('Comida principal', 'Precio según invitados: comida principal', 'Calculado con 4 porciones por persona (≈⅔ de pizza).', ref_table((30, 50, 80, 100, 150, 200, 300), 4, 'comida principal (4 porciones por persona)')),
+     table_section('Según invitados', 'Precio según número de invitados', RULE, ref_table((30, 50, 80, 100, 150, 200, 300, 500)), alt=True),
      text_section('Qué puede cambiar', '¿Por qué es un precio referencial?', '''
           <p>El precio por pizza es fijo, pero cada evento es distinto. Por eso, cuando nos envías tu cotización, agendamos una llamada para confirmar el total.</p>
           <ul class="checklist"><li><strong>Comuna del evento:</strong> trabajamos en Santiago y la Región Metropolitana.</li><li><strong>Hornos adicionales</strong> si compras pizzas selladas y no tienes horno (se cotizan aparte).</li><li><strong>Requerimientos especiales</strong> de horario o del lugar.</li></ul>
-          <p>Reservas con un anticipo del 40% y pagas el saldo antes del evento.</p>''', alt_bg=True)],
+          <p>Reservas con un anticipo del 40% y pagas el saldo antes del evento.</p>''')],
     [('¿Cuál es el pedido mínimo en pesos?', f'Con pizzas selladas, {MIN_SELL} pizzas: {clp(MIN_SELL * P_SELL)}. Con horno y pizzero, {MIN_SERV} pizzas: {clp(MIN_SERV * P_SERV)}. Precios referenciales.'),
      ('¿Cobran por persona?', 'No, cobramos por pizza. Así ajustas la cantidad según tus invitados y sabes exactamente cuánto pagas.'),
      ('¿Cuánto cuestan los hornos si compro pizzas selladas?', 'Se cotizan aparte según la cantidad de hornos y las fechas. Márcalo en el cotizador y lo vemos en la llamada.'),
@@ -1077,79 +1044,73 @@ landing('pizza-party-precios.html', 'Precios',
     'Precios de pizzas para eventos', 'Precios por pizza para eventos en Santiago: selladas o con horno y pizzero.',
     related=['cuantas-pizzas-por-persona.html', 'pizza-party-santiago.html', 'pizzas-por-mayor.html', 'como-organizar-comida-evento-50-personas.html', 'pizzas-para-100-personas.html'])
 
-# 19. Cuántas pizzas por persona (dirección del sitio anterior)
-dual_rows = [(f'{g} personas', f'{npz(g, 3)} pizzas', f'{npz(g, 4)} pizzas') for g in (10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300)]
+# 18. Cuántas pizzas por persona (dirección del sitio anterior)
+qty_rows = [(f'{g} personas', f'{npz(g)} pizzas', f'≈{npz(g) * 6}') for g in (20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500)]
 landing('cuantas-pizzas-por-persona.html', 'Cuántas pizzas por persona',
     '¿Cuántas Pizzas por Persona? Calculadora para Eventos — Roble Pizzas',
-    'Calcula cuántas pizzas necesitas para tu evento: una pizza rinde 6 porciones y una persona come unas 4 como comida principal o 3 en un cóctel. Tabla de 10 a 300 invitados.',
+    'Calcula cuántas pizzas necesitas para tu evento: una pizza rinde 6 porciones y calculamos 4 porciones por persona más un margen. Para 100 personas, mínimo 70 pizzas.',
     dict(eyebrow='Guía de cantidades', h1='¿Cuántas pizzas por persona? <em>Calculadora y tabla</em>',
-         lead='Una pizza de 14×34 cm rinde 6 porciones. Una persona come unas 4 porciones cuando la pizza es la comida principal, y unas 3 en un cóctel o un cumpleaños infantil.',
+         lead='Una pizza de 14×34 cm rinde 6 porciones. Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.',
          image='porciones-coctel.webp', alt='Porciones de pizza rectangular cortadas en partes iguales',
-         facts=('6 porciones por pizza', '4 por persona (principal)', '3 por persona (cóctel)')),
+         facts=('6 porciones por pizza', '4 porciones por persona', '100 personas = 70 pizzas')),
     [calc(),
-     table_section('Tabla rápida', 'Pizzas según número de invitados', 'Cantidades redondeadas hacia arriba.', simple_table(
-         ('Invitados', 'Cóctel / picoteo (3 porciones)', 'Comida principal (4 porciones)'), dual_rows,
-         f'Referencia general. El pedido mínimo es de {MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero.'), alt=True),
-     tips('Ajusta según tu evento', 'Qué hace variar la cantidad', [
-         ('Si hay más comida', 'Si la pizza acompaña otros platos, quédate en 3 porciones por persona o menos.'),
-         ('La hora', 'A la hora de almuerzo o de cena se come más que a media tarde.'),
-         ('Niños y adultos', 'Para niños calcula unas 3 porciones; un adulto con hambre llega a 4.'),
-         ('Duración', 'En eventos largos, como un matrimonio con trasnoche, suma una ronda extra.')]),
+     table_section('Tabla rápida', 'Pizzas según número de invitados', RULE, simple_table(
+         ('Invitados', 'Pizzas mínimas', 'Porciones'), qty_rows,
+         f'El pedido mínimo es de {MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero.'), alt=True),
+     tips('Por qué calculamos así', 'Mejor que sobre a que falte', [
+         ('4 porciones por persona', 'Es lo que come una persona en un evento cuando la pizza es protagonista.'),
+         ('Siempre con margen', 'Sumamos pizzas extra para los que repiten y para que nadie se quede sin su porción.'),
+         ('Nada se pierde', 'Las pizzas selladas que no hornees se guardan congeladas.'),
+         ('Lo afinamos contigo', 'En la llamada revisamos horario y tipo de evento para confirmar la cantidad.')]),
      plans(alt=True)],
     [('¿Cuántas porciones tiene una pizza?', 'Cada pizza rectangular de 14×34 cm rinde 6 porciones.'),
-     ('¿Cuántas pizzas necesito para 20 personas?', f'Unas {npz(20, 4)} pizzas si es la comida principal o {npz(20, 3)} en formato cóctel. Ojo: el pedido mínimo es de {MIN_SELL} pizzas selladas.'),
-     ('¿Cuántas pizzas necesito para 50 personas?', f'Unas {npz(50, 4)} pizzas como comida principal o {npz(50, 3)} en formato cóctel.'),
-     ('¿Cuántas pizzas necesito para 100 personas?', f'Unas {npz(100, 4)} pizzas como comida principal o {npz(100, 3)} en formato cóctel.'),
-     ('¿Y si me sobran?', 'Las pizzas selladas se guardan congeladas hasta que las hornees, así que puedes dejar las que no uses en el congelador.')],
-    'Cálculo de pizzas por persona', 'Guía para calcular cuántas pizzas pedir para un evento según invitados y formato.',
+     ('¿Cuántas pizzas necesito para 30 personas?', f'Mínimo {npz(30)} pizzas. Ojo: el pedido mínimo es de {MIN_SELL} pizzas selladas o {MIN_SERV} con horno y pizzero.'),
+     ('¿Cuántas pizzas necesito para 50 personas?', f'Mínimo {npz(50)} pizzas.'),
+     ('¿Cuántas pizzas necesito para 100 personas?', f'Mínimo {npz(100)} pizzas.'),
+     ('¿Por qué recomiendan más pizzas que otros cálculos?', 'Porque en un evento es peor que falte. Calculamos 4 porciones por persona y le sumamos un margen; si compras pizzas selladas, las que no hornees se guardan congeladas.')],
+    'Cálculo de pizzas por persona', 'Guía para calcular cuántas pizzas pedir para un evento según el número de invitados.',
     related=['como-organizar-comida-evento-50-personas.html', 'pizzas-para-100-personas.html', 'pizza-party-precios.html', 'pizzas-eventos-masivos.html', 'pizzas-para-cumpleanos.html'])
 
-# 20. Evento de 50 personas (dirección del sitio anterior)
-c50, m50 = npz(50, 3), npz(50, 4)
+# 19. Evento de 50 personas (dirección del sitio anterior)
+p50 = npz(50)
 landing('como-organizar-comida-evento-50-personas.html', 'Evento de 50 personas',
-    'Comida para un Evento de 50 Personas | Cuántas pizzas y precio — Roble Pizzas',
-    f'¿Cómo organizar la comida para 50 personas? Con pizzas: {c50} en formato cóctel o {m50} como comida principal. Selladas desde {tsell(c50)}. Cantidades, sabores y precios.',
+    f'Comida para un Evento de 50 Personas | {p50} pizzas y precio — Roble Pizzas',
+    f'¿Cómo organizar la comida para 50 personas? Con pizzas: mínimo {p50} pizzas (≈{p50 * 6} porciones). Selladas aprox. {tsell(p50)} o con horno y pizzero {tserv(p50)}. Cotiza en línea.',
     dict(eyebrow='50 invitados', h1='Comida para un evento de 50 personas: <em>cuántas pizzas y cuánto cuesta</em>',
-         lead=f'Para 50 invitados necesitas unas {c50} pizzas en formato cóctel o {m50} si la pizza es la comida principal. Aquí tienes los números, una mezcla de sabores sugerida y cómo cotizar.',
+         lead=f'Para 50 invitados necesitas mínimo {p50} pizzas: 4 porciones por persona más un margen para que nada falte. Aquí tienes los números, cómo elegir los sabores y cómo cotizar.',
          image='mesa-evento-pizzas.webp', alt='Mesa con pizzas para un evento de 50 personas',
-         facts=(f'{c50} a {m50} pizzas', f'Desde {tsell(c50)}', f'≈{c50 * 6} a {m50 * 6} porciones')),
-    [table_section('Los números', 'Pizzas y precio para 50 personas', 'Las dos modalidades, según cómo se sirvan las pizzas.', scenario_table(50)),
-     text_section('Paso a paso', 'Cómo organizar la comida para 50 personas', '''
-          <ul class="checklist"><li><strong>Confirma cuántos van.</strong> Un número aproximado basta para cotizar.</li><li><strong>Define el formato:</strong> si la pizza es la comida principal (4 porciones por persona) o un picoteo (3).</li><li><strong>Decide si tienes horno.</strong> Si lo tienes, las pizzas selladas son lo más económico; si no, vamos con horno y pizzero.</li><li><strong>Elige sabores</strong> o deja que te recomendemos en la llamada.</li><li><strong>Reserva con al menos 4 días</strong> de anticipación.</li></ul>''',
+         facts=(f'Mínimo {p50} pizzas', f'Desde {tsell(p50)}', f'≈{p50 * 6} porciones')),
+    [table_section('Los números', 'Pizzas y precio para 50 personas', 'Las dos modalidades, con la misma cantidad de pizzas.', scenario_table(50)),
+     text_section('Paso a paso', 'Cómo organizar la comida para 50 personas', f'''
+          <ul class="checklist"><li><strong>Confirma cuántos van.</strong> Un número aproximado basta para cotizar.</li><li><strong>Calcula las pizzas:</strong> 0,7 por invitado. Para 50 personas, {p50} pizzas.</li><li><strong>Decide si tienes horno.</strong> Si lo tienes, las pizzas selladas son lo más económico; si no, vamos con horno y pizzero.</li><li><strong>Elige los sabores:</strong> surtido a tu gusto o aleatorio equitativo.</li><li><strong>Reserva con al menos 4 días</strong> de anticipación.</li></ul>''',
           image='tabla-capresse-mechada.webp', alt='Tabla con porciones de pizza Capresse y Mechada', alt_bg=True),
-     text_section('Sabores', f'Mezcla sugerida para {c50} pizzas', mix_list([
-         (7, 'Pepperoni', 'la que más se pide'), (5, 'Pollo BBQ', ''), (4, 'Mechada', ''), (4, 'Capresse', ''),
-         (3, 'Queso', 'si hay niños'), (2, 'Vegetariana', 'para quien no come carne')]) +
-         '<p>Es solo una sugerencia: en el cotizador repartes las pizzas como quieras.</p>'),
+     flavor_modes(p50),
      plans(alt=True), flavors()],
-    [('¿Cuántas pizzas necesito para 50 personas?', f'Unas {c50} pizzas en formato cóctel (3 porciones por persona) o {m50} como comida principal (4 porciones por persona).'),
-     ('¿Cuánto cuesta la comida para 50 personas con pizzas?', f'Con pizzas selladas, aprox. {tsell(c50)} en formato cóctel o {tsell(m50)} como comida principal. Con horno y pizzero, desde {tserv(c50)} (mínimo {MIN_SERV} pizzas). Precios referenciales.'),
+    [('¿Cuántas pizzas necesito para 50 personas?', f'Mínimo {p50} pizzas: calculamos 4 porciones por persona y sumamos un margen para que nada falte.'),
+     ('¿Cuánto cuesta la comida para 50 personas con pizzas?', f'Con pizzas selladas, aprox. {tsell(p50)}. Con horno y pizzero, aprox. {tserv(p50)}. Precios referenciales.'),
      ('¿Conviene pizzas selladas o con pizzero para 50 personas?', 'Si tienes horno y alguien que se haga cargo, las selladas son la opción más económica. Si prefieres no estar pendiente, con horno y pizzero llegamos con todo.'),
      ('¿Con cuánta anticipación pido?', 'Con al menos 4 días de anticipación.')],
     'Pizzas para eventos de 50 personas', 'Cantidades y precios de pizzas para un evento de 50 personas en Santiago.',
     related=['pizzas-para-100-personas.html', 'cuantas-pizzas-por-persona.html', 'pizza-para-fiestas.html', 'pizza-para-celebraciones.html', 'pizza-party-precios.html'])
 
-# 21. Evento de 100 personas
-c100, m100 = npz(100, 3), npz(100, 4)
+# 20. Evento de 100 personas
+p100 = npz(100)
 landing('pizzas-para-100-personas.html', 'Evento de 100 personas',
-    'Pizzas para 100 Personas | Cantidad y precio para tu evento — Roble Pizzas',
-    f'Pizzas para 100 personas: {c100} en formato cóctel o {m100} como comida principal. Con horno y pizzero desde {tserv(c100)} o selladas desde {tsell(c100)}. Cotiza en línea.',
+    f'Pizzas para 100 Personas | Mínimo {p100} pizzas y precio — Roble Pizzas',
+    f'Pizzas para 100 personas: mínimo {p100} pizzas (≈{p100 * 6} porciones). Con horno y pizzero aprox. {tserv(p100)} o selladas aprox. {tsell(p100)}. Cotiza en línea.',
     dict(eyebrow='100 invitados', h1='Pizzas para <em>100 personas</em>: cantidad, sabores y precio',
-         lead=f'Para 100 invitados necesitas unas {c100} pizzas en formato cóctel o {m100} si la pizza es la comida principal. Te mostramos cuánto cuesta y cómo mantener el ritmo para que nadie espere.',
+         lead=f'Para 100 invitados necesitas mínimo {p100} pizzas: 4 porciones por persona más un margen para que nada falte. Te mostramos cuánto cuesta y cómo mantener el ritmo para que nadie espere.',
          image='hero-manos-pizzas.webp', alt='Muchas manos tomando porciones de pizza en un evento grande',
-         facts=(f'{c100} a {m100} pizzas', f'Desde {tsell(c100)}', 'Tandas de 7 minutos')),
-    [table_section('Los números', 'Pizzas y precio para 100 personas', 'Las dos modalidades, según cómo se sirvan las pizzas.', scenario_table(100)),
+         facts=(f'Mínimo {p100} pizzas', f'Desde {tsell(p100)}', 'Tandas de 7 minutos')),
+    [table_section('Los números', 'Pizzas y precio para 100 personas', 'Las dos modalidades, con la misma cantidad de pizzas.', scenario_table(100)),
      text_section('Logística', 'Con 100 invitados, el ritmo importa', '''
           <p>Con 100 personas no basta con saber cuántas pizzas: también tienen que salir a buen ritmo. Cada tanda está lista en unos 7 minutos, y la cantidad de hornos define cuántas pizzas salen por tanda.</p>
           <ul class="checklist"><li><strong>Con horno y pizzero</strong>, nosotros nos encargamos del ritmo con un horno clásico industrial.</li><li><strong>Con pizzas selladas</strong>, revisa cuántas caben en tu horno por tanda; si necesitas más capacidad, te facilitamos hornos.</li><li><strong>En la llamada</strong> revisamos horarios y lugar para recomendarte la mejor opción.</li></ul>''',
           image='pizza-pepperoni-pollo-bbq.webp', alt='Pizzas de pepperoni y pollo BBQ recién horneadas', alt_bg=True),
-     text_section('Sabores', f'Mezcla sugerida para {c100} pizzas', mix_list([
-         (12, 'Pepperoni', 'la que más se pide'), (10, 'Pollo BBQ', ''), (8, 'Mechada', ''), (8, 'Capresse', ''),
-         (6, 'Queso', 'si hay niños'), (6, 'Vegetariana', 'para quien no come carne')]) +
-         '<p>Es solo una sugerencia: en el cotizador repartes las pizzas como quieras.</p>'),
+     flavor_modes(p100),
      plans(alt=True), flavors()],
-    [('¿Cuántas pizzas necesito para 100 personas?', f'Unas {c100} pizzas en formato cóctel (3 porciones por persona) o {m100} como comida principal (4 porciones por persona).'),
-     ('¿Cuánto cuestan las pizzas para 100 personas?', f'En formato cóctel, aprox. {tsell(c100)} con pizzas selladas o {tserv(c100)} con horno y pizzero. Como comida principal, {tsell(m100)} o {tserv(m100)}. Precios referenciales.'),
+    [('¿Cuántas pizzas necesito para 100 personas?', f'Mínimo {p100} pizzas: calculamos 4 porciones por persona y sumamos un margen para que nada falte.'),
+     ('¿Cuánto cuestan las pizzas para 100 personas?', f'Aprox. {tsell(p100)} con pizzas selladas o {tserv(p100)} con horno y pizzero. Precios referenciales.'),
      ('¿Cuántos hornos se necesitan para 100 personas?', 'Depende del horario y de cuánto tiempo dure el servicio. Lo calculamos contigo en la llamada; si compras pizzas selladas, te podemos facilitar hornos.'),
      ('¿El precio es final?', FAQ_HOME[4][1])],
     'Pizzas para eventos de 100 personas', 'Cantidades y precios de pizzas para un evento de 100 personas en Santiago.',
@@ -1288,12 +1249,6 @@ cot = head('Cotizar Pizzas para tu Evento — Roble Pizzas',
               <select id="tipo"><option value="">Selecciona…</option><option>Cumpleaños</option><option>Cumpleaños infantil</option><option>Matrimonio</option><option>Evento corporativo</option><option>Colegio / centro de padres</option><option>Evento masivo / feria</option><option>Graduación</option><option>Fiesta familiar</option><option>Otro</option></select></div>
             <div class="field"><label for="fecha">Fecha del evento</label><input id="fecha" type="date"></div>
             <div class="field"><label for="invitados">Número de invitados *</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
-            <div class="field full"><span class="label">¿Cómo se servirán las pizzas?</span>
-              <div class="seg">
-                <label><input type="radio" name="consumo" value="picoteo" checked><span>Cóctel / picoteo</span></label>
-                <label><input type="radio" name="consumo" value="principal"><span>Comida principal</span></label>
-                <label><input type="radio" name="consumo" value="infantil"><span>Cumpleaños infantil</span></label>
-              </div></div>
             <div class="field"><label for="comuna">Comuna *</label><input id="comuna" autocomplete="address-level2" placeholder="Ej: Ñuñoa"></div>
             <div class="field"><label for="direccion">Dirección del evento</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
           </div>
@@ -1310,10 +1265,13 @@ cot = head('Cotizar Pizzas para tu Evento — Roble Pizzas',
 
         <div class="q-card">
           <div class="q-step"><div class="q-step__n">4</div><h2>Sabores</h2></div>
+          <div class="seg q-flv-mode">
+            <label><input type="radio" name="flv-mode" value="surtido" checked><span>Surtido a tu gusto</span></label>
+            <label><input type="radio" name="flv-mode" value="equitativo"><span>Aleatorio equitativo</span></label>
+          </div>
           <div class="q-flavor-status" id="flv-status"></div>
           <div id="flv-list">{flv_rows}
           </div>
-          <label class="q-check"><input type="checkbox" id="flv-skip"><div><strong>Prefiero que me recomienden los sabores</strong><span>Lo vemos juntos en la llamada.</span></div></label>
         </div>
 
         <div class="q-card">

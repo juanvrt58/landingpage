@@ -27,19 +27,14 @@ window.ROBLE = {
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
-  // Porciones por invitado según cómo se sirvan (1 pizza = 6 porciones)
-  consumo: {
-    picoteo:   { nombre: 'Cóctel / picoteo',       porcionesPorPersona: 3 },
-    principal: { nombre: 'Comida principal',       porcionesPorPersona: 4 },
-    infantil:  { nombre: 'Cumpleaños infantil',    porcionesPorPersona: 3 }
-  }
+  // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
+  // (100 personas → mínimo 70 pizzas). Si lo cambias, cámbialo también en el generador (npz).
+  pizzasPorPersona: 0.7
 };
 
 window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
-window.ROBLE.recomendar = (invitados, consumo) => {
-  const c = window.ROBLE.consumo[consumo] || window.ROBLE.consumo.picoteo;
-  return Math.ceil(invitados * c.porcionesPorPersona / window.ROBLE.porcionesPorPizza);
-};
+window.ROBLE.recomendar = invitados =>
+  Math.ceil(Math.round(invitados * window.ROBLE.pizzasPorPersona * 1000) / 1000);
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -95,15 +90,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const update = () => {
       const n = Math.max(0, parseInt(inv.value, 10) || 0);
-      const tipo = (calc.querySelector('input[name="calc-tipo"]:checked') || {}).value || 'picoteo';
-      const reco = n ? R.recomendar(n, tipo) : 0;
+      const reco = n ? R.recomendar(n) : 0;
       const ms = R.modalidades.servicio, mv = R.modalidades.selladas;
       const qS = Math.max(reco, ms.minimo), qV = Math.max(reco, mv.minimo);
       out.pizzas.textContent = reco || '—';
       out.porciones.textContent = reco ? `≈ ${reco * R.porcionesPorPizza} porciones` : 'Ingresa tus invitados';
       out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
       out.selladas.textContent = reco ? `${R.formatCLP(qV * mv.precio)}${qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
-      out.link.href = `/cotizar.html?invitados=${n || ''}&consumo=${tipo}${reco ? `&pizzas=${reco}` : ''}`;
+      out.link.href = `/cotizar.html?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
     };
     calc.addEventListener('input', update);
     calc.addEventListener('change', update);

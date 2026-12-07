@@ -98,12 +98,6 @@
               <select id="tipo"><option value="">Selecciona…</option><option>Cumpleaños</option><option>Cumpleaños infantil</option><option>Matrimonio</option><option>Evento corporativo</option><option>Colegio / centro de padres</option><option>Evento masivo / feria</option><option>Graduación</option><option>Fiesta familiar</option><option>Otro</option></select></div>
             <div class="field"><label for="fecha">Fecha del evento</label><input id="fecha" type="date"></div>
             <div class="field"><label for="invitados">Número de invitados *</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
-            <div class="field full"><span class="label">¿Cómo se servirán las pizzas?</span>
-              <div class="seg">
-                <label><input type="radio" name="consumo" value="picoteo" checked><span>Cóctel / picoteo</span></label>
-                <label><input type="radio" name="consumo" value="principal"><span>Comida principal</span></label>
-                <label><input type="radio" name="consumo" value="infantil"><span>Cumpleaños infantil</span></label>
-              </div></div>
             <div class="field"><label for="comuna">Comuna *</label><input id="comuna" autocomplete="address-level2" placeholder="Ej: Ñuñoa"></div>
             <div class="field"><label for="direccion">Dirección del evento</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
           </div>
@@ -120,6 +114,10 @@
 
         <div class="q-card">
           <div class="q-step"><div class="q-step__n">4</div><h2>Sabores</h2></div>
+          <div class="seg q-flv-mode">
+            <label><input type="radio" name="flv-mode" value="surtido" checked><span>Surtido a tu gusto</span></label>
+            <label><input type="radio" name="flv-mode" value="equitativo"><span>Aleatorio equitativo</span></label>
+          </div>
           <div class="q-flavor-status" id="flv-status"></div>
           <div id="flv-list">
             <div class="q-flavor" data-i="0">
@@ -153,7 +151,6 @@
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Queso">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Queso"><button type="button" data-d="1" aria-label="Agregar una Queso">+</button></div>
             </div>
           </div>
-          <label class="q-check"><input type="checkbox" id="flv-skip"><div><strong>Prefiero que me recomienden los sabores</strong><span>Lo vemos juntos en la llamada.</span></div></label>
         </div>
 
         <div class="q-card">
@@ -220,7 +217,7 @@
           </ul>
         </div>
       </div>
-      <div class="footer__more"><h4>Pizzas para…</h4><ul><li><a href="/pizza-para-matrimonios/">Matrimonios</a></li><li><a href="/pizzas-para-trasnoche/">Trasnoche</a></li><li><a href="/pizza-para-graduaciones/">Graduaciones y licenciaturas</a></li><li><a href="/pizza-para-fiestas/">Fiestas en casa</a></li><li><a href="/pizza-para-celebraciones/">Celebraciones familiares</a></li><li><a href="/pizzas-para-colegios/">Colegios</a></li><li><a href="/pizzada-solidaria/">Pizzada solidaria</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Fiesta de fin de año</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/pizza-party-precios/">Precios</a></li><li><a href="/cuantas-pizzas-por-persona/">Cuántas pizzas por persona</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Evento de 100 personas</a></li></ul></div>
+      <div class="footer__more"><h4>Pizzas para…</h4><ul><li><a href="/pizza-para-matrimonios/">Matrimonios</a></li><li><a href="/pizzas-para-trasnoche/">Trasnoche</a></li><li><a href="/pizza-para-graduaciones/">Graduaciones y licenciaturas</a></li><li><a href="/pizza-para-fiestas/">Fiestas en casa</a></li><li><a href="/pizza-para-celebraciones/">Celebraciones familiares</a></li><li><a href="/pizzas-para-colegios/">Colegios</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Fiesta de fin de año</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/pizza-party-precios/">Precios</a></li><li><a href="/cuantas-pizzas-por-persona/">Cuántas pizzas por persona</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Evento de 100 personas</a></li></ul></div>
       <div class="footer__bottom">
         <span>© 2026 Roble Pizzas · Juan Vial</span>
         <span>Precios referenciales en pesos chilenos (CLP)</span>

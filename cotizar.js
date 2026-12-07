@@ -13,7 +13,7 @@
   let qtyTouched = false;
 
   const modalidad = () => document.querySelector('input[name="modalidad"]:checked').value;
-  const consumo = () => document.querySelector('input[name="consumo"]:checked').value;
+  const modoSabores = () => document.querySelector('input[name="flv-mode"]:checked').value;
   const M = () => R.modalidades[modalidad()];
   const invitados = () => Math.max(0, parseInt($('invitados').value, 10) || 0);
   const qty = () => Math.max(0, parseInt(qtyInput.value, 10) || 0);
@@ -23,9 +23,6 @@
   const params = new URLSearchParams(location.search);
   if (params.get('modalidad') && R.modalidades[params.get('modalidad')]) {
     document.querySelector(`input[name="modalidad"][value="${params.get('modalidad')}"]`).checked = true;
-  }
-  if (params.get('consumo') && R.consumo[params.get('consumo')]) {
-    document.querySelector(`input[name="consumo"][value="${params.get('consumo')}"]`).checked = true;
   }
   if (params.get('invitados')) $('invitados').value = parseInt(params.get('invitados'), 10) || '';
   if (params.get('tipo')) {
@@ -49,12 +46,11 @@
 
   function estadoSabores() {
     const box = $('flv-status');
-    const skip = $('flv-skip').checked;
-    $('flv-list').style.opacity = skip ? 0.4 : 1;
-    $('flv-list').style.pointerEvents = skip ? 'none' : '';
-    if (skip) {
+    const equitativo = modoSabores() === 'equitativo';
+    $('flv-list').hidden = equitativo;
+    if (equitativo) {
       box.className = 'q-flavor-status ok';
-      box.innerHTML = '<span>Te recomendaremos los sabores en la llamada.</span>';
+      box.innerHTML = `<span>✓ Repartimos tus <strong>${qtyEfectiva()}</strong> pizzas en partes iguales entre los 6 sabores.</span>`;
       return true;
     }
     const s = sumaSabores(), t = qtyEfectiva();
@@ -76,9 +72,9 @@
       box.innerHTML = 'Ingresa tus invitados y te recomendamos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.';
       return 0;
     }
-    const reco = R.recomendar(inv, consumo());
+    const reco = R.recomendar(inv);
     const sugerida = Math.max(reco, M().minimo);
-    box.innerHTML = `Para <strong>${inv} invitados</strong> (${R.consumo[consumo()].nombre.toLowerCase()}) recomendamos <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones.` +
+    box.innerHTML = `Para <strong>${inv} invitados</strong> recomendamos mínimo <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones (4 por persona más un margen para que nada falte).` +
       (reco < M().minimo ? ` El mínimo para esta modalidad es ${M().minimo}.` : '') +
       (qty() !== sugerida ? `<br><button type="button" id="use-reco">Usar ${sugerida} pizzas</button>` : '');
     const b = $('use-reco');
@@ -132,7 +128,7 @@
   function autoQty() {
     if (qtyTouched) return;
     const inv = invitados();
-    qtyInput.value = inv ? Math.max(R.recomendar(inv, consumo()), M().minimo) : M().minimo;
+    qtyInput.value = inv ? Math.max(R.recomendar(inv), M().minimo) : M().minimo;
     repartir();
   }
 
@@ -140,9 +136,9 @@
     if (qty() < M().minimo) qtyInput.value = M().minimo;
     autoQty(); repartir(); actualizar();
   }));
-  document.querySelectorAll('input[name="consumo"]').forEach(r => r.addEventListener('change', () => { autoQty(); actualizar(); }));
+  document.querySelectorAll('input[name="flv-mode"]').forEach(r => r.addEventListener('change', () => { repartir(); actualizar(); }));
   $('invitados').addEventListener('input', () => { autoQty(); actualizar(); });
-  ['nombre', 'telefono', 'tipo', 'fecha', 'comuna', 'direccion', 'horno', 'flv-skip'].forEach(id => {
+  ['nombre', 'telefono', 'tipo', 'fecha', 'comuna', 'direccion', 'horno'].forEach(id => {
     $(id).addEventListener('input', actualizar);
     $(id).addEventListener('change', actualizar);
   });
@@ -179,7 +175,7 @@
       return;
     }
     if (!estadoSabores()) {
-      alert(`La suma de sabores (${sumaSabores()}) no coincide con el total de pizzas (${qtyEfectiva()}). Ajústala, usa "Repartir en partes iguales" o marca que prefieres que te recomendemos.`);
+      alert(`La suma de sabores (${sumaSabores()}) no coincide con el total de pizzas (${qtyEfectiva()}). Ajústala, usa "Repartir en partes iguales" o elige "Aleatorio equitativo".`);
       $('flv-status').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -191,8 +187,8 @@
     const fechaStr = fecha ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Por definir';
     const dir = $('direccion').value.trim();
     const coment = $('comentarios').value.trim();
-    const sabores = $('flv-skip').checked
-      ? '\n   Prefiero que me recomienden los sabores'
+    const sabores = modoSabores() === 'equitativo'
+      ? '\n   Aleatorio equitativo (partes iguales entre los 6 sabores)'
       : flvInputs.map((inp, i) => ({ n: SABORES[i], q: parseInt(inp.value, 10) || 0 }))
           .filter(x => x.q > 0).map(x => `\n   • ${x.n}: ${x.q}`).join('');
 
@@ -202,7 +198,7 @@
       `📞 *Teléfono:* ${tel}\n` +
       `🎉 *Evento:* ${$('tipo').value || 'No indicado'}\n` +
       `📅 *Fecha:* ${fechaStr}\n` +
-      `👥 *Invitados:* ${invitados()} (${R.consumo[consumo()].nombre})\n` +
+      `👥 *Invitados:* ${invitados()}\n` +
       `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}\n\n` +
       `🔥 *Modalidad:* ${m.nombre}\n` +
       (modalidad() === 'selladas' ? `♨️ *Horno:* ${$('horno').checked ? 'Necesito que me faciliten horno(s)' : 'No necesito'}\n` : '') +
