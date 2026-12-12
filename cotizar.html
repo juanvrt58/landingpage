@@ -3,51 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizar Pizzas para tu Evento — Roble Pizzas</title>
-  <meta name="description" content="Cotiza pizzas para tu evento en línea: elige modalidad, cantidad y sabores, ve el precio referencial al instante y envíalo por WhatsApp.">
+  <title>Cotizar pizzas para eventos y por mayor | Roble Pizzas</title>
+  <meta name="description" content="Cotiza pizzas para tu evento o tu negocio: elige modalidad, cantidad y sabores, ve el precio referencial al instante y te llamamos para afinar detalles.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#F7F2EA">
   <meta name="geo.region" content="CL-RM">
   <meta name="geo.placename" content="Santiago, Chile">
   <link rel="canonical" href="https://roblepizzas.cl/cotizar.html">
-
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CL">
   <meta property="og:site_name" content="Roble Pizzas">
-  <meta property="og:title" content="Cotizar Pizzas para tu Evento — Roble Pizzas">
-  <meta property="og:description" content="Cotiza pizzas para tu evento en línea: elige modalidad, cantidad y sabores, ve el precio referencial al instante y envíalo por WhatsApp.">
+  <meta property="og:title" content="Cotizar pizzas para eventos y por mayor | Roble Pizzas">
+  <meta property="og:description" content="Cotiza pizzas para tu evento o tu negocio: elige modalidad, cantidad y sabores, ve el precio referencial al instante y te llamamos para afinar detalles.">
   <meta property="og:url" content="https://roblepizzas.cl/cotizar.html">
   <meta property="og:image" content="https://roblepizzas.cl/img/og-roble-pizzas.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/style.css">
   <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Inicio",
-      "item": "https://roblepizzas.cl/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Cotizar",
-      "item": "https://roblepizzas.cl/cotizar.html"
-    }
-  ]
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Inicio",
+   "item": "https://roblepizzas.cl/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Cotizar",
+   "item": "https://roblepizzas.cl/cotizar.html"
+  }
+ ]
 }
   </script>
 </head>
@@ -56,11 +54,11 @@
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
         <img src="/img/logo-roble-pizzas.webp" alt="" width="48" height="48">
-        <span class="nav__logo-text">Roble Pizzas<small>Pizzas para eventos</small></span>
+        <span class="nav__logo-text">Roble Pizzas<small>Pizzas por cantidad</small></span>
       </a>
       <ul class="nav__links">
-        <li><a href="/">Inicio</a></li><li><a href="/#modalidades">Modalidades</a></li><li><a href="/#sabores">Sabores</a></li><li><a href="/nosotros.html">Nosotros</a></li><li><a href="/archivo.html">Galería</a></li>
-        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar ahora</a></li>
+        <li><a href="/pizzas-por-mayor/">Por mayor</a></li><li><a href="/pizzas-para-eventos/">Eventos</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/#sabores">Sabores</a></li>
+        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar</a></li>
       </ul>
       <button class="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -68,9 +66,10 @@
 
   <header class="q-header">
     <div class="container fade-up">
+      <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Cotizar</span></nav>
       <span class="eyebrow">Cotizador</span>
       <h1>Cotiza tus pizzas</h1>
-      <p>Elige modalidad, cantidad y sabores. Ves el precio referencial al instante y nos lo envías por WhatsApp.</p>
+      <p>Elige modalidad, cantidad y sabores. Ves el precio referencial al instante y te llamamos para afinar los detalles.</p>
     </div>
   </header>
 
@@ -84,22 +83,19 @@
             <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
               <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">$7.500 / pizza · mín. 35</div><div class="q-mode__desc">Llevamos un horno industrial y una persona que hornea y sirve en tu evento.</div></div></label>
             <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
-              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$6.700 / pizza · mín. 25</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno.</div></div></label>
+              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$6.700 / pizza · mín. 25</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno. También por mayor.</div></div></label>
           </div>
           <label class="q-check" id="horno-wrap" hidden><input type="checkbox" id="horno"><div><strong>Necesito que me faciliten horno(s)</strong><span>Lo cotizamos aparte en la llamada, según cantidad y fechas.</span></div></label>
         </div>
 
         <div class="q-card">
-          <div class="q-step"><div class="q-step__n">2</div><h2>Tu evento</h2></div>
+          <div class="q-step"><div class="q-step__n">2</div><h2>Tu evento o negocio</h2></div>
           <div class="q-grid">
-            <div class="field full"><label for="nombre">Nombre *</label><input id="nombre" autocomplete="name" placeholder="Ej: María González"></div>
-            <div class="field"><label for="telefono">Teléfono *</label><input id="telefono" type="tel" autocomplete="tel" placeholder="+56 9 XXXX XXXX"></div>
-            <div class="field"><label for="tipo">Tipo de evento</label>
-              <select id="tipo"><option value="">Selecciona…</option><option>Cumpleaños</option><option>Cumpleaños infantil</option><option>Matrimonio</option><option>Evento corporativo</option><option>Colegio / centro de padres</option><option>Evento masivo / feria</option><option>Graduación</option><option>Fiesta familiar</option><option>Otro</option></select></div>
-            <div class="field"><label for="fecha">Fecha del evento</label><input id="fecha" type="date"></div>
-            <div class="field"><label for="invitados">Número de invitados *</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
+            <div class="field"><label for="tipo">Tipo de evento o negocio</label><select id="tipo"><option value="">Selecciona…</option><optgroup label="Evento"><option>Cumpleaños</option><option>Cumpleaños infantil</option><option>Matrimonio</option><option>Evento corporativo</option><option>Fiesta de fin de año</option><option>Colegio / centro de padres</option><option>Graduación</option><option>Trasnoche</option><option>Fiesta</option><option>Pizza party</option><option>Evento masivo / feria</option><option>Otro evento</option></optgroup><optgroup label="Negocio / por mayor"><option>Compra por mayor</option><option>Casino o restaurante</option><option>Cóctel</option><option>Reventa o distribución</option></optgroup></select></div>
+            <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
             <div class="field"><label for="comuna">Comuna *</label><input id="comuna" autocomplete="address-level2" placeholder="Ej: Ñuñoa"></div>
-            <div class="field"><label for="direccion">Dirección del evento</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
+            <div class="field"><label for="invitados">Nº de invitados o personas a atender</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
+            <div class="field full"><label for="direccion">Dirección</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
           </div>
         </div>
 
@@ -107,7 +103,7 @@
           <div class="q-step"><div class="q-step__n">3</div><h2>Cantidad de pizzas</h2></div>
           <div class="q-qty">
             <div class="stepper" id="qty-stepper"><button type="button" data-d="-1" aria-label="Una pizza menos">−</button><input type="number" id="qty" inputmode="numeric" aria-label="Cantidad total de pizzas"><button type="button" data-d="1" aria-label="Una pizza más">+</button></div>
-            <div class="q-reco" id="reco">Ingresa tus invitados y te recomendamos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.</div>
+            <div class="q-reco" id="reco">Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.</div>
           </div>
           <div class="q-warning" id="qty-warn"></div>
         </div>
@@ -121,32 +117,32 @@
           <div class="q-flavor-status" id="flv-status"></div>
           <div id="flv-list">
             <div class="q-flavor" data-i="0">
-              <div class="q-flavor__img"><img src="/img/sabor-pepperoni.webp" alt="" loading="lazy"></div>
-              <div><div class="q-flavor__name">Pepperoni</div><div class="q-flavor__desc">Queso y pepperoni en abundancia. La clásica que no puede faltar en ningún evento.</div></div>
+              <div class="q-flavor__img"><img src="/img/sabor-pepperoni.webp" alt="" width="900" height="326" loading="lazy"></div>
+              <div><div class="q-flavor__name">Pepperoni</div><div class="q-flavor__desc">Queso y pepperoni en abundancia. La clásica que no puede faltar.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Pepperoni">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Pepperoni"><button type="button" data-d="1" aria-label="Agregar una Pepperoni">+</button></div>
             </div>
             <div class="q-flavor" data-i="1">
-              <div class="q-flavor__img"><img src="/img/sabor-pollo-bbq.webp" alt="" loading="lazy"></div>
+              <div class="q-flavor__img"><img src="/img/sabor-pollo-bbq.webp" alt="" width="782" height="240" loading="lazy"></div>
               <div><div class="q-flavor__name">Pollo BBQ</div><div class="q-flavor__desc">Pollo desmenuzado con salsa barbecue sobre queso gratinado.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Pollo BBQ">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Pollo BBQ"><button type="button" data-d="1" aria-label="Agregar una Pollo BBQ">+</button></div>
             </div>
             <div class="q-flavor" data-i="2">
-              <div class="q-flavor__img"><img src="/img/sabor-mechada.webp" alt="" loading="lazy"></div>
-              <div><div class="q-flavor__name">Mechada</div><div class="q-flavor__desc">Carne mechada acompañada con cebolla crispy.</div></div>
+              <div class="q-flavor__img"><img src="/img/sabor-mechada.webp" alt="" width="483" height="194" loading="lazy"></div>
+              <div><div class="q-flavor__name">Mechada</div><div class="q-flavor__desc">Carne mechada con cebolla crispy.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Mechada">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Mechada"><button type="button" data-d="1" aria-label="Agregar una Mechada">+</button></div>
             </div>
             <div class="q-flavor" data-i="3">
-              <div class="q-flavor__img"><img src="/img/sabor-capresse.webp" alt="" loading="lazy"></div>
+              <div class="q-flavor__img"><img src="/img/sabor-capresse.webp" alt="" width="819" height="334" loading="lazy"></div>
               <div><div class="q-flavor__name">Capresse</div><div class="q-flavor__desc">Pesto y tomate deshidratado sobre queso gratinado.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Capresse">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Capresse"><button type="button" data-d="1" aria-label="Agregar una Capresse">+</button></div>
             </div>
             <div class="q-flavor" data-i="4">
-              <div class="q-flavor__img"><img src="/img/sabor-vegetariana.webp" alt="" loading="lazy"></div>
+              <div class="q-flavor__img"><img src="/img/sabor-vegetariana.webp" alt="" width="900" height="164" loading="lazy"></div>
               <div><div class="q-flavor__name">Vegetariana</div><div class="q-flavor__desc">Tomate deshidratado, alcachofa, champiñón y aceitunas.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Vegetariana">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Vegetariana"><button type="button" data-d="1" aria-label="Agregar una Vegetariana">+</button></div>
             </div>
             <div class="q-flavor" data-i="5">
-              <div class="q-flavor__img"><img src="/img/sabor-queso.webp" alt="" loading="lazy"></div>
+              <div class="q-flavor__img"><img src="/img/sabor-queso.webp" alt="" width="900" height="209" loading="lazy"></div>
               <div><div class="q-flavor__name">Queso</div><div class="q-flavor__desc">Queso gratinado, simple y perfecta para los más chicos.</div></div>
               <div class="stepper stepper--sm"><button type="button" data-d="-1" aria-label="Quitar una Queso">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Cantidad de pizzas Queso"><button type="button" data-d="1" aria-label="Agregar una Queso">+</button></div>
             </div>
@@ -154,11 +150,14 @@
         </div>
 
         <div class="q-card">
-          <div class="q-step"><div class="q-step__n">5</div><h2>Para la llamada</h2></div>
+          <div class="q-step"><div class="q-step__n">5</div><h2>Tus datos</h2></div>
           <div class="q-grid">
+            <div class="field full"><label for="nombre">Nombre *</label><input id="nombre" autocomplete="name" placeholder="Ej: María González"></div>
+            <div class="field"><label for="telefono">WhatsApp *</label><input id="telefono" type="tel" autocomplete="tel" placeholder="+56 9 XXXX XXXX"></div>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="nombre@correo.cl"></div>
             <div class="field"><label for="horario">¿Cuándo prefieres que te llamemos?</label>
               <select id="horario"><option>Cualquier horario</option><option>Mañana (9:00 – 13:00)</option><option>Tarde (14:00 – 18:00)</option><option>Después de las 18:00</option></select></div>
-            <div class="field full"><label for="comentarios">Comentarios</label><textarea id="comentarios" placeholder="Horario del evento, restricciones alimentarias, si el lugar tiene horno, estacionamiento…"></textarea></div>
+            <div class="field full"><label for="comentarios">Comentarios</label><textarea id="comentarios" placeholder="Horario, restricciones alimentarias, si el lugar tiene horno, estacionamiento…"></textarea></div>
           </div>
         </div>
       </form>
@@ -168,56 +167,49 @@
           <h3>Tu cotización</h3>
           <div class="q-summary__sub">Se actualiza en tiempo real</div>
           <div class="q-row"><span>Modalidad</span><span id="r-mod">—</span></div>
-          <div class="q-row"><span>Evento</span><span id="r-evento">—</span></div>
+          <div class="q-row"><span>Evento o negocio</span><span id="r-evento">—</span></div>
           <div class="q-row"><span>Fecha</span><span id="r-fecha">—</span></div>
           <div class="q-row"><span>Comuna</span><span id="r-comuna">—</span></div>
           <div class="q-row"><span>Invitados</span><span id="r-inv">—</span></div>
           <div class="q-row"><span>Pizzas</span><span id="r-qty" class="accent">—</span></div>
           <div class="q-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
           <div class="q-row" id="r-horno-row" hidden><span>Horno</span><span>A cotizar en la llamada</span></div>
-          <div class="q-total"><div class="q-total__label">Total referencial</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
+          <div class="q-total"><div class="q-total__label">Total estimado</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
           <div class="q-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
-          <p class="q-disclaimer"><strong>Precio referencial.</strong> Al recibir tu cotización agendamos una llamada para conocer los detalles de tu evento y darte recomendaciones. El total puede variar según comuna y requerimientos especiales.</p>
-          <button type="button" class="btn btn-wsp" id="send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Enviar por WhatsApp</button>
+          <p class="q-disclaimer"><strong>Precio referencial; puede variar según comuna.</strong> Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
+          <p class="form-err" id="q-err" hidden></p>
+          <button type="button" class="btn btn-primary btn-block" id="send" style="margin-top:1.2rem">Enviar cotización</button>
+          <div class="done-box" id="q-done" hidden>
+            <h4 id="q-done-title">¡Tu cotización está lista!</h4>
+            <p id="q-done-text">Envíanos el resumen por WhatsApp y agendamos una llamada para afinar cantidades, sabores y logística.</p>
+            <a href="#" class="btn btn-wsp" id="q-done-wsp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Continuar por WhatsApp</a>
+            <button type="button" class="q-link" id="q-edit">Editar cotización</button>
+          </div>
         </div>
       </aside>
     </div>
   </section>
 
-  <div class="q-mobilebar" aria-hidden="true"><div><small>Total referencial</small><strong id="m-total">$—</strong></div><a href="#resumen" class="btn btn-primary">Ver y enviar</a></div>
+  <div class="q-mobilebar" aria-hidden="true"><div><small>Total estimado</small><strong id="m-total">$—</strong></div><a href="#resumen" class="btn btn-primary">Ver y enviar</a></div>
 
   <footer class="footer">
     <div class="container">
       <div class="footer__grid">
         <div>
           <div class="footer__brand"><img src="/img/logo-roble-pizzas.webp" alt="" width="52" height="52" loading="lazy"><strong>Roble Pizzas</strong></div>
-          <p>Pizzas para eventos en Santiago, vendidas por cantidad. Con horno y pizzero en tu evento, o selladas para que las hornees tú.</p>
-        </div>
-        <div>
-          <h4>Servicios</h4>
-          <ul><li><a href="/pizzas-para-eventos/">Pizzas para eventos</a></li><li><a href="/pizzas-eventos-masivos/">Eventos masivos</a></li><li><a href="/pizzas-congeladas-para-eventos/">Pizzas congeladas</a></li><li><a href="/pizzas-por-mayor/">Pizzas por mayor</a></li><li><a href="/pizzas-eventos-corporativos/">Eventos corporativos</a></li><li><a href="/pizzas-para-cumpleanos/">Cumpleaños</a></li><li><a href="/pizzas-con-horno-para-eventos/">Con horno y pizzero</a></li></ul>
-        </div>
-        <div>
-          <h4>Navegar</h4>
-          <ul>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/#sabores">Sabores</a></li>
-            <li><a href="/nosotros.html">Nosotros</a></li>
-            <li><a href="/archivo.html">Galería</a></li>
-            <li><a href="/cotizar.html">Cotizar</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Contacto</h4>
-          <ul>
+          <p>Pizzas por cantidad para eventos y por mayor, en Santiago y la Región Metropolitana.</p>
+          <ul style="margin-top:1rem">
             <li><a href="https://wa.me/56991999301" target="_blank" rel="noopener">WhatsApp +56 9 9199 9301</a></li>
-            <li><a href="tel:+56991999301">Llamar +56 9 9199 9301</a></li>
+            <li><a href="tel:+56991999301">Llamar al +56 9 9199 9301</a></li>
             <li><a href="https://www.instagram.com/roblepizzas" target="_blank" rel="noopener">Instagram @roblepizzas</a></li>
-            <li>Santiago y Región Metropolitana</li>
+            <li>Cobertura: Santiago y Región Metropolitana</li>
           </ul>
         </div>
+        <div><h4>Servicios</h4><ul><li><a href="/pizzas-por-mayor/">Pizzas congeladas por mayor</a></li><li><a href="/pizzas-por-mayor/casinos-y-restaurantes/">Pizzas congeladas para restaurantes</a></li><li><a href="/pizzas-por-mayor/coctel/">Mini pizzas para cóctel por mayor</a></li><li><a href="/pizzas-por-mayor/reventa/">Proveedor de pizzas congeladas</a></li><li><a href="/pizzas-para-eventos/">Pizzas para eventos</a></li><li><a href="/pizzas-con-horno-para-eventos/">Servicio de pizzas con horno y pizzero</a></li><li><a href="/pizzas-congeladas-para-eventos/">Pizzas congeladas para eventos</a></li><li><a href="/pizza-party-santiago/">Pizza party en Santiago</a></li><li><a href="/pizza-party-precios/">Precios de pizza party</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li></ul></div>
+        <div><h4>Tipos de evento</h4><ul><li><a href="/pizzas-para-cumpleanos/">Pizzas para cumpleaños</a></li><li><a href="/pizzas-eventos-corporativos/">Pizzas para eventos corporativos</a></li><li><a href="/pizza-para-matrimonios/">Pizzas para matrimonios</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Pizzas para fiesta de fin de año</a></li><li><a href="/pizzas-para-colegios/">Pizzas para colegios</a></li><li><a href="/pizza-para-graduaciones/">Pizzas para graduaciones</a></li><li><a href="/pizzas-para-trasnoche/">Pizzas para trasnoche</a></li><li><a href="/pizza-para-fiestas/">Pizzas para fiestas</a></li><li><a href="/pizzas-eventos-masivos/">Pizzas para eventos masivos</a></li></ul></div>
+        <div><h4>Guías</h4><ul><li><a href="/cuantas-pizzas-por-persona/">¿Cuántas pizzas por persona?</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Comida para un evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Pizzas para 100 personas</a></li></ul></div>
+        <div><h4>Roble Pizzas</h4><ul><li><a href="/nosotros.html">Nosotros</a></li><li><a href="/archivo.html">Galería</a></li><li><a href="/cotizar.html">Cotizar</a></li></ul></div>
       </div>
-      <div class="footer__more"><h4>Pizzas para…</h4><ul><li><a href="/pizza-para-matrimonios/">Matrimonios</a></li><li><a href="/pizzas-para-trasnoche/">Trasnoche</a></li><li><a href="/pizza-para-graduaciones/">Graduaciones y licenciaturas</a></li><li><a href="/pizza-para-fiestas/">Fiestas en casa</a></li><li><a href="/pizza-para-celebraciones/">Celebraciones familiares</a></li><li><a href="/pizzas-para-colegios/">Colegios</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Fiesta de fin de año</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/pizza-party-precios/">Precios</a></li><li><a href="/cuantas-pizzas-por-persona/">Cuántas pizzas por persona</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Evento de 100 personas</a></li></ul></div>
       <div class="footer__bottom">
         <span>© 2026 Roble Pizzas · Juan Vial</span>
         <span>Precios referenciales en pesos chilenos (CLP)</span>
@@ -225,9 +217,9 @@
     </div>
   </footer>
 
-  <a class="wsp-float" href="https://wa.me/56991999301?text=Hola%20Roble%20Pizzas%2C%20quiero%20cotizar%20pizzas%20para%20un%20evento" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+  <a class="wsp-float" href="https://wa.me/56991999301?text=Hola%20Roble%20Pizzas%2C%20quiero%20cotizar%20pizzas" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
-  <script src="/script.js"></script>
-  <script src="/cotizar.js"></script>
+  <script src="/script.js" defer></script>
+  <script src="/cotizar.js" defer></script>
 </body>
 </html>

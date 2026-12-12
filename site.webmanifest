@@ -3,7 +3,7 @@
   "short_name": "Roble Pizzas",
   "icons": [
     {
-      "src": "logo-roble-pizzas.png",
+      "src": "/logo-roble-pizzas.png",
       "sizes": "512x512",
       "type": "image/png"
     }

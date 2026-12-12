@@ -3,7 +3,7 @@
    Paleta: crema + negro + rojo tomate (del logo) + cuadrillé
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
+/* Las fuentes se cargan con <link> en el <head> de cada página (más rápido que @import). */
 
 :root {
   --ink: #17120E;
@@ -138,7 +138,8 @@ strong { color: var(--text); }
 /* ── Breadcrumb ── */
 .breadcrumb { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.2rem; }
 .breadcrumb a { text-decoration: underline; text-underline-offset: 3px; }
-.breadcrumb span { margin: 0 0.4rem; opacity: 0.6; }
+.breadcrumb .sep { margin: 0 0.45rem; opacity: 0.6; }
+.breadcrumb [aria-current] { font-weight: 600; color: var(--text); }
 
 /* ── Hero ── */
 .hero { padding: 56px 0 88px; position: relative; overflow: hidden; }
@@ -360,7 +361,7 @@ strong { color: var(--text); }
 
 /* ── Footer ── */
 .footer { background: var(--ink); color: rgba(255, 253, 249, 0.66); padding: 72px 0 28px; font-size: 0.92rem; }
-.footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2.5rem; margin-bottom: 3rem; }
+.footer__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr; gap: 2.2rem; margin-bottom: 3rem; }
 .footer__brand { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
 .footer__brand img { width: 52px; height: 52px; border-radius: 12px; }
 .footer__brand strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; color: var(--white); }
@@ -538,3 +539,30 @@ strong { color: var(--text); }
   .q-flavor .stepper { grid-column: 1 / -1; justify-self: end; }
   .calc__big { font-size: 3.2rem; }
 }
+
+/* ============================================================
+   Añadidos dic. 2026: B2B, marcadores pendientes, confirmaciones
+   ============================================================ */
+.lnk, .prose a:not(.btn), .checklist a, .table-note a { color: var(--tomato); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.section--dark .lnk, .section--dark .prose a:not(.btn) { color: var(--mustard); }
+.notice { background: var(--white); border: 2px solid var(--tomato); border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; margin: -0.6rem 0 1.6rem; font-size: 0.92rem; line-height: 1.55; max-width: 580px; }
+.notice strong { color: var(--tomato-dark); display: block; font-size: 1rem; margin-bottom: 0.15rem; }
+.ph { display: flex; align-items: center; justify-content: center; text-align: center; aspect-ratio: 4 / 5; padding: 1.5rem; border: 2px dashed rgba(212, 81, 43, 0.55); border-radius: var(--radius); background: repeating-linear-gradient(45deg, rgba(240, 180, 60, 0.10) 0 12px, transparent 12px 24px); color: var(--tomato-dark); font-weight: 700; font-size: 0.95rem; line-height: 1.5; }
+.ph--wide { aspect-ratio: auto; min-height: 130px; }
+.confirm-bar { background: var(--mustard); color: var(--ink); text-align: center; font-weight: 700; padding: 0.75rem 1rem; font-size: 0.88rem; line-height: 1.5; }
+.plan__more { display: block; text-align: center; margin-top: 0.9rem; font-size: 0.86rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.b2b-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.8rem; }
+.testimonials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.form-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.8rem; box-shadow: var(--shadow); max-width: 820px; margin: 0 auto; }
+.form-card .q-grid { margin-bottom: 0.4rem; }
+.form-err { color: var(--tomato-dark); font-weight: 600; font-size: 0.88rem; margin: 0.4rem 0 0.8rem; }
+.done-box { margin-top: 1.2rem; padding: 1.2rem 1.25rem; border-radius: 14px; background: rgba(37, 211, 102, 0.10); border: 1.5px solid rgba(37, 211, 102, 0.45); }
+.done-box h3, .done-box h4 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+.done-box p { font-size: 0.9rem; margin-bottom: 0.9rem; }
+.done-box .btn { width: 100%; }
+.q-summary .done-box { color: var(--white); }
+.q-summary .done-box h4 { color: var(--white); }
+.q-summary .done-box p { color: rgba(255, 253, 249, 0.85); }
+.done-box .q-link { margin-top: 0.7rem; display: inline-block; }
+@media (max-width: 900px) { .testimonials { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .form-card { padding: 1.2rem; } }

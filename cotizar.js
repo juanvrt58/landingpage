@@ -1,11 +1,15 @@
 /* ============================================================
    ROBLE PIZZAS — Cotizador
    Precios y mínimos: se leen de window.ROBLE (script.js)
+   Al enviar: valida, muestra la confirmación en pantalla y deja
+   un botón para seguir por WhatsApp con el resumen precargado.
+   Si ROBLE.formEndpoint está configurado, además envía los datos ahí.
    ============================================================ */
 (() => {
   const R = window.ROBLE;
   const $ = id => document.getElementById(id);
   const SABORES = ['Pepperoni', 'Pollo BBQ', 'Mechada', 'Capresse', 'Vegetariana', 'Queso'];
+  const fmtFecha = f => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
   const qtyInput = $('qty');
   const flvRows = [...document.querySelectorAll('.q-flavor')];
@@ -19,16 +23,15 @@
   const qty = () => Math.max(0, parseInt(qtyInput.value, 10) || 0);
   const qtyEfectiva = () => Math.max(qty(), M().minimo);
 
-  /* ── Parámetros de la URL (desde landings y calculadora) ── */
+  /* ── Parámetros de la URL (desde landings, guías y calculadora) ── */
   const params = new URLSearchParams(location.search);
   if (params.get('modalidad') && R.modalidades[params.get('modalidad')]) {
     document.querySelector(`input[name="modalidad"][value="${params.get('modalidad')}"]`).checked = true;
   }
   if (params.get('invitados')) $('invitados').value = parseInt(params.get('invitados'), 10) || '';
   if (params.get('tipo')) {
-    const sel = $('tipo');
-    const opt = [...sel.options].find(o => o.text === params.get('tipo'));
-    if (opt) sel.value = opt.value || opt.text;
+    const opt = [...$('tipo').options].find(o => o.text === params.get('tipo'));
+    if (opt) $('tipo').value = opt.value || opt.text;
   }
   if (params.get('pizzas')) {
     const p = parseInt(params.get('pizzas'), 10);
@@ -69,12 +72,12 @@
     const inv = invitados();
     const box = $('reco');
     if (!inv) {
-      box.innerHTML = 'Ingresa tus invitados y te recomendamos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.';
+      box.innerHTML = 'Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.';
       return 0;
     }
     const reco = R.recomendar(inv);
     const sugerida = Math.max(reco, M().minimo);
-    box.innerHTML = `Para <strong>${inv} invitados</strong> recomendamos mínimo <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones (4 por persona más un margen para que nada falte).` +
+    box.innerHTML = `Para <strong>${inv} personas</strong> te sugerimos mínimo <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones (4 por persona más un margen para que nada falte).` +
       (reco < M().minimo ? ` El mínimo para esta modalidad es ${M().minimo}.` : '') +
       (qty() !== sugerida ? `<br><button type="button" id="use-reco">Usar ${sugerida} pizzas</button>` : '');
     const b = $('use-reco');
@@ -91,6 +94,11 @@
   }
 
   /* ── Resumen ── */
+  function ocultarConfirmacion() {
+    $('q-done').hidden = true;
+    $('send').hidden = false;
+  }
+
   function actualizar() {
     const m = M();
     $('horno-wrap').hidden = modalidad() !== 'selladas';
@@ -102,11 +110,9 @@
 
     const n = qtyEfectiva();
     const total = n * m.precio;
-    const tipo = $('tipo').value;
-    const fecha = $('fecha').value;
     $('r-mod').textContent = m.corto;
-    $('r-evento').textContent = tipo || '—';
-    $('r-fecha').textContent = fecha ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+    $('r-evento').textContent = $('tipo').value || '—';
+    $('r-fecha').textContent = fmtFecha($('fecha').value) || '—';
     $('r-comuna').textContent = $('comuna').value.trim() || '—';
     $('r-inv').textContent = invitados() ? `${invitados()} personas` : '—';
     $('r-qty').textContent = `${n} pizzas · ≈${n * R.porcionesPorPizza} porciones`;
@@ -138,13 +144,17 @@
   }));
   document.querySelectorAll('input[name="flv-mode"]').forEach(r => r.addEventListener('change', () => { repartir(); actualizar(); }));
   $('invitados').addEventListener('input', () => { autoQty(); actualizar(); });
-  ['nombre', 'telefono', 'tipo', 'fecha', 'comuna', 'direccion', 'horno'].forEach(id => {
+  ['tipo', 'fecha', 'comuna', 'direccion', 'horno'].forEach(id => {
     $(id).addEventListener('input', actualizar);
     $(id).addEventListener('change', actualizar);
   });
+  // Cualquier cambio después de enviar deja el resumen de WhatsApp desactualizado: se vuelve a enviar.
+  document.getElementById('q-form').addEventListener('input', ocultarConfirmacion);
+  document.getElementById('q-form').addEventListener('change', ocultarConfirmacion);
 
   document.querySelectorAll('#qty-stepper button').forEach(b => b.addEventListener('click', () => {
     setQty((qty() || M().minimo) + Number(b.dataset.d));
+    ocultarConfirmacion();
   }));
   qtyInput.addEventListener('input', () => { qtyTouched = true; repartir(); actualizar(); });
   qtyInput.addEventListener('change', () => { if (qty() < M().minimo) setQty(M().minimo); });
@@ -154,64 +164,93 @@
     row.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + Number(b.dataset.d));
       actualizar();
+      ocultarConfirmacion();
     }));
     inp.addEventListener('input', actualizar);
   });
 
-  /* ── Enviar por WhatsApp ── */
-  $('send').addEventListener('click', () => {
+  /* ── Enviar ── */
+  function mostrarError(texto, foco) {
+    const e = $('q-err');
+    e.textContent = texto;
+    e.hidden = !texto;
+    if (foco) foco.focus();
+  }
+
+  $('q-edit').addEventListener('click', () => {
+    ocultarConfirmacion();
+    document.getElementById('q-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('send').addEventListener('click', async () => {
     const nombre = $('nombre').value.trim();
     const tel = $('telefono').value.trim();
+    const email = $('email').value.trim();
     const comuna = $('comuna').value.trim();
     const faltan = [];
-    if (!nombre) faltan.push('nombre');
-    if (!tel) faltan.push('teléfono');
-    if (!invitados()) faltan.push('número de invitados');
-    if (!comuna) faltan.push('comuna');
+    if (!nombre) faltan.push(['nombre', 'nombre']);
+    if (!tel) faltan.push(['telefono', 'WhatsApp']);
+    if (!comuna) faltan.push(['comuna', 'comuna']);
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) faltan.push(['email', 'un email válido']);
     if (faltan.length) {
-      alert('Por favor completa: ' + faltan.join(', ') + '.');
-      const first = { 'nombre': 'nombre', 'teléfono': 'telefono', 'número de invitados': 'invitados', 'comuna': 'comuna' }[faltan[0]];
-      $(first).focus();
+      mostrarError('Completa: ' + faltan.map(f => f[1]).join(', ') + '.', $(faltan[0][0]));
       return;
     }
     if (!estadoSabores()) {
-      alert(`La suma de sabores (${sumaSabores()}) no coincide con el total de pizzas (${qtyEfectiva()}). Ajústala, usa "Repartir en partes iguales" o elige "Aleatorio equitativo".`);
+      mostrarError(`La suma de sabores (${sumaSabores()}) no coincide con el total de pizzas (${qtyEfectiva()}). Ajústala o elige "Aleatorio equitativo".`);
       $('flv-status').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    mostrarError('');
 
     const m = M();
     const n = qtyEfectiva();
     const total = n * m.precio;
-    const fecha = $('fecha').value;
-    const fechaStr = fecha ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Por definir';
+    const conHorno = modalidad() === 'selladas' && $('horno').checked;
     const dir = $('direccion').value.trim();
     const coment = $('comentarios').value.trim();
     const sabores = modoSabores() === 'equitativo'
-      ? '\n   Aleatorio equitativo (partes iguales entre los 6 sabores)'
+      ? 'Aleatorio equitativo (partes iguales entre los 6 sabores)'
       : flvInputs.map((inp, i) => ({ n: SABORES[i], q: parseInt(inp.value, 10) || 0 }))
-          .filter(x => x.q > 0).map(x => `\n   • ${x.n}: ${x.q}`).join('');
+          .filter(x => x.q > 0).map(x => `${x.n}: ${x.q}`).join(', ');
+    const NL = String.fromCharCode(10);
 
-    const msg =
-      `🍕 *COTIZACIÓN — ROBLE PIZZAS*\n\n` +
-      `👤 *Nombre:* ${nombre}\n` +
-      `📞 *Teléfono:* ${tel}\n` +
-      `🎉 *Evento:* ${$('tipo').value || 'No indicado'}\n` +
-      `📅 *Fecha:* ${fechaStr}\n` +
-      `👥 *Invitados:* ${invitados()}\n` +
-      `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}\n\n` +
-      `🔥 *Modalidad:* ${m.nombre}\n` +
-      (modalidad() === 'selladas' ? `♨️ *Horno:* ${$('horno').checked ? 'Necesito que me faciliten horno(s)' : 'No necesito'}\n` : '') +
-      `🍕 *Pizzas:* ${n} (≈${n * R.porcionesPorPizza} porciones)\n` +
-      `🧾 *Sabores:*${sabores}\n\n` +
-      `💵 *Precio por pizza:* ${R.formatCLP(m.precio)}\n` +
-      `💰 *Total referencial:* ${R.formatCLP(total)}${modalidad() === 'selladas' && $('horno').checked ? ' + horno a cotizar' : ''}\n` +
-      `💳 *Anticipo 40%:* ${R.formatCLP(total * R.anticipo)}\n\n` +
-      `☎️ *Prefiero que me llamen:* ${$('horario').value}\n` +
-      (coment ? `📝 *Comentarios:* ${coment}\n` : '') +
-      `\n_Precio referencial. Entiendo que agendaremos una llamada para revisar los detalles del evento._`;
+    const msg = [
+      `🍕 *COTIZACIÓN — ROBLE PIZZAS*`, '',
+      `👤 *Nombre:* ${nombre}`,
+      `📞 *WhatsApp:* ${tel}`,
+      email ? `✉️ *Email:* ${email}` : null,
+      `🎉 *Evento o negocio:* ${$('tipo').value || 'No indicado'}`,
+      `📅 *Fecha:* ${fmtFecha($('fecha').value) || 'Por definir'}`,
+      invitados() ? `👥 *Invitados:* ${invitados()}` : null,
+      `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}`, '',
+      `🔥 *Modalidad:* ${m.nombre}`,
+      modalidad() === 'selladas' ? `♨️ *Horno:* ${conHorno ? 'Necesito que me faciliten horno(s)' : 'No necesito'}` : null,
+      `🍕 *Pizzas:* ${n} (≈${n * R.porcionesPorPizza} porciones)`,
+      `🧾 *Sabores:* ${sabores}`, '',
+      `💵 *Precio por pizza:* ${R.formatCLP(m.precio)}`,
+      `💰 *Total referencial:* ${R.formatCLP(total)}${conHorno ? ' + horno a cotizar' : ''}`,
+      `💳 *Anticipo 40%:* ${R.formatCLP(total * R.anticipo)}`, '',
+      `☎️ *Prefiero que me llamen:* ${$('horario').value}`,
+      coment ? `📝 *Comentarios:* ${coment}` : null, '',
+      `_Precio referencial; puede variar según comuna. Agendaremos una llamada para revisar los detalles._`
+    ].filter(l => l !== null).join(NL);
 
-    window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    $('send').disabled = true;
+    const recibido = await R.enviarFormulario({
+      nombre, whatsapp: tel, email, tipo: $('tipo').value, fecha: $('fecha').value, comuna, direccion: dir,
+      invitados: invitados(), modalidad: m.nombre, pizzas: n, sabores, total, horno: conHorno, horario: $('horario').value, comentarios: coment
+    });
+    $('send').disabled = false;
+
+    $('q-done-title').textContent = recibido ? '¡Recibimos tu cotización!' : '¡Tu cotización está lista!';
+    $('q-done-text').textContent = recibido
+      ? 'Te contactaremos para agendar una llamada y afinar cantidades, sabores y logística. Si quieres adelantarte, escríbenos por WhatsApp con el resumen.'
+      : 'Último paso: envíanos el resumen por WhatsApp y agendamos una llamada para afinar cantidades, sabores y logística.';
+    $('q-done-wsp').href = `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(msg)}`;
+    $('send').hidden = true;
+    $('q-done').hidden = false;
+    $('q-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   /* ── Inicio ── */

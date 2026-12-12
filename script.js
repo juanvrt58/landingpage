@@ -20,7 +20,7 @@ window.ROBLE = {
       incluye: 'Pizzas + horno + una persona que hornea en tu evento'
     },
     selladas: {
-      nombre: 'Pizzas selladas para eventos',
+      nombre: 'Pizzas selladas (congeladas)',
       corto: 'Pizzas selladas',
       precio: 6700,
       minimo: 25,
@@ -29,12 +29,36 @@ window.ROBLE = {
   },
   // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
   // (100 personas → mínimo 70 pizzas). Si lo cambias, cámbialo también en el generador (npz).
-  pizzasPorPersona: 0.7
+  pizzasPorPersona: 0.7,
+  // Opcional: URL de un servicio de formularios (p. ej. Formspree) para recibir las
+  // cotizaciones también por correo. Vacío = solo WhatsApp.
+  formEndpoint: ''
 };
 
 window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 window.ROBLE.recomendar = invitados =>
   Math.ceil(Math.round(invitados * window.ROBLE.pizzasPorPersona * 1000) / 1000);
+
+// Valida un RUT chileno (dígito verificador, módulo 11).
+window.ROBLE.rutValido = rut => {
+  const r = rut.replace(/[.\s-]/g, '').toUpperCase();
+  if (!/^\d{7,8}[0-9K]$/.test(r)) return false;
+  let suma = 0, mul = 2;
+  for (let i = r.length - 2; i >= 0; i--) { suma += Number(r[i]) * mul; mul = mul === 7 ? 2 : mul + 1; }
+  const dv = 11 - (suma % 11);
+  return r.slice(-1) === (dv === 11 ? '0' : dv === 10 ? 'K' : String(dv));
+};
+
+// Envía los datos a formEndpoint si está configurado. Devuelve true si el envío llegó.
+window.ROBLE.enviarFormulario = async datos => {
+  if (!window.ROBLE.formEndpoint) return false;
+  try {
+    const r = await fetch(window.ROBLE.formEndpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(datos)
+    });
+    return r.ok;
+  } catch (e) { return false; }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -86,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
       porciones: document.getElementById('calc-porciones'),
       servicio: document.getElementById('calc-servicio'),
       selladas: document.getElementById('calc-selladas'),
-      link: document.getElementById('calc-link')
+      links: document.querySelectorAll('[data-calc-link]')
     };
     const update = () => {
       const n = Math.max(0, parseInt(inv.value, 10) || 0);
@@ -97,12 +121,43 @@ document.addEventListener('DOMContentLoaded', () => {
       out.porciones.textContent = reco ? `≈ ${reco * R.porcionesPorPizza} porciones` : 'Ingresa tus invitados';
       out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
       out.selladas.textContent = reco ? `${R.formatCLP(qV * mv.precio)}${qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
-      out.link.href = `/cotizar.html?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
+      const href = `/cotizar.html?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
+      out.links.forEach(a => { a.href = href; });
     };
     calc.addEventListener('input', update);
     calc.addEventListener('change', update);
     update();
   }
+
+  /* ── Formularios B2B (reventa): validan, muestran confirmación y siguen por WhatsApp ── */
+  document.querySelectorAll('form[data-wsp-form]').forEach(form => {
+    const err = form.querySelector('[data-form-err]');
+    const done = form.querySelector('[data-form-done]');
+    const fields = [...form.querySelectorAll('[data-label]')];
+    form.addEventListener('input', () => { if (done) done.hidden = true; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const faltan = fields.filter(f => f.required && !f.value.trim()).map(f => f.dataset.label);
+      const rut = form.querySelector('[data-rut]');
+      if (rut && rut.value.trim() && !window.ROBLE.rutValido(rut.value)) faltan.push('RUT válido');
+      const mail = form.querySelector('input[type="email"]');
+      if (mail && mail.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())) faltan.push('email válido');
+      if (faltan.length) {
+        err.textContent = 'Revisa: ' + faltan.join(', ') + '.';
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      const datos = Object.fromEntries(fields.filter(f => f.value.trim()).map(f => [f.dataset.label, f.value.trim()]));
+      const NL = String.fromCharCode(10);
+      const msg = `🍕 *SOLICITUD — ROBLE PIZZAS*${NL}*Tipo:* ${form.dataset.wspForm}${NL}` +
+        Object.entries(datos).map(([k, v]) => `*${k}:* ${v}`).join(NL);
+      await window.ROBLE.enviarFormulario({ tipo: form.dataset.wspForm, ...datos });
+      done.querySelector('[data-done-wsp]').href = `https://wa.me/${window.ROBLE.whatsapp}?text=${encodeURIComponent(msg)}`;
+      done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
 
   /* ── Galería: filtros + lightbox ── */
   const masonry = document.querySelector('.masonry');
