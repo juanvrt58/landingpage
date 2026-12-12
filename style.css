@@ -566,3 +566,16 @@ strong { color: var(--text); }
 .done-box .q-link { margin-top: 0.7rem; display: inline-block; }
 @media (max-width: 900px) { .testimonials { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .form-card { padding: 1.2rem; } }
+
+/* ── Venta por mayor: barra superior, 3 tarjetas de precio y aviso en el cotizador ── */
+.promo { display: block; background: var(--tomato); color: var(--white); text-align: center; font-size: 0.86rem; font-weight: 600; padding: 0.55rem 1rem; line-height: 1.4; }
+.promo strong { color: var(--white); font-weight: 800; }
+.promo:hover { background: var(--tomato-dark); }
+.plans--3 { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.plans--3 .plan { padding: 1.8rem; }
+.plans--3 .plan h3 { font-size: 1.35rem; }
+.plan__price small { font-size: 1rem; font-weight: 700; opacity: 0.8; }
+.plan--mayor { outline: 3px solid var(--tomato); outline-offset: 4px; }
+.q-upsell { margin-top: 0.9rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgba(212, 81, 43, 0.08); border: 1.5px solid rgba(212, 81, 43, 0.35); font-size: 0.9rem; line-height: 1.55; }
+.q-upsell button { margin-top: 0.5rem; background: var(--tomato); color: var(--white); border: none; border-radius: 999px; padding: 0.45rem 1rem; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+@media (max-width: 1024px) { .plans--3 { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; } }

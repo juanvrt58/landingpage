@@ -50,6 +50,7 @@
   </script>
 </head>
 <body class="has-mobilebar">
+  <a class="promo" href="/pizzas-por-mayor/">Pizzas congeladas por mayor: <strong>$4.350 + IVA</strong> c/u desde 100 unidades <span aria-hidden="true">→</span></a>
   <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
@@ -83,7 +84,7 @@
             <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
               <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">$7.500 / pizza · mín. 35</div><div class="q-mode__desc">Llevamos un horno industrial y una persona que hornea y sirve en tu evento.</div></div></label>
             <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
-              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$6.700 / pizza · mín. 25</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno. También por mayor.</div></div></label>
+              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$6.700 / pizza · mín. 25</div><div class="q-mode__desc">Congeladas y selladas, listas en 7 minutos. <strong>Desde 100: $4.350 + IVA c/u (por mayor).</strong></div></div></label>
           </div>
           <label class="q-check" id="horno-wrap" hidden><input type="checkbox" id="horno"><div><strong>Necesito que me faciliten horno(s)</strong><span>Lo cotizamos aparte en la llamada, según cantidad y fechas.</span></div></label>
         </div>
@@ -106,6 +107,7 @@
             <div class="q-reco" id="reco">Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.</div>
           </div>
           <div class="q-warning" id="qty-warn"></div>
+          <div class="q-upsell" id="upsell" hidden></div>
         </div>
 
         <div class="q-card">
@@ -173,10 +175,12 @@
           <div class="q-row"><span>Invitados</span><span id="r-inv">—</span></div>
           <div class="q-row"><span>Pizzas</span><span id="r-qty" class="accent">—</span></div>
           <div class="q-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
+          <div class="q-row" id="r-neto-row" hidden><span>Neto</span><span id="r-neto">—</span></div>
+          <div class="q-row" id="r-iva-row" hidden><span>IVA 19%</span><span id="r-iva">—</span></div>
           <div class="q-row" id="r-horno-row" hidden><span>Horno</span><span>A cotizar en la llamada</span></div>
           <div class="q-total"><div class="q-total__label">Total estimado</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
           <div class="q-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
-          <p class="q-disclaimer"><strong>Precio referencial; puede variar según comuna.</strong> Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
+          <p class="q-disclaimer"><strong>Precio referencial; puede variar según comuna.</strong> Por mayor (desde 100 pizzas selladas): $4.350 + IVA. Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
           <p class="form-err" id="q-err" hidden></p>
           <button type="button" class="btn btn-primary btn-block" id="send" style="margin-top:1.2rem">Enviar cotización</button>
           <div class="done-box" id="q-done" hidden>

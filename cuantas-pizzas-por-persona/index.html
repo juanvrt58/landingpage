@@ -52,6 +52,53 @@
 {
  "@context": "https://schema.org",
  "@type": "Product",
+ "name": "Pizzas congeladas por mayor",
+ "description": "Pizza rectangular de 14×34 cm (≈6 porciones), congelada y sellada, lista para hornear en 7 minutos. Precio por mayor $4.350 + IVA por pizza desde 100 unidades.",
+ "image": "https://roblepizzas.cl/img/tabla-capresse-mechada.webp",
+ "brand": {
+  "@type": "Brand",
+  "name": "Come Salvaje"
+ },
+ "category": "Pizza congelada",
+ "offers": {
+  "@type": "Offer",
+  "price": "4350",
+  "priceCurrency": "CLP",
+  "availability": "https://schema.org/InStock",
+  "url": "https://roblepizzas.cl/pizzas-por-mayor/",
+  "areaServed": [
+   {
+    "@type": "City",
+    "name": "Santiago"
+   },
+   {
+    "@type": "AdministrativeArea",
+    "name": "Región Metropolitana de Santiago"
+   }
+  ],
+  "seller": {
+   "@type": "FoodEstablishment",
+   "@id": "https://roblepizzas.cl/#negocio",
+   "name": "Roble Pizzas"
+  },
+  "priceSpecification": {
+   "@type": "UnitPriceSpecification",
+   "price": 4350,
+   "priceCurrency": "CLP",
+   "valueAddedTaxIncluded": false
+  },
+  "eligibleQuantity": {
+   "@type": "QuantitativeValue",
+   "minValue": 100,
+   "unitText": "pizzas"
+  }
+ }
+}
+  </script>
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Product",
  "name": "Pizzas para eventos con horno y pizzero",
  "description": "Pizza rectangular de 14×34 cm (≈6 porciones) horneada en tu evento: incluye horno clásico industrial y una persona que hornea y sirve. Precio por pizza, pedido mínimo 35 pizzas.",
  "image": "https://roblepizzas.cl/img/pizza-pollo-bbq-pepperoni-manos.webp",
@@ -180,6 +227,7 @@
   </script>
 </head>
 <body>
+  <a class="promo" href="/pizzas-por-mayor/">Pizzas congeladas por mayor: <strong>$4.350 + IVA</strong> c/u desde 100 unidades <span aria-hidden="true">→</span></a>
   <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
@@ -210,7 +258,7 @@
       </div>
       <div class="hero__media fade-up">
         <div class="hero__img"><img src="/img/porciones-coctel.webp" alt="Porciones de pizza rectangular cortadas en partes iguales" width="1000" height="1250" fetchpriority="high"></div>
-        <div class="price-tag"><div class="price-tag__label">Desde</div><div class="price-tag__value">$6.700 <small>/ pizza</small></div><div class="price-tag__note">Precio referencial</div></div>
+        <div class="price-tag"><div class="price-tag__label">Desde</div><div class="price-tag__value">$6.700 <small>/ pizza</small></div><div class="price-tag__note">Precio referencial · por mayor $4.350 + IVA</div></div>
       </div>
     </div>
   </header>
@@ -267,22 +315,22 @@
 
   <section class="section" id="modalidades">
     <div class="container">
-      <div class="section-head text-center fade-up"><span class="eyebrow">Modalidades y precios</span><h2>Dos modalidades, un mismo precio por pizza</h2><p>Pagas por pizza, no por persona. Elige la modalidad que calce con tu evento.</p></div>
-      <div class="plans">
-        <article class="plan plan--dark fade-up">
-          <span class="plan__badge">Todo incluido</span>
-          <h3>Con horno y pizzero</h3>
-          <p>Llegamos con un horno clásico industrial y una persona que hornea y sirve las pizzas recién salidas durante tu evento.</p>
-          <div class="plan__price">$7.500</div>
-          <div class="plan__unit">por pizza · <strong>mínimo 35 pizzas</strong></div>
+      <div class="section-head text-center fade-up"><span class="eyebrow">Precios</span><h2>Precios por cantidad</h2><p>Pagas por pizza, no por persona. Desde 100 pizzas selladas pagas precio por mayor.</p></div>
+      <div class="plans plans--3">
+        <article class="plan plan--dark plan--mayor fade-up">
+          <span class="plan__badge">Mejor precio</span>
+          <h3>Por mayor</h3>
+          <p>Pizzas selladas y congeladas para casinos, restaurantes, empresas y reventa. Listas en 7 minutos.</p>
+          <div class="plan__price">$4.350 <small>+ IVA</small></div>
+          <div class="plan__unit">por pizza · <strong>desde 100 pizzas</strong></div>
           <ul>
-            <li>Pizzas rectangulares de 14×34 cm (≈6 porciones c/u)</li>
-            <li>Horno clásico industrial en el lugar</li>
-            <li>Una persona que hornea y sirve</li>
-            <li>Combina los sabores que quieras</li>
+            <li>Cada porción sale a ≈$725 + IVA</li>
+            <li>No son prepizzas: listas para hornear</li>
+            <li>6 sabores para combinar en el pedido</li>
+            <li>Despacho en Santiago y la RM</li>
           </ul>
-          <a href="/cotizar.html?modalidad=servicio" class="btn btn-primary btn-block">Cotizar con horno y pizzero</a>
-          <a class="plan__more" href="/pizzas-con-horno-para-eventos/">Servicio de pizzas con horno y pizzero</a>
+          <a href="/cotizar.html?modalidad=selladas&pizzas=100&tipo=Compra+por+mayor" class="btn btn-primary btn-block">Cotizar por mayor</a>
+          <a class="plan__more" href="/pizzas-por-mayor/">Pizzas congeladas por mayor</a>
         </article>
         <article class="plan fade-up">
           <span class="plan__badge">Tú las horneas</span>
@@ -294,13 +342,28 @@
             <li>Selladas y congeladas</li>
             <li>Listas en 7 minutos en cualquier horno</li>
             <li>Formato plano que ahorra espacio en el congelador</li>
-            <li class="plan__opt">Opcional: te facilitamos hornos (se cotiza aparte)</li>
+            <li class="plan__opt">Desde 100 pizzas: $4.350 + IVA c/u</li>
           </ul>
           <a href="/cotizar.html?modalidad=selladas" class="btn btn-dark btn-block">Cotizar pizzas selladas</a>
           <a class="plan__more" href="/pizzas-congeladas-para-eventos/">Pizzas congeladas para eventos</a>
         </article>
+        <article class="plan fade-up">
+          <span class="plan__badge">Todo incluido</span>
+          <h3>Con horno y pizzero</h3>
+          <p>Llegamos con un horno clásico industrial y una persona que hornea y sirve las pizzas recién salidas durante tu evento.</p>
+          <div class="plan__price">$7.500</div>
+          <div class="plan__unit">por pizza · <strong>mínimo 35 pizzas</strong></div>
+          <ul>
+            <li>Pizzas rectangulares de 14×34 cm (≈6 porciones c/u)</li>
+            <li>Horno clásico industrial en el lugar</li>
+            <li>Una persona que hornea y sirve</li>
+            <li>Combina los sabores que quieras</li>
+          </ul>
+          <a href="/cotizar.html?modalidad=servicio" class="btn btn-dark btn-block">Cotizar con horno y pizzero</a>
+          <a class="plan__more" href="/pizzas-con-horno-para-eventos/">Servicio de pizzas con horno y pizzero</a>
+        </article>
       </div>
-      <p class="plans-note fade-up"><strong>Precios referenciales.</strong> El total puede variar según comuna y requerimientos especiales. Cuando nos envíes tu cotización, agendamos una llamada para afinar cantidades, sabores y logística.</p>
+      <p class="plans-note fade-up"><strong>Precios referenciales.</strong> Selladas y con pizzero, IVA incluido; por mayor, $4.350 + IVA. El total puede variar según comuna. Cuando nos envíes tu cotización, agendamos una llamada para afinar cantidades, sabores y logística.</p>
     </div>
   </section>
 

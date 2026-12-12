@@ -21,7 +21,16 @@ TODAY = '2026-12-12'
 
 P_SERV, MIN_SERV = 7500, 35
 P_SELL, MIN_SELL = 6700, 25
+# Por mayor: pizzas selladas desde 100 unidades a $4.350 + IVA (neto). Supuesto: $6.700 y $7.500
+# son precios finales con IVA incluido (ver PENDIENTES.md).
+P_MAY, MIN_MAY = 4350, 100
 PORC = 6
+def iva_de(neto): return (neto * 19 + 50) // 100
+def sell_total(q):
+    """Total con IVA de q pizzas selladas: desde 100 se aplica el precio por mayor."""
+    q = max(q, MIN_SELL)
+    return q * P_MAY + iva_de(q * P_MAY) if q >= MIN_MAY else q * P_SELL
+MAYOR_TXT = f'${P_MAY:,}'.replace(',', '.') + ' + IVA'
 
 # Páginas que esperan confirmación del negocio. Mientras estén en False se publican con un
 # aviso [CONFIRMAR] visible, con noindex y fuera del sitemap. Cámbialas a True al confirmar.
@@ -35,9 +44,10 @@ def miles(n): return f'{int(n):,}'.replace(',', '.')
 def npz(g):
     """Pizzas recomendadas: 4 porciones por persona + margen = 0,7 por invitado (hacia arriba)."""
     return -(-g * 7 // 10)
-def tsell(p): return clp(max(p, MIN_SELL) * P_SELL)
+def tsell(p): return clp(sell_total(p))
 def tserv(p): return clp(max(p, MIN_SERV) * P_SERV)
 
+MAYOR_POR_PORCION = f'≈${P_MAY // PORC} + IVA'
 RULE = 'Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.'
 
 DIMS = {f: Image.open(WEB + 'img/' + f).size for f in os.listdir(WEB + 'img') if f.endswith(('.webp', '.jpg'))}
@@ -74,7 +84,7 @@ reg('nosotros', 'Nosotros', 'Nosotros', '', url='/nosotros.html')
 reg('archivo', 'Galería', 'Galería', '', url='/archivo.html')
 
 M = 'pizzas-por-mayor'
-reg(M, 'Pizzas por mayor', 'Pizzas congeladas por mayor', f'Listas y selladas, desde {MIN_SELL} unidades a {clp(P_SELL)} c/u. No son prepizzas.')
+reg(M, 'Pizzas por mayor', 'Pizzas congeladas por mayor', f'{MAYOR_TXT} c/u desde {MIN_MAY} unidades. Listas y selladas, no son prepizzas.')
 reg(f'{M}/casinos-y-restaurantes', 'Casinos y restaurantes', 'Pizzas congeladas para restaurantes', 'Porciones parejas, 7 minutos de horno y cero preparación en tu cocina.', M)
 reg(f'{M}/coctel', 'Pizzas para cóctel', 'Mini pizzas para cóctel por mayor', 'El formato rectangular se corta en porciones chicas para pasar en bandeja.', M)
 reg(f'{M}/reventa', 'Reventa y distribución', 'Proveedor de pizzas congeladas', 'Para almacenes, minimarkets y distribuidoras que quieren vender pizzas.', M)
@@ -174,6 +184,7 @@ def nav(active=''):
     lis = ''.join(f'<li><a href="{U(s)}"{" class=\"active\" aria-current=\"page\"" if s == active else ""}>{t}</a></li>' for s, t in NAV)
     lis += '<li><a href="/#sabores">Sabores</a></li>'
     return f'''<body>
+  <a class="promo" href="{U(M)}">Pizzas congeladas por mayor: <strong>{MAYOR_TXT}</strong> c/u desde {MIN_MAY} unidades <span aria-hidden="true">→</span></a>
   <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
@@ -259,6 +270,14 @@ def business_schema():
             "sameAs": ["https://www.instagram.com/roblepizzas"]}
 
 def product_schema(key):
+    if key == 'mayor':
+        return {"@context": "https://schema.org", "@type": "Product", "name": "Pizzas congeladas por mayor",
+                "description": f"Pizza rectangular de 14×34 cm (≈6 porciones), congelada y sellada, lista para hornear en 7 minutos. Precio por mayor {MAYOR_TXT} por pizza desde {MIN_MAY} unidades.",
+                "image": f"{SITE}/img/tabla-capresse-mechada.webp", "brand": {"@type": "Brand", "name": "Come Salvaje"}, "category": "Pizza congelada",
+                "offers": {"@type": "Offer", "price": str(P_MAY), "priceCurrency": "CLP", "availability": "https://schema.org/InStock",
+                           "url": SITE + U(M), "areaServed": AREA, "seller": BUSINESS_REF,
+                           "priceSpecification": {"@type": "UnitPriceSpecification", "price": P_MAY, "priceCurrency": "CLP", "valueAddedTaxIncluded": False},
+                           "eligibleQuantity": {"@type": "QuantitativeValue", "minValue": MIN_MAY, "unitText": "pizzas"}}}
     if key == 'servicio':
         name, price, mn, url, im = 'Pizzas para eventos con horno y pizzero', P_SERV, MIN_SERV, U('pizzas-con-horno-para-eventos'), 'pizza-pollo-bbq-pepperoni-manos.webp'
         desc = f'Pizza rectangular de 14×34 cm (≈6 porciones) horneada en tu evento: incluye horno clásico industrial y una persona que hornea y sirve. Precio por pizza, pedido mínimo {MIN_SERV} pizzas.'
@@ -287,8 +306,8 @@ def sec(inner, alt=False, id_='', dark=False, narrow=False):
 def shead(eyebrow, title, sub=''):
     return f'\n      <div class="section-head text-center fade-up"><span class="eyebrow">{eyebrow}</span><h2>{title}</h2>{f"<p>{sub}</p>" if sub else ""}</div>'
 
-def plans(lead='', title='Dos modalidades, un mismo precio por pizza', sub=None, alt=False, tipo='', eyebrow='Modalidades y precios'):
-    sub = sub or 'Pagas por pizza, no por persona. Elige la modalidad que calce con tu evento.'
+def plans(lead='mayor', title='Precios por cantidad', sub=None, alt=False, tipo='', eyebrow='Precios'):
+    sub = sub or f'Pagas por pizza, no por persona. Desde {MIN_MAY} pizzas selladas pagas precio por mayor.'
     more = lambda s, t: '' if CUR == s else f'<a class="plan__more" href="{U(s)}">{t}</a>'
     serv = f'''
         <article class="plan plan--dark fade-up">
@@ -317,16 +336,34 @@ def plans(lead='', title='Dos modalidades, un mismo precio por pizza', sub=None,
             <li>Selladas y congeladas</li>
             <li>Listas en 7 minutos en cualquier horno</li>
             <li>Formato plano que ahorra espacio en el congelador</li>
-            <li class="plan__opt">Opcional: te facilitamos hornos (se cotiza aparte)</li>
+            <li class="plan__opt">Desde {MIN_MAY} pizzas: {MAYOR_TXT} c/u</li>
           </ul>
           <a href="/cotizar.html{qs(modalidad='selladas', tipo=tipo)}" class="btn btn-dark btn-block">Cotizar pizzas selladas</a>
           {more('pizzas-congeladas-para-eventos', 'Pizzas congeladas para eventos')}
         </article>'''
-    cards = (sell + serv) if lead == 'selladas' else (serv + sell)
+    may = f'''
+        <article class="plan plan--dark plan--mayor fade-up">
+          <span class="plan__badge">Mejor precio</span>
+          <h3>Por mayor</h3>
+          <p>Pizzas selladas y congeladas para casinos, restaurantes, empresas y reventa. Listas en 7 minutos.</p>
+          <div class="plan__price">{clp(P_MAY)} <small>+ IVA</small></div>
+          <div class="plan__unit">por pizza · <strong>desde {MIN_MAY} pizzas</strong></div>
+          <ul>
+            <li>Cada porción sale a {MAYOR_POR_PORCION}</li>
+            <li>No son prepizzas: listas para hornear</li>
+            <li>6 sabores para combinar en el pedido</li>
+            <li>Despacho en Santiago y la RM</li>
+          </ul>
+          <a href="/cotizar.html{qs(modalidad='selladas', pizzas=MIN_MAY, tipo=tipo or 'Compra por mayor')}" class="btn btn-primary btn-block">Cotizar por mayor</a>
+          {more(M, 'Pizzas congeladas por mayor')}
+        </article>'''
+    serv = serv.replace('plan plan--dark fade-up', 'plan fade-up').replace('btn btn-primary btn-block', 'btn btn-dark btn-block')
+    order = {'mayor': (may, sell, serv), 'selladas': (sell, may, serv), 'servicio': (serv, sell, may)}[lead]
+    cards = ''.join(order)
     return sec(shead(eyebrow, title, sub) + f'''
-      <div class="plans">{cards}
+      <div class="plans plans--3">{cards}
       </div>
-      <p class="plans-note fade-up"><strong>Precios referenciales.</strong> El total puede variar según comuna y requerimientos especiales. Cuando nos envíes tu cotización, agendamos una llamada para afinar cantidades, sabores y logística.</p>''', alt=alt, id_='modalidades')
+      <p class="plans-note fade-up"><strong>Precios referenciales.</strong> Selladas y con pizzero, IVA incluido; por mayor, {MAYOR_TXT}. El total puede variar según comuna. Cuando nos envíes tu cotización, agendamos una llamada para afinar cantidades, sabores y logística.</p>''', alt=alt, id_='modalidades')
 
 def steps(alt=False):
     return sec(shead('Cómo funciona', 'De la cotización a la mesa, en 4 pasos') + '''
@@ -421,7 +458,7 @@ def cta(title='¿Cuántas pizzas necesitas?', text='Cotiza en 2 minutos, ve el p
 
 NO_PREPIZZA = '<p class="notice" role="note"><strong>Pizzas listas y selladas, no prepizzas.</strong>No vendemos masas ni bases sueltas: son pizzas completas, con queso e ingredientes, que solo tienes que hornear 7 minutos.</p>'
 
-def hero(h1, lead, eyebrow, image, alt, q=None, second=('Ver precios', '#modalidades'), facts=(), notice='', cta_label='Cotizar ahora →'):
+def hero(h1, lead, eyebrow, image, alt, q=None, second=('Ver precios', '#modalidades'), facts=(), notice='', cta_label='Cotizar ahora →', mayor=False):
     fl = ''.join(f'<li>{f}</li>' for f in facts)
     q = q or {}
     sec_btn = f'<a href="{second[1]}" class="btn btn-ghost">{second[0]}</a>' if second else ''
@@ -442,11 +479,26 @@ def hero(h1, lead, eyebrow, image, alt, q=None, second=('Ver precios', '#modalid
       </div>
       <div class="hero__media fade-up">
         <div class="hero__img">{img(image, alt, eager=True)}</div>
-        <div class="price-tag"><div class="price-tag__label">Desde</div><div class="price-tag__value">{clp(P_SELL)} <small>/ pizza</small></div><div class="price-tag__note">Precio referencial</div></div>
+        {price_tag(mayor)}
       </div>
     </div>
   </header>
   <div class="checker" aria-hidden="true"></div>
+'''
+
+def price_tag(mayor):
+    if mayor:
+        return f'<div class="price-tag"><div class="price-tag__label">Por mayor</div><div class="price-tag__value">{clp(P_MAY)} <small>+ IVA</small></div><div class="price-tag__note">por pizza · desde {MIN_MAY} unidades</div></div>'
+    return f'<div class="price-tag"><div class="price-tag__label">Desde</div><div class="price-tag__value">{clp(P_SELL)} <small>/ pizza</small></div><div class="price-tag__note">Precio referencial · por mayor {MAYOR_TXT}</div></div>'
+
+def photo_band(alt=False, fotos=(('tabla-capresse-mechada-ancho.webp', 'Tabla con porciones de pizza Capresse y Mechada sobre papel a cuadros'),
+                                  ('porciones-coctel.webp', 'Porciones de pizza de pepperoni y capresse cortadas en trozos parejos'),
+                                  ('pizza-pepperoni-pollo-bbq.webp', 'Pizza de pepperoni y pizza de pollo BBQ enteras sobre tabla de madera'))):
+    figs = ''.join(f'<figure class="fade-up">{img(f, a)}</figure>' for f, a in fotos)
+    return f'''
+  <section class="section section--tight{' section--alt' if alt else ''}">
+    <div class="container"><div class="photo-band">{figs}</div></div>
+  </section>
 '''
 
 def text_section(eyebrow, title, body, image=None, alt='', alt_bg=False, reverse=False, media=None):
@@ -488,17 +540,26 @@ def ref_table(guests=(50, 100, 200, 300, 500, 1000), per_person=False):
     rows = []
     for g in guests:
         p = npz(g)
-        ps, pv = max(p, MIN_SERV) * P_SERV, max(p, MIN_SELL) * P_SELL
+        ps, pv = max(p, MIN_SERV) * P_SERV, sell_total(p)
         r = [f'{miles(g)} personas', miles(p), clp(ps)] + ([clp(ps / g)] if per_person else []) + [clp(pv)] + ([clp(pv / g)] if per_person else [])
         rows.append(r)
     cols = ['Invitados', 'Pizzas', 'Con horno y pizzero'] + (['Por persona'] if per_person else []) + ['Selladas'] + (['Por persona'] if per_person else [])
-    return simple_table(cols, rows, f'0,7 pizzas por invitado (4 porciones por persona más un margen), respetando el mínimo de {MIN_SERV} pizzas con horno y pizzero y {MIN_SELL} selladas. Precios referenciales en CLP; pueden variar según comuna.')
+    return simple_table(cols, rows, f'0,7 pizzas por invitado (4 porciones por persona más un margen), respetando el mínimo de {MIN_SERV} pizzas con horno y pizzero y {MIN_SELL} selladas. Desde {MIN_MAY} pizzas selladas se aplica el precio por mayor ({MAYOR_TXT}). Totales con IVA incluido, referenciales; pueden variar según comuna.')
 
 def scenario_table(g):
     p = npz(g)
-    rows = [('Pizzas selladas', max(p, MIN_SELL), f'≈{max(p, MIN_SELL) * PORC}', tsell(p), clp(max(p, MIN_SELL) * P_SELL / g)),
+    rows = [('Pizzas selladas', max(p, MIN_SELL), f'≈{max(p, MIN_SELL) * PORC}', tsell(p), clp(sell_total(p) / g)),
             ('Con horno y pizzero', max(p, MIN_SERV), f'≈{max(p, MIN_SERV) * PORC}', tserv(p), clp(max(p, MIN_SERV) * P_SERV / g))]
     return simple_table(('Modalidad', 'Pizzas', 'Porciones', 'Total', 'Por persona'), rows, f'{RULE} Precios referenciales en CLP.')
+
+
+def mayor_table(qtys=(25, 50, 100, 200, 300, 500, 1000)):
+    rows = []
+    for q in qtys:
+        unit = MAYOR_TXT if q >= MIN_MAY else clp(P_SELL)
+        rows.append((f'{miles(q)} pizzas', unit, clp(sell_total(q)), clp(sell_total(q) / (q * PORC)), f'≈{miles(q * PORC)}'))
+    return simple_table(('Cantidad', 'Precio por pizza', 'Total con IVA', 'Por porción', 'Porciones'), rows,
+                        f'Pizzas selladas. Desde {MIN_MAY} unidades: {MAYOR_TXT} por pizza (neto {clp(P_MAY)} + IVA 19%). De {MIN_SELL} a {MIN_MAY - 1} unidades: {clp(P_SELL)} c/u. Precios referenciales; el despacho puede variar según comuna.')
 
 def flavor_modes(n, alt=False):
     base, extra = divmod(n, 6)
@@ -525,7 +586,7 @@ def explore(extra=()):
 
 CHECKS = []
 
-def landing(title, desc, kw, hero_html, sections, faqs, products=('servicio', 'selladas'), related=(), cta_html=None, extra_schemas=()):
+def landing(title, desc, kw, hero_html, sections, faqs, products=('mayor', 'servicio', 'selladas'), related=(), cta_html=None, extra_schemas=()):
     slug = CUR
     robots = 'noindex, follow' if CONFIRMADO.get(slug) is False else None
     schemas = [crumb_schema(slug)] + [product_schema(k) for k in products] + ([faq_schema(faqs)] if faqs else []) + list(extra_schemas)
@@ -548,10 +609,10 @@ def write(slug, content):
 # ───────────────────────── INICIO ─────────────────────────
 
 FAQ_HOME = [
-    ('¿Cuánto cuestan las pizzas?', f'Tenemos dos modalidades: con horno y pizzero a {clp(P_SERV)} por pizza (mínimo {MIN_SERV}) o pizzas selladas para que las hornees tú a {clp(P_SELL)} por pizza (mínimo {MIN_SELL}). Son precios referenciales: después de tu cotización agendamos una llamada para confirmar el total.'),
+    ('¿Cuánto cuestan las pizzas?', f'Por mayor, desde {MIN_MAY} pizzas selladas, {MAYOR_TXT} cada una. Para pedidos más chicos, pizzas selladas a {clp(P_SELL)} (mínimo {MIN_SELL}) o con horno y pizzero a {clp(P_SERV)} (mínimo {MIN_SERV}). Son precios referenciales: después de tu cotización agendamos una llamada para confirmar el total.'),
     ('¿Qué diferencia hay entre las dos modalidades?', 'Con horno y pizzero llegamos a tu evento con un horno clásico industrial y una persona que hornea y sirve. Con pizzas selladas recibes las pizzas congeladas y las horneas tú en 7 minutos; si no tienes horno, te lo podemos facilitar (se cotiza aparte).'),
     ('¿Cuántas pizzas necesito?', 'Cada pizza de 14×34 cm rinde 6 porciones. Calculamos 4 porciones por persona más un margen para que nada falte: 0,7 pizzas por invitado. Para 50 personas son 35 pizzas y para 100 personas, mínimo 70.'),
-    ('¿Venden pizzas congeladas por mayor?', f'Sí. Para casinos, restaurantes, empresas y colegios vendemos pizzas listas y selladas desde {MIN_SELL} unidades a {clp(P_SELL)} cada una. No son prepizzas: solo hay que hornearlas 7 minutos.'),
+    ('¿Venden pizzas congeladas por mayor?', f'Sí. Desde {MIN_MAY} unidades, a {MAYOR_TXT} cada una, para casinos, restaurantes, empresas, colegios y reventa. No son prepizzas: son pizzas completas, listas y selladas, que solo hay que hornear 7 minutos.'),
     ('¿Qué tamaño tienen las pizzas?', 'Son rectangulares de 14×34 cm, sin bordes, de masa esponjosa por dentro y crujiente por fuera. Rinden aproximadamente 6 porciones cada una.'),
     ('¿El precio de la cotización es el final?', 'Es un precio referencial. Después de recibir tu cotización agendamos una llamada para conocer los detalles (lugar, horarios, cantidad) y confirmarte el valor final, que puede variar según comuna y requerimientos especiales.'),
     ('¿Cómo reservo mi fecha?', 'Con un anticipo del 40% del total; el saldo se paga antes del evento. Puedes reservar con al menos 4 días de anticipación.'),
@@ -567,37 +628,37 @@ b2b_block = f'''
       <div class="media-card media-card--45 fade-up">{img('tabla-capresse-mechada.webp', 'Muchas porciones de pizza rectangular Capresse y Mechada sobre una tabla')}</div>
       <div class="fade-up">
         <span class="eyebrow">Para negocios</span>
-        <h2>¿Tienes un casino, restaurante o empresa?</h2>
+        <h2>Pizzas por mayor para casinos, restaurantes y empresas</h2>
         <div class="prose" style="margin-top:1.2rem">
           <p>Vendemos pizzas congeladas por mayor, listas y selladas: no son prepizzas ni masas. Las guardas planas en el congelador, las horneas 7 minutos y las cortas en porciones parejas.</p>
-          <ul class="checklist"><li>Desde {MIN_SELL} unidades a {clp(P_SELL)} cada una</li><li>6 sabores para combinar en un mismo pedido</li><li>Despacho en Santiago y la Región Metropolitana</li></ul>
+          <ul class="checklist"><li><strong>{MAYOR_TXT} por pizza</strong> desde {MIN_MAY} unidades</li><li>Cada porción te sale a {MAYOR_POR_PORCION}</li><li>6 sabores para combinar en un mismo pedido</li><li>Despacho en Santiago y la Región Metropolitana</li></ul>
         </div>
         <div class="b2b-actions">
-          <a href="{U(M)}" class="btn btn-primary">Pizzas congeladas por mayor</a>
-          <a href="{U(f'{M}/casinos-y-restaurantes')}" class="btn btn-light">Pizzas para casinos y restaurantes</a>
+          <a href="/cotizar.html{qs(modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor')}" class="btn btn-primary">Cotizar 100 pizzas</a>
+          <a href="{U(M)}" class="btn btn-light">Pizzas congeladas por mayor</a>
         </div>
       </div>
     </div>
   </section>
 '''
-index = head('Roble Pizzas | Pizzas por cantidad para eventos y por mayor',
-             'Pizzas por cantidad para eventos y por mayor en Santiago. Con horno y pizzero o selladas para hornear en 7 minutos. Desde $6.700. Cotiza en 2 minutos.',
-             'index', [business_schema(), product_schema('servicio'), product_schema('selladas'), faq_schema(FAQ_HOME)]) + nav() + f'''
+index = head('Roble Pizzas | Pizzas por mayor desde $4.350 + IVA',
+             'Venta de pizzas por mayor en Santiago: $4.350 + IVA c/u desde 100 unidades, selladas y listas en 7 minutos. También para eventos. Cotiza en 2 minutos.',
+             'index', [business_schema(), product_schema('mayor'), product_schema('selladas'), product_schema('servicio'), faq_schema(FAQ_HOME)]) + nav() + f'''
   <header class="hero">
     <div class="container hero__grid">
       <div class="fade-up">
-        <span class="eyebrow">Roble Pizzas · Santiago</span>
-        <h1>Pizzas por cantidad para <em>tu evento o tu negocio</em></h1>
-        <p class="hero__lead">En Roble Pizzas vendemos pizzas por cantidad en Santiago: con horno y pizzero en tu evento, o listas y selladas para que las hornees tú en 7 minutos. Para celebraciones, casinos, restaurantes y empresas.</p>
+        <span class="eyebrow">Roble Pizzas · Venta de pizzas en Santiago</span>
+        <h1>Pizzas por cantidad para <em>tu negocio o tu evento</em></h1>
+        <p class="hero__lead">En Roble Pizzas vendemos pizzas por cantidad en Santiago: por mayor desde {MIN_MAY} unidades a <strong>{MAYOR_TXT}</strong> cada una, listas y selladas para hornear en 7 minutos. Y para eventos, con horno y pizzero o selladas desde {MIN_SELL}.</p>
         <div class="hero__btns">
-          <a href="/cotizar.html" class="btn btn-primary">Cotizar evento →</a>
-          <a href="{U(M)}" class="btn btn-ghost">Comprar por mayor</a>
+          <a href="/cotizar.html{qs(modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor')}" class="btn btn-primary">Comprar por mayor →</a>
+          <a href="/cotizar.html" class="btn btn-ghost">Cotizar evento</a>
         </div>
-        <ul class="hero__facts"><li>Desde {MIN_SELL} pizzas</li><li>Listas en 7 minutos</li><li>6 sabores</li><li>Santiago y RM</li></ul>
+        <ul class="hero__facts"><li>{MAYOR_TXT} c/u</li><li>Desde {MIN_MAY} unidades</li><li>Listas en 7 minutos</li><li>Santiago y RM</li></ul>
       </div>
       <div class="hero__media fade-up">
-        <div class="hero__img">{img('hero-manos-pizzas.webp', 'Invitados tomando porciones de pizza rectangular de una tabla de madera', eager=True)}</div>
-        <div class="price-tag"><div class="price-tag__label">Desde</div><div class="price-tag__value">{clp(P_SELL)} <small>/ pizza</small></div><div class="price-tag__note">Precio referencial · mín. {MIN_SELL}</div></div>
+        <div class="hero__img">{img('hero-manos-pizzas.webp', 'Manos tomando porciones de pizza rectangular de una tabla de madera', eager=True)}</div>
+        {price_tag(True)}
         <div class="sticker">≈6 porciones c/u</div>
       </div>
     </div>
@@ -605,30 +666,25 @@ index = head('Roble Pizzas | Pizzas por cantidad para eventos y por mayor',
 
   <div class="strip" aria-hidden="true">
     <div class="strip__track">
-      {''.join(f'<span class="strip__item">{t}</span>' for t in ['Pizzas rectangulares 14×34 cm', 'Masa esponjosa y crujiente', 'Listas en 7 minutos', 'Horno y pizzero', 'Selladas desde 25 unidades', '6 sabores'] * 2)}
+      {''.join(f'<span class="strip__item">{t}</span>' for t in [f'Por mayor {MAYOR_TXT}', 'Pizzas rectangulares 14×34 cm', 'Listas en 7 minutos', 'No son prepizzas', 'Despacho en Santiago y RM', '6 sabores'] * 2)}
     </div>
   </div>
-''' + plans(title='Pizzas por cantidad: elige cómo las quieres') + product(alt=True) + flavors() + calc(alt=True) + steps() + \
-    cards(EVENTOS + ['pizza-party-santiago', 'catering-para-eventos-santiago', E], 'Pizzas según tu tipo de evento', cta_card=False) + b2b_block + \
-    testimonials(alt=True) + faq(FAQ_HOME, alt=False) + cta('¿Cuántas pizzas necesitas?') + footer()
+''' + plans(title='Pizzas por cantidad: precios') + b2b_block + product() + photo_band(alt=True) + flavors() + calc(alt=True) + steps() + \
+    cards(EVENTOS + ['pizza-party-santiago', 'catering-para-eventos-santiago', E], 'Pizzas para eventos según la ocasión', cta_card=False, alt=True) + \
+    testimonials() + faq(FAQ_HOME, alt=True) + cta('¿Compras por mayor?', f'Cotiza {MIN_MAY} pizzas o más a {MAYOR_TXT} cada una y te llamamos para coordinar el despacho.', modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor') + footer()
 write('index', index)
 
 # ───────────────────────── POR MAYOR (hub B2B) ─────────────────────────
 
 begin(M)
-def vol_table():
-    rows = [(f'{q} pizzas', clp(P_SELL), clp(q * P_SELL), f'≈{miles(q * PORC)}') for q in (25, 50, 100, 200, 500)]
-    return simple_table(('Cantidad', 'Precio por pizza', 'Total', 'Porciones'), rows,
-                        f'Pizzas selladas, precio referencial en CLP. Mínimo {MIN_SELL} pizzas. Cada pizza sale a unos {clp(P_SELL / PORC)} por porción. El total puede variar según comuna.')
-
-landing('Pizzas congeladas por mayor en Santiago | Desde 25 unidades',
-    'Pizzas congeladas por mayor en Santiago: listas, selladas y para hornear en 7 minutos. Desde 25 unidades a $6.700 c/u. 6 sabores. Cotiza aquí.',
+landing('Pizzas congeladas por mayor | $4.350 + IVA desde 100',
+    'Pizzas congeladas por mayor en Santiago: $4.350 + IVA c/u desde 100 unidades. Listas, selladas y para hornear en 7 minutos. 6 sabores. Cotiza aquí.',
     'pizzas congeladas por mayor',
     hero('Pizzas congeladas <em>por mayor</em> en Santiago',
-         f'Vendemos pizzas congeladas por mayor en Santiago y la Región Metropolitana: listas, selladas y para hornear en 7 minutos en cualquier horno. Desde {MIN_SELL} unidades a {clp(P_SELL)} cada una, en 6 sabores.',
+         f'Vendemos pizzas congeladas por mayor en Santiago y la Región Metropolitana a <strong>{MAYOR_TXT}</strong> cada una, desde {MIN_MAY} unidades. Listas, selladas y para hornear en 7 minutos en cualquier horno, en 6 sabores.',
          'Venta por mayor', 'tabla-capresse-mechada-ancho.webp', 'Muchas porciones de pizza rectangular Capresse y Mechada sobre una tabla',
-         q=dict(modalidad='selladas', tipo='Compra por mayor'), second=('Ver precios', '#precios'), notice=NO_PREPIZZA,
-         facts=(f'Desde {MIN_SELL} unidades', f'{clp(P_SELL)} c/u', '7 minutos de horno', '6 sabores')),
+         q=dict(modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor'), second=('Ver precios', '#precios'), notice=NO_PREPIZZA, mayor=True,
+         cta_label=f'Cotizar {MIN_MAY} pizzas →', facts=(f'{MAYOR_TXT} c/u', f'Desde {MIN_MAY} unidades', f'Porción a {MAYOR_POR_PORCION}', '6 sabores')),
     [text_section('Para quién', '¿Para quién son nuestras pizzas congeladas por mayor?', f'''
           <ul class="checklist">
             <li><strong>Casinos de empresa y escolares:</strong> un menú rápido, sin preparación y con porciones parejas. Mira {A(f'{M}/casinos-y-restaurantes', 'pizzas congeladas para casinos y restaurantes')}.</li>
@@ -638,11 +694,11 @@ landing('Pizzas congeladas por mayor en Santiago | Desde 25 unidades',
             <li><strong>Eventos:</strong> si organizas una celebración, revisa las {A(E, 'pizzas para eventos')}, con o sin pizzero.</li>
           </ul>''', image='hero-manos-pizzas.webp', alt='Varias personas tomando porciones de pizza de una tabla'),
      table_section('Precio por unidad', 'Precio de las pizzas congeladas por mayor',
-                   f'Precio fijo por pizza: {clp(P_SELL)} cada una, con un mínimo de {MIN_SELL} pizzas por pedido.', vol_table(), alt=True).replace('<section class="section section--alt">', '<section class="section section--alt" id="precios">', 1),
+                   f'{MAYOR_TXT} por pizza desde {MIN_MAY} unidades. ¿Necesitas menos? Desde {MIN_SELL} pizzas a {clp(P_SELL)} c/u.', mayor_table(), alt=True).replace('<section class="section section--alt">', '<section class="section section--alt" id="precios">', 1),
      text_section('Formato y almacenamiento', 'Formato plano que ahorra espacio en el congelador', '''
           <p>Cada pizza mide 14×34 cm, viene <strong>sellada y congelada</strong> y tiene un formato plano y rectangular que se apila fácil. Así entran más pizzas en el mismo congelador que con pizzas redondas en caja.</p>
           <ul class="checklist"><li>Guárdalas congeladas hasta el momento de hornear.</li><li>Sacas solo las que vas a usar; el resto sigue sellado.</li><li>Sin bordes: se aprovecha toda la pizza.</li></ul>''',
-          media=f'<div class="fade-up">{ph("[FOTO: pizzas selladas apiladas en un congelador, mostrando el formato plano]")}</div>'),
+          image='pizza-pepperoni-pollo-bbq.webp', alt='Dos pizzas rectangulares enteras de 14×34 cm: pepperoni y pollo BBQ'),
      tips('Cómo se hornean', 'Cómo se hornean: 7 minutos en cualquier horno', [
          ('Del congelador', 'Mantenlas congeladas hasta el momento de hornear.'),
          ('Cualquier horno', 'Sirve un horno de casino, de restaurante, eléctrico o a gas.'),
@@ -652,13 +708,17 @@ landing('Pizzas congeladas por mayor en Santiago | Desde 25 unidades',
           <p>Mucha gente busca pizzetas o prepizzas por mayor. Te lo aclaramos de entrada para que no pierdas tiempo:</p>
           <ul class="checklist"><li><strong>No vendemos prepizzas ni masas solas.</strong> Son pizzas completas, con queso e ingredientes, listas para hornear.</li><li><strong>Vendemos un solo formato:</strong> la pizza rectangular entera de 14×34 cm, que se corta en 6 porciones parejas.</li><li><strong>¿Necesitas porciones más chicas?</strong> El formato rectangular se puede cortar en trozos tipo cóctel: revisa las {A(f'{M}/coctel', 'mini pizzas para cóctel por mayor')}.</li></ul>''',
           image='porciones-coctel.webp', alt='Porciones de pizza rectangular cortadas en trozos parejos', reverse=True),
+     photo_band(fotos=(('mesa-evento-pizzas.webp', 'Pizza rectangular cortada en porciones parejas sobre una tabla'),
+                       ('pizza-pollo-bbq-pepperoni-manos.webp', 'Pizzas enteras de pollo BBQ y pepperoni recién horneadas'),
+                       ('manos-pizzas-ancho.webp', 'Manos tomando porciones de pizza de una tabla'))),
      flavors(alt=True, title='Sabores de las pizzas por mayor'),
      text_section('Despacho', 'Despacho de pizzas congeladas por mayor en Santiago y la RM', '''
           <p>Despachamos en Santiago y en toda la Región Metropolitana. El día de entrega y el costo según tu comuna los coordinamos en la llamada, después de tu cotización.</p>
           <p>Si además necesitas hornos para un evento puntual, te los podemos facilitar (se cotizan aparte).</p>'''),
      cards(MAYOR_HIJAS + ['pizzas-para-colegios', 'pizzas-congeladas-para-eventos'], 'Pizzas congeladas por mayor según tu negocio', eyebrow='Según tu negocio', alt=True),
      testimonials()],
-    [('¿Cuál es el mínimo de compra?', f'{MIN_SELL} pizzas por pedido, a {clp(P_SELL)} cada una (precio referencial). Puedes repartirlas entre los 6 sabores.'),
+    [('¿Cuánto cuestan las pizzas por mayor?', f'{MAYOR_TXT} por pizza desde {MIN_MAY} unidades: {clp(sell_total(MIN_MAY))} con IVA por {MIN_MAY} pizzas. Cada pizza rinde 6 porciones, así que cada porción sale a {MAYOR_POR_PORCION}.'),
+     ('¿Cuál es el mínimo de compra?', f'Para el precio por mayor, {MIN_MAY} pizzas, que puedes repartir entre los 6 sabores. También vendemos desde {MIN_SELL} pizzas a {clp(P_SELL)} c/u.'),
      ('¿Son prepizzas o masas?', 'No. Son pizzas completas, con queso e ingredientes, congeladas y selladas. Solo tienes que hornearlas 7 minutos.'),
      ('¿Cómo se conservan?', 'Congeladas hasta el momento de hornear. Su formato plano y rectangular está pensado para ocupar poco espacio en el congelador.'),
      ('¿En qué horno se hacen?', 'En cualquier horno: de casino, de restaurante, eléctrico o a gas. Están listas en unos 7 minutos.'),
@@ -666,43 +726,41 @@ landing('Pizzas congeladas por mayor en Santiago | Desde 25 unidades',
      ('¿Puedo mezclar sabores en un pedido?', 'Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo entre los 6 sabores.'),
      ('¿Tienen precio para compras recurrentes?', 'Los precios publicados son referenciales. Si compras todos los meses o en volúmenes grandes, cuéntanos en la cotización y lo conversamos en la llamada.'),
      ('¿Cómo se paga?', 'Se reserva con un anticipo del 40% y el saldo se paga antes de la entrega.')],
-    products=('selladas',),
-    cta_html=cta('Cotiza tus pizzas congeladas por mayor', 'Indica cantidad y sabores, ve el total al instante y te llamamos para coordinar el despacho.', modalidad='selladas', tipo='Compra por mayor'))
+    products=('mayor', 'selladas'),
+    cta_html=cta('Cotiza tus pizzas congeladas por mayor', f'{MAYOR_TXT} por pizza desde {MIN_MAY} unidades. Ve el total al instante y te llamamos para coordinar el despacho.', modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor'))
 
 # ── Casinos y restaurantes
 begin(f'{M}/casinos-y-restaurantes')
-por_porcion = clp(P_SELL / PORC)
+por_porcion = MAYOR_POR_PORCION
 landing('Pizzas congeladas para casinos y restaurantes | Roble Pizzas',
-    f'Pizzas congeladas para casinos y restaurantes: porciones parejas, 7 minutos de horno y cero preparación. Desde {MIN_SELL} unidades a {clp(P_SELL)}. Santiago.',
+    f'Pizzas congeladas para casinos y restaurantes: {MAYOR_TXT} c/u desde {MIN_MAY}, porción a {MAYOR_POR_PORCION}. 7 minutos de horno, cero preparación.',
     'pizzas congeladas para restaurantes',
     hero('Pizzas congeladas para <em>casinos y restaurantes</em>',
-         'Pizzas congeladas para restaurantes, cafeterías, casinos de empresa y casinos escolares. Llegan listas y selladas: las sacas del congelador, las horneas 7 minutos y las cortas en porciones parejas. Cero preparación en tu cocina.',
+         f'Pizzas congeladas para restaurantes, cafeterías, casinos de empresa y casinos escolares, a {MAYOR_TXT} cada una desde {MIN_MAY} unidades. Llegan listas y selladas: las horneas 7 minutos y las cortas en 6 porciones parejas. Cero preparación en tu cocina.',
          'Casinos y restaurantes', 'pizza-pepperoni-pollo-bbq-ancho.webp', 'Pizzas rectangulares de pepperoni y pollo BBQ recién horneadas',
-         q=dict(modalidad='selladas', tipo='Casino o restaurante'), second=('Ver costo por porción', '#costo'), notice=NO_PREPIZZA,
-         facts=('Porciones parejas', '7 minutos de horno', 'Se guardan planas')),
+         q=dict(modalidad='selladas', pizzas=MIN_MAY, tipo='Casino o restaurante'), second=('Ver costo por porción', '#costo'), notice=NO_PREPIZZA, mayor=True,
+         facts=(f'Porción a {MAYOR_POR_PORCION}', '7 minutos de horno', 'Se guardan planas')),
     [tips('Por qué funcionan', 'Pizzas precocidas para tu negocio, sin preparación', [
          ('Porciones parejas', 'Cada pizza de 14×34 cm se corta en 6 porciones iguales: fácil de servir y de costear por porción.'),
          ('7 minutos de horno', 'De congelada a la bandeja en una tanda, en el horno que ya tienes.'),
          ('Cero preparación', 'Nada que amasar, cortar ni armar. Menos tiempo de cocina y menos mermas.'),
          ('Se guardan planas', 'El formato plano y sellado ocupa poco espacio en el congelador.')]),
-     table_section('Costos', 'Cuánto cuesta cada porción', f'Con 6 porciones por pizza, cada porción te sale a unos {por_porcion}.', simple_table(
-         ('Pedido', 'Total', 'Porciones', 'Costo por porción'),
-         [(f'{q} pizzas', clp(q * P_SELL), f'≈{miles(q * PORC)}', por_porcion) for q in (25, 50, 100, 200)],
-         f'Precios referenciales en CLP, pizzas selladas. Mínimo {MIN_SELL} pizzas por pedido; el total puede variar según comuna.'), alt=True).replace('<section class="section section--alt">', '<section class="section section--alt" id="costo">', 1),
+     table_section('Costos', 'Cuánto cuesta cada porción', f'Con el precio por mayor ({MAYOR_TXT}) y 6 porciones por pizza, cada porción te sale a {por_porcion}.',
+                   mayor_table((100, 200, 300, 500, 1000)), alt=True).replace('<section class="section section--alt">', '<section class="section section--alt" id="costo">', 1),
      text_section('Casinos', 'Pizzas congeladas para restaurantes, casinos de empresa y casinos escolares', f'''
           <p>En un casino el desafío es servir a mucha gente en poco tiempo. Las pizzas selladas se hornean por tandas de 7 minutos y salen en porciones iguales, así cada bandeja rinde lo mismo.</p>
           <ul class="checklist"><li><strong>Casinos de empresa:</strong> una alternativa distinta al menú del día, o para turnos y celebraciones internas.</li><li><strong>Casinos escolares:</strong> la de Queso es ideal para los más chicos y hay una Vegetariana para quienes no comen carne.</li><li><strong>Restaurantes y cafeterías:</strong> si buscas congelados por mayor para tu negocio, es un producto que no necesita preparación.</li></ul>
           <p>Es el mismo producto que vendemos como {A('pizzas-congeladas-para-eventos', 'pizzas congeladas para eventos')}; para compras de negocio revisa también el hub de {A(M, 'pizzas congeladas por mayor')}.</p>''',
-          media=f'<div class="fade-up">{ph("[FOTO: pizzas selladas en la cámara o el congelador de un casino o restaurante]")}</div>'),
+          image='tabla-capresse-mechada.webp', alt='Pizzas rectangulares cortadas en porciones iguales, listas para servir en bandeja'),
      flavors(alt=True)],
     [('¿Necesito un horno especial?', 'No. Sirve el horno que ya tienes en tu cocina o casino; las pizzas están listas en unos 7 minutos.'),
      ('¿Cómo las guardo?', 'Congeladas hasta el momento de hornear. El formato plano y sellado ocupa poco espacio en el congelador.'),
-     ('¿Cuántas porciones salen de cada pizza?', f'6 porciones parejas. Con el precio de {clp(P_SELL)} por pizza, cada porción sale a unos {por_porcion}.'),
-     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas por pedido, que puedes repartir entre los 6 sabores.'),
+     ('¿Cuántas porciones salen de cada pizza?', f'6 porciones parejas. Con el precio por mayor de {MAYOR_TXT} por pizza, cada porción sale a {por_porcion}.'),
+     ('¿Cuál es el pedido mínimo?', f'{MIN_MAY} pizzas para el precio por mayor, repartidas entre los 6 sabores como quieras. Para probar, también vendemos desde {MIN_SELL} pizzas a {clp(P_SELL)} c/u.'),
      ('¿Pueden despachar todos los meses?', 'Si necesitas pedidos periódicos, cuéntanos tu volumen en la cotización y coordinamos frecuencia y despacho en la llamada.'),
      ('¿A qué comunas despachan?', 'A Santiago y toda la Región Metropolitana. El día y el costo de despacho dependen de la comuna.')],
-    products=('selladas',), related=('pizzas-congeladas-para-eventos', f'{M}/coctel', 'pizzas-para-colegios'),
-    cta_html=cta('Cotiza las pizzas para tu casino o restaurante', 'Indica cantidad y sabores. Te llamamos para coordinar despacho y frecuencia.', modalidad='selladas', tipo='Casino o restaurante'))
+    products=('mayor', 'selladas'), related=('pizzas-congeladas-para-eventos', f'{M}/coctel', 'pizzas-para-colegios'),
+    cta_html=cta('Cotiza las pizzas para tu casino o restaurante', f'{MAYOR_TXT} por pizza desde {MIN_MAY}. Te llamamos para coordinar despacho y frecuencia.', modalidad='selladas', pizzas=MIN_MAY, tipo='Casino o restaurante'))
 
 # ── Pizzas para cóctel [CONFIRMAR]
 begin(f'{M}/coctel')
@@ -712,17 +770,15 @@ landing('Mini pizzas para cóctel por mayor | Roble Pizzas',
     hero('Pizzas para <em>cóctel</em> por mayor',
          'Si buscas mini pizzetas por mayor para un cóctel, nuestra pizza rectangular de 14×34 cm es la alternativa: se corta en porciones chicas y parejas, ideales para pasar en bandeja. Llegan selladas y se hornean en 7 minutos.',
          'Cóctel', 'porciones-coctel.webp', 'Porciones de pizza cortadas en trozos tipo cóctel',
-         q=dict(modalidad='selladas', tipo='Cóctel'), second=('Ver precios', '#modalidades'),
+         q=dict(modalidad='selladas', tipo='Cóctel'), second=('Ver precios', '#modalidades'), mayor=True,
          facts=('Porciones tipo cóctel', '7 minutos de horno', f'Desde {MIN_SELL} pizzas')),
     [text_section('El formato', 'Mini pizzetas por mayor, cortadas de una pizza rectangular', f'''
           <p>No vendemos pizzetas individuales: vendemos una pizza rectangular sin bordes que, por su forma, se corta en trozos chicos y parejos. Así tienes bocados tipo mini pizza para cóctel sin pagar por pizzetas sueltas.</p>
           <ul class="checklist"><li><strong>Corte normal:</strong> 6 porciones por pizza.</li><li><strong>Corte cóctel:</strong> porciones más chicas para pasar en bandeja.</li><li><strong>Sin bordes:</strong> todos los trozos quedan con ingredientes.</li></ul>
           {ph("[CONFIRMAR: ¿ofrecemos el corte cóctel? ¿Cuántos trozos salen por pizza?]", wide=True)}''',
           image='tabla-capresse-mechada.webp', alt='Tabla con porciones chicas de pizza Capresse y Mechada'),
-     table_section('Venta de pizzetas por mayor', 'Precio de las mini pizzas por mayor', 'Precio por pizza entera; tú decides el corte.', simple_table(
-         ('Pedido', 'Precio por pizza', 'Total'), [(f'{q} pizzas', clp(P_SELL), clp(q * P_SELL)) for q in (25, 50, 100, 200)],
-         f'Pizzas selladas, precios referenciales en CLP. Mínimo {MIN_SELL} pizzas.'), alt=True),
-     plans(lead='selladas', tipo='Cóctel'),
+     table_section('Venta de pizzetas por mayor', 'Precio de las mini pizzas por mayor', f'Precio por pizza entera ({MAYOR_TXT} desde {MIN_MAY}); tú decides el corte.', mayor_table((25, 50, 100, 200, 500)), alt=True),
+     plans(tipo='Cóctel'),
      flavors(alt=True)],
     [('¿Venden pizzetas individuales?', 'No. Vendemos la pizza rectangular entera de 14×34 cm, que se corta en porciones chicas tipo cóctel.'),
      ('¿Cuántas pizzas necesito para un cóctel?', f'{RULE}'),
@@ -765,18 +821,18 @@ landing('Proveedor de pizzas congeladas para reventa | Santiago',
     hero('Proveedor de pizzas congeladas <em>para tu negocio</em>',
          'Somos proveedor de pizzas congeladas en Santiago: pizzas rectangulares de 14×34 cm, listas y selladas, en 6 sabores. Si tienes un almacén, minimarket, cafetería o distribuidora y quieres vender pizzas congeladas, cuéntanos tu volumen.',
          'Reventa y distribución', 'pizza-pepperoni-pollo-bbq.webp', 'Pizza de pepperoni y pizza de pollo BBQ enteras sobre tabla de madera',
-         q=dict(modalidad='selladas', tipo='Reventa o distribución'), second=('Ir al formulario', '#formulario'), notice=NO_PREPIZZA,
+         q=dict(modalidad='selladas', pizzas=MIN_MAY, tipo='Reventa o distribución'), second=('Ir al formulario', '#formulario'), notice=NO_PREPIZZA, mayor=True,
          cta_label='Cotizar ahora →', facts=('Pizzas selladas', '6 sabores', 'Santiago y RM')),
     [text_section('Distribuidor', '¿Buscas un distribuidor de pizzas congeladas?', f'''
-          <ul class="checklist"><li><strong>Producto listo:</strong> pizzas completas, congeladas y selladas, que tu cliente hornea en 7 minutos.</li><li><strong>Formato plano:</strong> ocupa poco espacio en tu congelador o vitrina.</li><li><strong>6 sabores:</strong> Pepperoni, Pollo BBQ, Mechada, Capresse, Vegetariana y Queso.</li><li><strong>Despacho</strong> en Santiago y la Región Metropolitana.</li></ul>
+          <ul class="checklist"><li><strong>Precio por mayor:</strong> {MAYOR_TXT} por pizza desde {MIN_MAY} unidades.</li><li><strong>Producto listo:</strong> pizzas completas, congeladas y selladas, que tu cliente hornea en 7 minutos.</li><li><strong>Formato plano:</strong> ocupa poco espacio en tu congelador o vitrina.</li><li><strong>6 sabores:</strong> Pepperoni, Pollo BBQ, Mechada, Capresse, Vegetariana y Queso.</li><li><strong>Despacho</strong> en Santiago y la Región Metropolitana.</li></ul>
           {ph("[CONFIRMAR: ¿vendemos a revendedores? Condiciones, precio mayorista y rotulación del envase para venta a público]", wide=True)}''',
-          media=f'<div class="fade-up">{ph("[FOTO: pizza sellada en su envase, vista de frente]")}</div>'),
+          image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas rectangulares enteras de pollo BBQ y pepperoni'),
      b2b_form, flavors()],
     [('¿Venden pizzas congeladas para revender?', 'Sí, para negocios que quieran ofrecer pizzas congeladas a sus clientes. Completa el formulario con tu volumen estimado y conversamos condiciones.'),
-     ('¿Cuál es el pedido mínimo?', f'El mínimo general es de {MIN_SELL} pizzas por pedido. Para reventa periódica lo conversamos según tu volumen.'),
+     ('¿Cuál es el precio para reventa?', f'{MAYOR_TXT} por pizza desde {MIN_MAY} unidades. Para pedidos periódicos lo conversamos según tu volumen.'),
      ('¿Despachan a mi comuna?', 'Despachamos en Santiago y la Región Metropolitana. El día y el costo dependen de la comuna.'),
      ('¿Necesito RUT para comprar?', 'Para reventa te pedimos los datos de tu empresa, incluido el RUT, para emitir la documentación de la compra.')],
-    products=('selladas',), related=(f'{M}/casinos-y-restaurantes', 'pizzas-congeladas-para-eventos'),
+    products=('mayor',), related=(f'{M}/casinos-y-restaurantes', 'pizzas-congeladas-para-eventos'),
     cta_html=cta('¿Quieres vender nuestras pizzas?', 'Escríbenos con tu volumen estimado y te contactamos.', modalidad='selladas', tipo='Reventa o distribución'))
 
 # ───────────────────────── PIZZAS PARA EVENTOS (hub) ─────────────────────────
@@ -785,6 +841,7 @@ begin(E)
 compare = simple_table(('', 'Con horno y pizzero', 'Pizzas selladas'), [
     ('Precio', f'{clp(P_SERV)} por pizza', f'{clp(P_SELL)} por pizza'),
     ('Mínimo', f'{MIN_SERV} pizzas', f'{MIN_SELL} pizzas'),
+    ('Desde 100 pizzas', f'{clp(P_SERV)} por pizza', f'{MAYOR_TXT} por pizza (precio por mayor)'),
     ('Horno', 'Horno clásico industrial incluido', 'El tuyo, o te lo facilitamos (se cotiza aparte)'),
     ('Quién hornea', 'Una persona de nuestro equipo', 'Tú o tu equipo, en 7 minutos'),
     ('Ideal para', 'Desentenderte de la comida', 'Lugares con cocina o casino')],
@@ -797,13 +854,13 @@ landing('Pizzas para eventos en Santiago | Desde $6.700',
          'Eventos', 'manos-pizzas-ancho.webp', 'Invitados tomando porciones de pizza en un evento',
          facts=('Precio por pizza', f'Desde {MIN_SELL} pizzas', 'Santiago y RM')),
     [table_section('Compara', 'Pizzas para eventos: las 2 modalidades', 'El mismo producto, dos formas de servirlo.', compare),
-     plans(alt=True, title='Elige la modalidad para tu evento'),
+     plans(alt=True, lead='servicio', title='Elige la modalidad para tu evento'),
      calc(),
      cards(EVENTOS, 'Pizzas para eventos según la ocasión', alt=True),
      text_section('Pizza party', 'Pizza party: el horno y el pizzero van a tu evento', f'''
           <p>Una {A('pizza-party-santiago', 'pizza party en Santiago')} es la forma más simple de tener pizzas recién salidas toda la noche: llevamos un horno clásico industrial y una persona que hornea, corta y sirve.</p>
           <p>Cuesta {clp(P_SERV)} por pizza con un mínimo de {MIN_SERV}. Revisa la tabla completa en {A('pizza-party-precios', 'precios de pizza party')}.</p>''',
-          image='invitados-evento.webp', alt='Invitados disfrutando pizza en un evento'),
+          image='pizza-pollo-bbq-pepperoni-manos.webp', alt='Pizzas recién horneadas de pollo BBQ y pepperoni en un evento'),
      text_section('Catering', 'Catering de pizzas, sin complicaciones', f'''
           <p>Si estás comparando banqueteras, el {A('catering-para-eventos-santiago', 'catering de pizzas')} es una alternativa más simple: pagas por pizza, eliges los sabores y no hay que montar una cocina.</p>
           <ul class="checklist"><li>Presupuesto claro: cantidad × precio por pizza.</li><li>Porciones que se comen de pie, sin platos ni cubiertos.</li><li>Para eventos grandes, revisa las {A('pizzas-eventos-masivos', 'pizzas para eventos masivos')}.</li></ul>''',
@@ -829,7 +886,7 @@ landing('Pizzas con horno y pizzero para tu evento | Roble Pizzas',
     [text_section('Qué incluye', 'Qué incluye el servicio de pizzas para eventos', f'''
           <ul class="checklist"><li><strong>Las pizzas</strong> que elijas, repartidas entre los 6 sabores.</li><li><strong>Un horno clásico industrial</strong> instalado en el lugar del evento.</li><li><strong>Una persona</strong> que hornea, corta y sirve durante el servicio.</li></ul>
           <p><strong>{clp(P_SERV)} por pizza</strong>, mínimo {MIN_SERV} pizzas. Es un precio referencial: en la llamada revisamos el lugar, los horarios y los invitados para confirmar el total.</p>''',
-          media=f'<div class="fade-up">{ph("[FOTO: horno clásico industrial instalado en un evento, con el pizzero trabajando]")}</div>', alt_bg=True),
+          image='equipo-roble-evento.webp', alt='Equipo de Roble Pizzas sirviendo pizza durante un evento', alt_bg=True),
      tips('El día del evento', 'Un pizzero para eventos que hornea y sirve', [
          ('Llegamos antes', 'Instalamos el horno con tiempo para tener todo listo antes del servicio.'),
          ('Primeras tandas', 'Cada tanda está lista en unos 7 minutos, así las primeras pizzas salen rápido.'),
@@ -837,7 +894,7 @@ landing('Pizzas con horno y pizzero para tu evento | Roble Pizzas',
          ('Cerramos', 'Al terminar retiramos el horno y dejamos el espacio ordenado.')]),
      text_section('Solo hornos', '¿Tienes quién hornee y te falta el horno?', f'''
           <p>Si compras {A('pizzas-congeladas-para-eventos', 'pizzas congeladas para eventos')} y prefieres hornearlas tú o tu equipo, también te podemos <strong>facilitar hornos</strong>. Se cotizan aparte según cantidad y fechas.</p>''', alt_bg=True),
-     plans(), flavors(alt=True)],
+     plans(lead='servicio'), flavors(alt=True)],
     [('¿Qué incluye el servicio de pizzas para eventos?', f'Las pizzas, un horno clásico industrial y una persona que hornea y sirve durante tu evento. {clp(P_SERV)} por pizza, mínimo {MIN_SERV} (precio referencial).'),
      ('¿Es como un carrito de comida para eventos?', 'Es una experiencia parecida: hay pizzas saliendo del horno durante todo el evento, preparadas frente a tus invitados. La diferencia es que no llevamos un carro, sino un horno clásico industrial y una persona que hornea y sirve.'),
      ('¿Pueden facilitarme solo el horno?', 'Sí, para pedidos de pizzas selladas. Se cotiza aparte según la cantidad de hornos y las fechas.'),
@@ -850,32 +907,32 @@ landing('Pizzas con horno y pizzero para tu evento | Roble Pizzas',
 # ── Pizzas selladas
 begin('pizzas-congeladas-para-eventos')
 landing('Pizzas congeladas para eventos, listas en 7 minutos',
-    f'Pizzas congeladas para eventos: selladas, de 14×34 cm y listas en 7 minutos en cualquier horno. {clp(P_SELL)} por pizza desde {MIN_SELL} unidades. Santiago.',
+    f'Pizzas congeladas para eventos: selladas y listas en 7 minutos en cualquier horno. {clp(P_SELL)} c/u desde {MIN_SELL}; desde {MIN_MAY}, {MAYOR_TXT}.',
     'pizzas congeladas para eventos',
     hero('Pizzas congeladas para eventos: <em>tú las horneas</em>',
-         f'Pizzas congeladas para eventos, listas y selladas: las horneas tú en 7 minutos en cualquier horno. Pizzas rectangulares de 14×34 cm desde {MIN_SELL} unidades a {clp(P_SELL)} cada una.',
+         f'Pizzas congeladas para eventos, listas y selladas: las horneas tú en 7 minutos en cualquier horno. Pizzas rectangulares de 14×34 cm desde {MIN_SELL} unidades a {clp(P_SELL)} cada una, y desde {MIN_MAY} a precio por mayor: {MAYOR_TXT}.',
          'Pizzas selladas', 'pizza-pepperoni-pollo-bbq-ancho.webp', 'Pizzas rectangulares de pepperoni y pollo BBQ recién horneadas',
          q=dict(modalidad='selladas'), facts=(f'Desde {MIN_SELL} pizzas', 'Cualquier horno', 'Formato que ahorra espacio')),
     [text_section('Paso a paso', 'Cómo se preparan las pizzas congeladas para eventos', '''
           <ul class="checklist"><li><strong>Guárdalas congeladas</strong> hasta el momento de hornear. Su formato plano ocupa poco espacio.</li><li><strong>Precalienta el horno</strong>: sirve cualquier tipo de horno.</li><li><strong>Hornea unos 7 minutos</strong>, hasta que el queso burbujee y la base quede crujiente.</li><li><strong>Corta en ≈6 porciones</strong> y sirve en tablas o bandejas.</li></ul>
           <p>Junto con tu pedido te enviamos las indicaciones de horneado.</p>''',
-          media=f'<div class="fade-up">{ph("[FOTO: pizza sellada y congelada en su envase, antes de hornear]")}</div>', alt_bg=True),
+          image='pizza-pepperoni-pollo-bbq.webp', alt='Pizzas rectangulares enteras de pepperoni y pollo BBQ recién horneadas', alt_bg=True),
      text_section('Precocidas', '¿Son pizzas precocidas?', f'''
           <p>Sí: son pizzas precocidas y congeladas en su punto, con queso e ingredientes. No tienes que amasar ni armar nada, solo hornear 7 minutos.</p>
           <p>¿Compras para un casino, restaurante o empresa? Es el mismo producto que vendemos como {A(M, 'pizzas congeladas por mayor')}, con despacho en Santiago y la RM.</p>''',
-          image='pizza-pepperoni-pollo-bbq.webp', alt='Pizza de pepperoni y de pollo BBQ sobre papel a cuadros', reverse=True),
-     plans(lead='selladas', alt=True, title='Selladas o con pizzero: tú eliges'),
+          image='tabla-capresse-mechada.webp', alt='Pizzas Capresse y Mechada cortadas en porciones sobre una tabla', reverse=True),
+     plans(lead='selladas', alt=True, title='Selladas, por mayor o con pizzero'),
      text_section('¿No tienes horno?', 'Te facilitamos hornos', f'''
           <p>Si el lugar de tu evento no tiene horno, o tiene uno solo y necesitas más ritmo, <strong>te podemos facilitar hornos</strong>. Se cotizan aparte según cantidad y fechas.</p>
           <p>Y si prefieres desentenderte, elige el {A('pizzas-con-horno-para-eventos', 'servicio de pizzas con horno y pizzero')}.</p>''',
           image='porciones-coctel.webp', alt='Porciones de pizza recién horneadas sobre tabla de madera'),
      flavors(alt=True)],
     [('¿En qué horno se pueden hacer?', 'En cualquier tipo de horno. Están listas en unos 7 minutos, hasta que el queso burbujee y la base quede crujiente.'),
-     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas, a {clp(P_SELL)} cada una (precio referencial). Puedes repartirlas entre los 6 sabores.'),
+     ('¿Cuál es el pedido mínimo?', f'{MIN_SELL} pizzas, a {clp(P_SELL)} cada una (precio referencial). Desde {MIN_MAY} pizzas pagas el precio por mayor: {MAYOR_TXT} c/u.'),
      ('¿Cuánto rinde cada pizza?', 'Cada pizza de 14×34 cm rinde 6 porciones. Calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado.'),
      ('¿Cómo las mantengo hasta el evento?', 'Congeladas hasta el momento de hornear. Su formato plano está pensado para ocupar poco espacio en el congelador.'),
      ('¿Y si no tengo horno?', 'Te podemos facilitar hornos (se cotizan aparte) o puedes elegir la modalidad con horno y pizzero.')],
-    products=('selladas',), related=(M, 'pizza-para-fiestas', 'pizzas-para-trasnoche'),
+    products=('selladas', 'mayor'), related=(M, 'pizza-para-fiestas', 'pizzas-para-trasnoche'),
     cta_html=cta('Pide tus pizzas congeladas', f'Desde {MIN_SELL} pizzas. Elige sabores, ve el precio al instante y coordinamos la entrega en una llamada.', modalidad='selladas'))
 
 # ── Pizza party
@@ -890,14 +947,14 @@ landing('Pizza party en Santiago | Horno y pizzero incluidos',
     [text_section('Qué incluye', 'Servicio de pizza party: qué incluye', f'''
           <ul class="checklist"><li>Horno clásico industrial en el lugar</li><li>Una persona que hornea, corta y sirve</li><li>Pizzas saliendo cada 7 minutos, en los sabores que elijas</li></ul>
           <p>El pedido mínimo es de <strong>{MIN_SERV} pizzas</strong> (≈{MIN_SERV * PORC} porciones), que alcanzan para unas <strong>{MIN_SERV * 10 // 7} personas</strong> con 4 porciones por persona más un margen. Desde ahí sumas las que necesites, siempre a {clp(P_SERV)} por pizza.</p>''',
-          image='invitados-evento.webp', alt='Invitados en una pizza party', alt_bg=True),
+          image='manos-pizzas-ancho.webp', alt='Invitados tomando porciones de pizza en una pizza party', alt_bg=True),
      tips('Ocasiones', 'Catering pizza party para cada celebración', [
          ('Cumpleaños', f'Una pizza party en casa o en un salón. Mira las {A("pizzas-para-cumpleanos", "pizzas para cumpleaños")}.'),
          ('Empresas', f'After office y aniversarios: revisa las {A("pizzas-eventos-corporativos", "pizzas para eventos corporativos")}.'),
          ('Matrimonios', f'Para la fiesta o el trasnoche: {A("pizza-para-matrimonios", "pizzas para matrimonios")}.'),
          ('Fiestas', f'En la casa o la parcela: {A("pizza-para-fiestas", "pizzas para fiestas")}.')]),
      table_section('Referencia', 'Precio de una pizza party según invitados', RULE, ref_table((50, 70, 100, 150, 200, 300)), alt=True),
-     plans(), flavors(alt=True)],
+     plans(lead='servicio'), flavors(alt=True)],
     [('¿Qué es una pizza party?', 'Es un servicio en que llevamos el horno y una persona que hornea las pizzas en tu evento, para que se sirvan recién salidas durante toda la celebración.'),
      ('¿Cuánto cuesta una pizza party?', f'{clp(P_SERV)} por pizza, con un mínimo de {MIN_SERV} pizzas (desde {clp(MIN_SERV * P_SERV)}). Es un precio referencial; lo confirmamos en la llamada.'),
      ('¿Hacen pizza party a domicilio?', 'Sí, en Santiago y la Región Metropolitana: en tu casa, la oficina, un salón o una parcela. Revisamos espacio y acceso en la llamada.'),
@@ -917,7 +974,8 @@ landing('Precios de pizza party 2026 | Roble Pizzas',
     [table_section('Por modalidad', 'Precios de pizza party por modalidad', 'Precio por pizza, mínimo y qué incluye cada opción.', simple_table(
          ('Modalidad', 'Precio por pizza', 'Mínimo', 'Pedido mínimo', 'Incluye'),
          [('Con horno y pizzero', clp(P_SERV), f'{MIN_SERV} pizzas', clp(MIN_SERV * P_SERV), 'Pizzas, horno industrial y una persona que hornea y sirve'),
-          ('Pizzas selladas', clp(P_SELL), f'{MIN_SELL} pizzas', clp(MIN_SELL * P_SELL), 'Pizzas congeladas para hornear tú; hornos opcionales aparte')],
+          ('Pizzas selladas', clp(P_SELL), f'{MIN_SELL} pizzas', clp(MIN_SELL * P_SELL), 'Pizzas congeladas para hornear tú; hornos opcionales aparte'),
+          ('Por mayor (selladas)', MAYOR_TXT, f'{MIN_MAY} pizzas', clp(sell_total(MIN_MAY)) + ' con IVA', 'Las mismas pizzas selladas, a precio por mayor')],
          'Precios referenciales en CLP. Pueden variar según comuna y requerimientos especiales.')),
      table_section('Por persona', 'Pizza party: precios por persona según invitados', RULE, ref_table((30, 50, 80, 100, 150, 200, 300, 500), per_person=True), alt=True).replace('<section class="section section--alt">', '<section class="section section--alt" id="por-invitados">', 1),
      text_section('Qué puede cambiar', '¿Por qué es un precio referencial?', f'''
@@ -925,7 +983,7 @@ landing('Precios de pizza party 2026 | Roble Pizzas',
           <ul class="checklist"><li><strong>Comuna del evento:</strong> trabajamos en Santiago y la Región Metropolitana.</li><li><strong>Hornos adicionales</strong> si compras pizzas selladas y no tienes horno.</li><li><strong>Requerimientos especiales</strong> de horario o del lugar.</li></ul>
           <p>¿No sabes cuántas pedir? Usa la guía {A(G, '¿cuántas pizzas por persona?')}</p>'''),
      plans(alt=True)],
-    [('¿Cuánto cuesta una pizza party por persona?', f'Depende de la cantidad de invitados. Con 0,7 pizzas por invitado, con horno y pizzero son unos {clp(P_SERV * 0.7)} por persona; con pizzas selladas, unos {clp(P_SELL * 0.7)}. En eventos chicos el mínimo de pizzas sube el valor por persona.'),
+    [('¿Cuánto cuesta una pizza party por persona?', f'Con 0,7 pizzas por invitado, con horno y pizzero son unos {clp(P_SERV * 0.7)} por persona y con pizzas selladas unos {clp(P_SELL * 0.7)}. Desde {MIN_MAY} pizzas selladas (unos 143 invitados) rige el precio por mayor y baja a unos {clp(sell_total(MIN_MAY) / MIN_MAY * 0.7)} por persona con IVA.'),
      ('¿Cuál es el pedido mínimo en pesos?', f'Con horno y pizzero, {MIN_SERV} pizzas: {clp(MIN_SERV * P_SERV)}. Con pizzas selladas, {MIN_SELL} pizzas: {clp(MIN_SELL * P_SELL)}.'),
      ('¿Cobran por persona?', 'No, cobramos por pizza. Así ajustas la cantidad a tus invitados y sabes exactamente cuánto pagas.'),
      ('¿Cuánto cuestan los hornos si compro selladas?', 'Se cotizan aparte según la cantidad de hornos y las fechas. Márcalo en el cotizador y lo vemos en la llamada.'),
@@ -950,8 +1008,8 @@ landing('Catering de pizzas para eventos en Santiago',
          ('Para todos', '6 sabores, con una Vegetariana y una de Queso para los niños.')], alt=True),
      text_section('Por qué pizzas', 'Catering de pizzas para eventos: ventajas', f'''
           <ul class="checklist"><li><strong>Presupuesto simple:</strong> cantidad de pizzas × precio por pizza.</li><li><strong>Sin montar una cocina:</strong> llevamos el horno o las horneas tú en 7 minutos.</li><li><strong>Escala bien:</strong> de 25 pizzas a eventos de cientos de personas. Mira las {A('pizzas-eventos-masivos', 'pizzas para eventos masivos')}.</li></ul>''',
-          image='invitados-evento.webp', alt='Invitados disfrutando pizza en un evento'),
-     plans(alt=True), calc()],
+          image='hero-manos-pizzas.webp', alt='Invitados sirviéndose porciones de pizza en un evento'),
+     plans(alt=True, lead='servicio'), calc()],
     [('¿Qué incluye el catering de pizzas?', f'Con horno y pizzero: las pizzas, un horno clásico industrial y una persona que hornea y sirve durante el evento, a {clp(P_SERV)} por pizza (mínimo {MIN_SERV}).'),
      ('¿Cuánto cuesta un catering de pizzas para 100 personas?', f'Para 100 personas son mínimo {npz(100)} pizzas: aprox. {tserv(npz(100))} con horno y pizzero o {tsell(npz(100))} con pizzas selladas. Precios referenciales.'),
      ('¿Puedo agregar otras cosas además de pizza?', 'Nos especializamos en pizzas. Si necesitas algo más, coméntalo en la cotización y lo conversamos en la llamada.'),
@@ -1023,7 +1081,7 @@ landing('Pizzas para matrimonios en Santiago | Roble Pizzas',
     'pizzas para matrimonios',
     hero('Pizzas para <em>matrimonios</em>',
          'Pizzas para matrimonios en Santiago: llevamos un horno clásico industrial y un pizzero que hornea y sirve porciones calientes, coordinados con tu centro de eventos y tu banquetero. Ustedes solo celebran.',
-         'Matrimonios', 'invitados-evento.webp', 'Invitados de una celebración tomando porciones de pizza',
+         'Matrimonios', 'hero-manos-pizzas.webp', 'Invitados de una celebración tomando porciones de pizza',
          q=dict(modalidad='servicio', tipo='Matrimonio'), facts=('Horno y pizzero', 'Coordinado con tu banquetero', 'Para todos los invitados')),
     [text_section('Coordinación', 'Pizzas para matrimonios, sin trabajo para los novios', f'''
           <ul class="checklist"><li><strong>Con tu centro de eventos:</strong> antes del matrimonio revisamos espacio, acceso y horario para el horno.</li><li><strong>Con tu banquetero:</strong> las pizzas se suman a su servicio sin interferir; acordamos el momento exacto.</li><li><strong>Sin trabajo para ustedes:</strong> una persona de nuestro equipo hornea, corta y sirve.</li></ul>
@@ -1108,7 +1166,7 @@ landing('Pizzas para graduaciones en Santiago | Roble Pizzas',
          q=dict(tipo='Graduación'), facts=('Graduados y familias', 'Precio por pizza', 'Santiago y RM')),
     [text_section('Para dividir', 'Pizzas para graduaciones, fáciles de organizar', f'''
           <p>La comida de una graduación suele quedar en manos de una comisión. Con precio por pizza el cálculo es simple: invitados, pizzas y total.</p>
-          <p><strong>Ejemplo:</strong> una generación de 40 graduados con sus familias, unas 120 personas, necesita mínimo {p120} pizzas. Con pizzas selladas son aprox. {tsell(p120)}, unos {clp(max(p120, MIN_SELL) * P_SELL / 120)} por persona.</p>
+          <p><strong>Ejemplo:</strong> una generación de 40 graduados con sus familias, unas 120 personas, necesita mínimo {p120} pizzas. Con pizzas selladas son aprox. {tsell(p120)}, unos {clp(sell_total(p120) / 120)} por persona.</p>
           <ul class="checklist"><li><strong>Total claro desde la cotización</strong>, para presentarlo a la comisión.</li><li><strong>Se come de pie</strong>, ideal después de la ceremonia.</li><li><strong>¿Licenciatura de colegio?</strong> Mira las {A('pizzas-para-colegios', 'pizzas para colegios')}.</li></ul>''',
           image='hero-manos-pizzas.webp', alt='Varias personas tomando porciones de pizza de una tabla', alt_bg=True),
      calc(), plans(alt=True, tipo='Graduación'), flavors()],
@@ -1362,8 +1420,7 @@ gal = head('Galería de eventos y pizzas | Roble Pizzas',
   </header>
   <section class="section" style="padding-top:24px">
     <div class="container">
-      {ph('[FOTOS REALES: eventos recientes con el formato rectangular, horno industrial funcionando en un evento, pizzas selladas en su envase]', wide=True)}
-      <div class="filter-bar" style="margin-top:1.5rem">
+      <div class="filter-bar">
         <button class="filter-btn active" data-filter="todos">Todas</button>
         <button class="filter-btn" data-filter="pizzas">Pizzas</button>
         <button class="filter-btn" data-filter="eventos">Eventos</button>
@@ -1411,7 +1468,7 @@ cot = head('Cotizar pizzas para eventos y por mayor | Roble Pizzas',
             <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
               <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">{clp(P_SERV)} / pizza · mín. {MIN_SERV}</div><div class="q-mode__desc">Llevamos un horno industrial y una persona que hornea y sirve en tu evento.</div></div></label>
             <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
-              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">{clp(P_SELL)} / pizza · mín. {MIN_SELL}</div><div class="q-mode__desc">Congeladas y selladas. Las horneas tú en 7 minutos en cualquier horno. También por mayor.</div></div></label>
+              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">{clp(P_SELL)} / pizza · mín. {MIN_SELL}</div><div class="q-mode__desc">Congeladas y selladas, listas en 7 minutos. <strong>Desde {MIN_MAY}: {MAYOR_TXT} c/u (por mayor).</strong></div></div></label>
           </div>
           <label class="q-check" id="horno-wrap" hidden><input type="checkbox" id="horno"><div><strong>Necesito que me faciliten horno(s)</strong><span>Lo cotizamos aparte en la llamada, según cantidad y fechas.</span></div></label>
         </div>
@@ -1434,6 +1491,7 @@ cot = head('Cotizar pizzas para eventos y por mayor | Roble Pizzas',
             <div class="q-reco" id="reco">Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.</div>
           </div>
           <div class="q-warning" id="qty-warn"></div>
+          <div class="q-upsell" id="upsell" hidden></div>
         </div>
 
         <div class="q-card">
@@ -1471,10 +1529,12 @@ cot = head('Cotizar pizzas para eventos y por mayor | Roble Pizzas',
           <div class="q-row"><span>Invitados</span><span id="r-inv">—</span></div>
           <div class="q-row"><span>Pizzas</span><span id="r-qty" class="accent">—</span></div>
           <div class="q-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
+          <div class="q-row" id="r-neto-row" hidden><span>Neto</span><span id="r-neto">—</span></div>
+          <div class="q-row" id="r-iva-row" hidden><span>IVA 19%</span><span id="r-iva">—</span></div>
           <div class="q-row" id="r-horno-row" hidden><span>Horno</span><span>A cotizar en la llamada</span></div>
           <div class="q-total"><div class="q-total__label">Total estimado</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
           <div class="q-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
-          <p class="q-disclaimer"><strong>Precio referencial; puede variar según comuna.</strong> Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
+          <p class="q-disclaimer"><strong>Precio referencial; puede variar según comuna.</strong> Por mayor (desde {MIN_MAY} pizzas selladas): {MAYOR_TXT}. Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
           <p class="form-err" id="q-err" hidden></p>
           <button type="button" class="btn btn-primary btn-block" id="send" style="margin-top:1.2rem">Enviar cotización</button>
           <div class="done-box" id="q-done" hidden>
@@ -1598,6 +1658,8 @@ lines += ['', '## Decisiones y configuración pendientes', '',
           'Para un 301 de servidor, crea en Cloudflare (Rules → Redirect Rules) una regla: URI path igual a `/pizza-para-celebraciones/` → `https://roblepizzas.cl/pizza-para-fiestas/`, código 301.',
           '- **Recepción de cotizaciones:** el cotizador y el formulario B2B llegan por WhatsApp. Si quieres recibirlos también por correo, crea un formulario en un servicio como Formspree y pega su URL en `formEndpoint` dentro de `script.js`.',
           '- **Datos del producto por confirmar antes de escribir guías nuevas:** temperatura de horneado y duración en el congelador (hoy el sitio solo dice "7 minutos en cualquier horno" y "congeladas hasta hornear").',
+          f'- **[CONFIRMAR] IVA:** el sitio asume que {clp(P_SELL)} y {clp(P_SERV)} son precios finales con IVA incluido, y que el precio por mayor es {MAYOR_TXT} desde {MIN_MAY} pizzas selladas.',
+          '- **Fotos que faltan:** horno clásico industrial funcionando en un evento, pizzas selladas en su envase y en un congelador. Hoy esas secciones usan fotos de pizzas ya horneadas.',
           '- **Reventa:** si se confirma, revisar rotulación del envase y documentación (resolución sanitaria) para venta a público.', '']
 with open(WEB + '_herramientas/PENDIENTES.md', 'w', encoding='utf-8', newline='\n') as f: f.write('\n'.join(lines))
 print('ok _herramientas/PENDIENTES.md')

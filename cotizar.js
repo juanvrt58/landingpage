@@ -93,6 +93,21 @@
     } else w.classList.remove('show');
   }
 
+  /* ── Precio por mayor: avisa cuando 100 pizzas selladas convienen ── */
+  function upsell(n) {
+    const box = $('upsell');
+    const pm = R.porMayor;
+    if (modalidad() !== 'selladas' || n >= pm.minimo || n < 60) { box.hidden = true; return; }
+    const ahora = R.cotizar('selladas', n).total;
+    const cien = R.cotizar('selladas', pm.minimo).total;
+    const extra = cien <= ahora
+      ? `<strong>¡${pm.minimo} pizzas te salen más baratas que tus ${n} actuales!</strong> (${R.formatCLP(ahora)}).`
+      : `Son solo ${R.formatCLP(cien - ahora)} más que tus ${n} pizzas actuales, por ${pm.minimo - n} pizzas extra.`;
+    box.innerHTML = `💡 Desde ${pm.minimo} pizzas pagas precio por mayor: <strong>${R.formatCLP(pm.precio)} + IVA c/u</strong>. ${pm.minimo} pizzas = ${R.formatCLP(cien)} con IVA. ${extra}<br><button type="button" id="use-mayor">Llevar a ${pm.minimo} pizzas</button>`;
+    box.hidden = false;
+    $('use-mayor').onclick = () => { setQty(pm.minimo); ocultarConfirmacion(); };
+  }
+
   /* ── Resumen ── */
   function ocultarConfirmacion() {
     $('q-done').hidden = true;
@@ -109,14 +124,18 @@
     estadoSabores();
 
     const n = qtyEfectiva();
-    const total = n * m.precio;
-    $('r-mod').textContent = m.corto;
+    const c = R.cotizar(modalidad(), n);
+    const total = c.total;
+    upsell(n);
+    $('r-neto-row').hidden = $('r-iva-row').hidden = !c.mayor;
+    if (c.mayor) { $('r-neto').textContent = R.formatCLP(c.neto); $('r-iva').textContent = R.formatCLP(c.iva); }
+    $('r-mod').textContent = c.mayor ? 'Pizzas selladas · por mayor' : m.corto;
     $('r-evento').textContent = $('tipo').value || '—';
     $('r-fecha').textContent = fmtFecha($('fecha').value) || '—';
     $('r-comuna').textContent = $('comuna').value.trim() || '—';
     $('r-inv').textContent = invitados() ? `${invitados()} personas` : '—';
     $('r-qty').textContent = `${n} pizzas · ≈${n * R.porcionesPorPizza} porciones`;
-    $('r-precio').textContent = R.formatCLP(m.precio);
+    $('r-precio').textContent = c.precioTxt;
     $('r-total').textContent = R.formatCLP(total);
     $('m-total').textContent = R.formatCLP(total);
     $('r-total-sub').textContent = m.incluye + (modalidad() === 'selladas' && $('horno').checked ? ' · + horno a cotizar' : '');
@@ -205,7 +224,8 @@
 
     const m = M();
     const n = qtyEfectiva();
-    const total = n * m.precio;
+    const c = R.cotizar(modalidad(), n);
+    const total = c.total;
     const conHorno = modalidad() === 'selladas' && $('horno').checked;
     const dir = $('direccion').value.trim();
     const coment = $('comentarios').value.trim();
@@ -224,12 +244,13 @@
       `📅 *Fecha:* ${fmtFecha($('fecha').value) || 'Por definir'}`,
       invitados() ? `👥 *Invitados:* ${invitados()}` : null,
       `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}`, '',
-      `🔥 *Modalidad:* ${m.nombre}`,
+      `🔥 *Modalidad:* ${m.nombre}${c.mayor ? ' — precio por mayor' : ''}`,
       modalidad() === 'selladas' ? `♨️ *Horno:* ${conHorno ? 'Necesito que me faciliten horno(s)' : 'No necesito'}` : null,
       `🍕 *Pizzas:* ${n} (≈${n * R.porcionesPorPizza} porciones)`,
       `🧾 *Sabores:* ${sabores}`, '',
-      `💵 *Precio por pizza:* ${R.formatCLP(m.precio)}`,
-      `💰 *Total referencial:* ${R.formatCLP(total)}${conHorno ? ' + horno a cotizar' : ''}`,
+      `💵 *Precio por pizza:* ${c.precioTxt}`,
+      c.mayor ? `🧮 *Neto:* ${R.formatCLP(c.neto)} + IVA ${R.formatCLP(c.iva)}` : null,
+      `💰 *Total referencial${c.mayor ? ' con IVA' : ''}:* ${R.formatCLP(total)}${conHorno ? ' + horno a cotizar' : ''}`,
       `💳 *Anticipo 40%:* ${R.formatCLP(total * R.anticipo)}`, '',
       `☎️ *Prefiero que me llamen:* ${$('horario').value}`,
       coment ? `📝 *Comentarios:* ${coment}` : null, '',
@@ -239,7 +260,7 @@
     $('send').disabled = true;
     const recibido = await R.enviarFormulario({
       nombre, whatsapp: tel, email, tipo: $('tipo').value, fecha: $('fecha').value, comuna, direccion: dir,
-      invitados: invitados(), modalidad: m.nombre, pizzas: n, sabores, total, horno: conHorno, horario: $('horario').value, comentarios: coment
+      invitados: invitados(), modalidad: m.nombre + (c.mayor ? ' (por mayor)' : ''), pizzas: n, sabores, total, neto: c.neto || null, iva: c.iva || null, horno: conHorno, horario: $('horario').value, comentarios: coment
     });
     $('send').disabled = false;
 

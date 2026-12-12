@@ -27,6 +27,9 @@ window.ROBLE = {
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
+  // Precio por mayor: pizzas selladas desde 100 unidades, neto + IVA.
+  // ($6.700 y $7.500 son precios finales con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY).
+  porMayor: { precio: 4350, minimo: 100, iva: 0.19 },
   // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
   // (100 personas → mínimo 70 pizzas). Si lo cambias, cámbialo también en el generador (npz).
   pizzasPorPersona: 0.7,
@@ -38,6 +41,16 @@ window.ROBLE = {
 window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 window.ROBLE.recomendar = invitados =>
   Math.ceil(Math.round(invitados * window.ROBLE.pizzasPorPersona * 1000) / 1000);
+
+// Total de un pedido según modalidad y cantidad. Desde 100 pizzas selladas aplica el precio por mayor (+ IVA).
+window.ROBLE.cotizar = (mod, n) => {
+  const R = window.ROBLE, m = R.modalidades[mod], pm = R.porMayor;
+  if (mod === 'selladas' && n >= pm.minimo) {
+    const neto = n * pm.precio, iva = Math.round(neto * 19 / 100);
+    return { mayor: true, precioTxt: R.formatCLP(pm.precio) + ' + IVA', neto, iva, total: neto + iva };
+  }
+  return { mayor: false, precioTxt: R.formatCLP(m.precio), total: n * m.precio };
+};
 
 // Valida un RUT chileno (dígito verificador, módulo 11).
 window.ROBLE.rutValido = rut => {
@@ -120,7 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
       out.pizzas.textContent = reco || '—';
       out.porciones.textContent = reco ? `≈ ${reco * R.porcionesPorPizza} porciones` : 'Ingresa tus invitados';
       out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
-      out.selladas.textContent = reco ? `${R.formatCLP(qV * mv.precio)}${qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
+      const cV = R.cotizar('selladas', qV);
+      out.selladas.textContent = reco ? `${R.formatCLP(cV.total)}${cV.mayor ? ' (por mayor, IVA incl.)' : qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
       const href = `/cotizar.html?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
       out.links.forEach(a => { a.href = href; });
     };
