@@ -19,16 +19,16 @@ window.ROBLE = {
       minimo: 35,
       incluye: 'Pizzas + horno + una persona que hornea en tu evento'
     },
-    selladas: {
+    selladas: {                // siempre a precio por mayor (porMayor): neto + IVA
       nombre: 'Pizzas selladas (congeladas)',
       corto: 'Pizzas selladas',
-      precio: 6700,
-      minimo: 25,
+      precio: 4350,
+      minimo: 40,
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
-  // Precio por mayor: pizzas selladas desde 40 unidades, neto + IVA ($5.177 con IVA).
-  // ($6.700 y $7.500 son precios finales con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY, MIN_MAY).
+  // Precio por mayor: las pizzas selladas se venden solo así, desde 40 unidades, neto + IVA ($5.177 con IVA).
+  // ($7.500 con horno y pizzero es precio final con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY, MIN_MAY).
   porMayor: { precio: 4350, minimo: 40, iva: 0.19 },
   // Comunas con envío incluido; el resto de la RM se cotiza. Si cambian, cámbialas también en el generador (COMUNAS_ENVIO).
   comunasEnvio: ['Las Condes', 'Vitacura', 'Lo Barnechea', 'Providencia', 'La Reina', 'Ñuñoa'],
