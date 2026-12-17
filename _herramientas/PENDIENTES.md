@@ -1,11 +1,12 @@
 # Pendientes del sitio Roble Pizzas
 
-Generado por `generar_paginas.py` el 2026-12-12. Se actualiza solo al regenerar.
+Generado por `generar_paginas.py` el 2026-12-17. Se actualiza solo al regenerar.
 
 ## Marcadores visibles en las páginas
 
-- `/`: [TESTIMONIO REAL] (×3)
-- `/pizzas-por-mayor/`: [TESTIMONIO REAL] (×3)
+- `/`: FOTO COME SALVAJE: pendiente permiso
+- `/pizzas-por-mayor/`: FOTO COME SALVAJE: pendiente permiso
+- `/pizzas-por-mayor/hoteles/`: FOTO COME SALVAJE: pendiente permiso
 - `/pizzas-por-mayor/coctel/`: [CONFIRMAR]
 - `/pizzas-por-mayor/coctel/`: [CONFIRMAR: ¿ofrecemos el corte cóctel? ¿Cuántos trozos salen por pizza?]
 - `/pizzas-por-mayor/reventa/`: [CONFIRMAR]
@@ -18,6 +19,8 @@ Generado por `generar_paginas.py` el 2026-12-12. Se actualiza solo al regenerar.
 - **Redirección 301 real:** GitHub Pages no hace 301. Hoy `/pizza-para-celebraciones/` → `/pizza-para-fiestas/` funciona con canonical + meta refresh. Para un 301 de servidor, crea en Cloudflare (Rules → Redirect Rules) una regla: URI path igual a `/pizza-para-celebraciones/` → `https://roblepizzas.cl/pizza-para-fiestas/`, código 301.
 - **Recepción de cotizaciones:** el cotizador y el formulario B2B llegan por WhatsApp. Si quieres recibirlos también por correo, crea un formulario en un servicio como Formspree y pega su URL en `formEndpoint` dentro de `script.js`.
 - **Datos del producto por confirmar antes de escribir guías nuevas:** temperatura de horneado y duración en el congelador (hoy el sitio solo dice "7 minutos en cualquier horno" y "congeladas hasta hornear").
-- **[CONFIRMAR] IVA:** el sitio asume que $6.700 y $7.500 son precios finales con IVA incluido, y que el precio por mayor es $4.350 + IVA desde 100 pizzas selladas.
+- **[CONFIRMAR] IVA:** el sitio asume que $6.700 y $7.500 son precios finales con IVA incluido, y que el precio por mayor es $4.350 + IVA desde 40 pizzas selladas.
 - **Fotos que faltan:** horno clásico industrial funcionando en un evento, pizzas selladas en su envase y en un congelador. Hoy esas secciones usan fotos de pizzas ya horneadas.
+- **Fotos de Come Salvaje:** no se usan hasta tener su permiso por escrito (idealmente que diga si se puede recortar su marca). Los lugares donde irían están marcados con `<!-- FOTO COME SALVAJE: pendiente permiso -->`.
+- **Muestras:** el sitio dice que la cantidad de muestras depende del volumen mensual. Conviene definir una tabla interna (p. ej. cuántas pizzas de muestra según pizzas/mes).
 - **Reventa:** si se confirma, revisar rotulación del envase y documentación (resolución sanitaria) para venta a público.

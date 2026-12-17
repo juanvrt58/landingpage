@@ -19,9 +19,14 @@
   const modalidad = () => document.querySelector('input[name="modalidad"]:checked').value;
   const modoSabores = () => document.querySelector('input[name="flv-mode"]:checked').value;
   const M = () => R.modalidades[modalidad()];
-  const invitados = () => Math.max(0, parseInt($('invitados').value, 10) || 0);
+  // Tipos de negocio (hotel, restaurante, cafetería…): piden datos del negocio en vez de fecha e invitados.
+  const esNegocio = () => { const o = $('tipo').selectedOptions[0]; return !!o && o.hasAttribute('data-negocio'); };
+  // Negocios con pizzas selladas compran por mayor: el mínimo es el del precio mayorista.
+  const minimo = () => (esNegocio() && modalidad() === 'selladas') ? R.porMayor.minimo : M().minimo;
+  const invitados = () => esNegocio() ? 0 : Math.max(0, parseInt($('invitados').value, 10) || 0);
+  const mensual = () => Math.max(0, parseInt($('mensual').value, 10) || 0);
   const qty = () => Math.max(0, parseInt(qtyInput.value, 10) || 0);
-  const qtyEfectiva = () => Math.max(qty(), M().minimo);
+  const qtyEfectiva = () => Math.max(qty(), minimo());
 
   /* ── Parámetros de la URL (desde landings, guías y calculadora) ── */
   const params = new URLSearchParams(location.search);
@@ -33,6 +38,8 @@
     const opt = [...$('tipo').options].find(o => o.text === params.get('tipo'));
     if (opt) $('tipo').value = opt.value || opt.text;
   }
+  if (/^s[ií]$/i.test(params.get('muestras') || '')) $('muestras').value = 'Sí';
+  if (esNegocio() && !params.get('modalidad')) document.querySelector('input[name="modalidad"][value="selladas"]').checked = true;
   if (params.get('pizzas')) {
     const p = parseInt(params.get('pizzas'), 10);
     if (p > 0) { qtyInput.value = p; qtyTouched = true; }
@@ -71,14 +78,21 @@
   function recomendacion() {
     const inv = invitados();
     const box = $('reco');
+    if (esNegocio()) {
+      const pm = R.porMayor;
+      box.innerHTML = modalidad() === 'selladas'
+        ? `Precio por mayor desde <strong>${pm.minimo} pizzas</strong>: ${R.formatCLP(pm.precio)} + IVA c/u (${R.formatCLP(pm.precio * (1 + pm.iva))} con IVA). Cada pizza rinde 6 porciones.`
+        : 'Para compras de negocio te recomendamos pizzas selladas: desde ' + pm.minimo + ' pizzas pagas precio por mayor.';
+      return 0;
+    }
     if (!inv) {
       box.innerHTML = 'Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.';
       return 0;
     }
     const reco = R.recomendar(inv);
-    const sugerida = Math.max(reco, M().minimo);
+    const sugerida = Math.max(reco, minimo());
     box.innerHTML = `Para <strong>${inv} personas</strong> te sugerimos mínimo <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones (4 por persona más un margen para que nada falte).` +
-      (reco < M().minimo ? ` El mínimo para esta modalidad es ${M().minimo}.` : '') +
+      (reco < minimo() ? ` El mínimo para esta modalidad es ${minimo()}.` : '') +
       (qty() !== sugerida ? `<br><button type="button" id="use-reco">Usar ${sugerida} pizzas</button>` : '');
     const b = $('use-reco');
     if (b) b.onclick = () => { qtyInput.value = sugerida; qtyTouched = false; repartir(); actualizar(); };
@@ -87,17 +101,18 @@
 
   function validarCantidad() {
     const w = $('qty-warn');
-    if (qty() && qty() < M().minimo) {
-      w.textContent = `El mínimo para "${M().corto}" es ${M().minimo} pizzas. Calculamos el precio con ${M().minimo}.`;
+    if (qty() && qty() < minimo()) {
+      const que = minimo() === M().minimo ? `"${M().corto}"` : 'compras por mayor';
+      w.textContent = `El mínimo para ${que} es ${minimo()} pizzas. Calculamos el precio con ${minimo()}.`;
       w.classList.add('show');
     } else w.classList.remove('show');
   }
 
-  /* ── Precio por mayor: avisa cuando 100 pizzas selladas convienen ── */
+  /* ── Precio por mayor: avisa cuánto cuesta llegar al mínimo mayorista con pizzas selladas ── */
   function upsell(n) {
     const box = $('upsell');
     const pm = R.porMayor;
-    if (modalidad() !== 'selladas' || n >= pm.minimo || n < 60) { box.hidden = true; return; }
+    if (modalidad() !== 'selladas' || n >= pm.minimo || esNegocio()) { box.hidden = true; return; }
     const ahora = R.cotizar('selladas', n).total;
     const cien = R.cotizar('selladas', pm.minimo).total;
     const extra = cien <= ahora
@@ -114,8 +129,18 @@
     $('send').hidden = false;
   }
 
+  // Envío: incluido en las comunas de R.comunasEnvio; en el resto de la RM, a cotizar.
+  const envio = () => {
+    const c = R.normalizar($('comuna').value);
+    if (!c) return '';
+    return R.comunasEnvio.some(x => R.normalizar(x) === c) ? 'Incluido' : 'A cotizar';
+  };
+
   function actualizar() {
     const m = M();
+    const neg = esNegocio();
+    $('fecha-wrap').hidden = $('inv-wrap').hidden = $('r-fecha-row').hidden = $('r-inv-row').hidden = neg;
+    ['negocio-wrap', 'mensual-wrap', 'muestras-wrap', 'r-negocio-row', 'r-mensual-row', 'r-muestras-row'].forEach(id => { $(id).hidden = !neg; });
     $('horno-wrap').hidden = modalidad() !== 'selladas';
     $('r-horno-row').hidden = !(modalidad() === 'selladas' && $('horno').checked);
 
@@ -134,6 +159,10 @@
     $('r-fecha').textContent = fmtFecha($('fecha').value) || '—';
     $('r-comuna').textContent = $('comuna').value.trim() || '—';
     $('r-inv').textContent = invitados() ? `${invitados()} personas` : '—';
+    $('r-negocio').textContent = $('negocio').value.trim() || '—';
+    $('r-mensual').textContent = mensual() ? `${mensual()} pizzas` : '—';
+    $('r-muestras').textContent = $('muestras').value;
+    $('r-envio').textContent = envio() || '—';
     $('r-qty').textContent = `${n} pizzas · ≈${n * R.porcionesPorPizza} porciones`;
     $('r-precio').textContent = c.precioTxt;
     $('r-total').textContent = R.formatCLP(total);
@@ -153,17 +182,25 @@
   function autoQty() {
     if (qtyTouched) return;
     const inv = invitados();
-    qtyInput.value = inv ? Math.max(R.recomendar(inv), M().minimo) : M().minimo;
+    qtyInput.value = esNegocio() ? Math.max(mensual(), minimo())
+      : inv ? Math.max(R.recomendar(inv), minimo()) : minimo();
     repartir();
   }
 
   document.querySelectorAll('input[name="modalidad"]').forEach(r => r.addEventListener('change', () => {
-    if (qty() < M().minimo) qtyInput.value = M().minimo;
+    if (qty() < minimo()) qtyInput.value = minimo();
     autoQty(); repartir(); actualizar();
   }));
+  $('tipo').addEventListener('change', () => {
+    // Un negocio compra pizzas selladas por mayor.
+    if (esNegocio() && modalidad() === 'servicio') document.querySelector('input[name="modalidad"][value="selladas"]').checked = true;
+    if (qty() < minimo()) qtyInput.value = minimo();
+    autoQty(); repartir(); actualizar();
+  });
+  $('mensual').addEventListener('input', () => { autoQty(); actualizar(); });
   document.querySelectorAll('input[name="flv-mode"]').forEach(r => r.addEventListener('change', () => { repartir(); actualizar(); }));
   $('invitados').addEventListener('input', () => { autoQty(); actualizar(); });
-  ['tipo', 'fecha', 'comuna', 'direccion', 'horno'].forEach(id => {
+  ['tipo', 'fecha', 'comuna', 'direccion', 'horno', 'negocio', 'muestras'].forEach(id => {
     $(id).addEventListener('input', actualizar);
     $(id).addEventListener('change', actualizar);
   });
@@ -172,11 +209,11 @@
   document.getElementById('q-form').addEventListener('change', ocultarConfirmacion);
 
   document.querySelectorAll('#qty-stepper button').forEach(b => b.addEventListener('click', () => {
-    setQty((qty() || M().minimo) + Number(b.dataset.d));
+    setQty((qty() || minimo()) + Number(b.dataset.d));
     ocultarConfirmacion();
   }));
   qtyInput.addEventListener('input', () => { qtyTouched = true; repartir(); actualizar(); });
-  qtyInput.addEventListener('change', () => { if (qty() < M().minimo) setQty(M().minimo); });
+  qtyInput.addEventListener('change', () => { if (qty() < minimo()) setQty(minimo()); });
 
   flvRows.forEach(row => {
     const inp = row.querySelector('input');
@@ -206,7 +243,10 @@
     const tel = $('telefono').value.trim();
     const email = $('email').value.trim();
     const comuna = $('comuna').value.trim();
+    const neg = esNegocio();
+    const negocio = $('negocio').value.trim();
     const faltan = [];
+    if (neg && !negocio) faltan.push(['negocio', 'nombre del negocio']);
     if (!nombre) faltan.push(['nombre', 'nombre']);
     if (!tel) faltan.push(['telefono', 'WhatsApp']);
     if (!comuna) faltan.push(['comuna', 'comuna']);
@@ -241,9 +281,13 @@
       `📞 *WhatsApp:* ${tel}`,
       email ? `✉️ *Email:* ${email}` : null,
       `🎉 *Evento o negocio:* ${$('tipo').value || 'No indicado'}`,
-      `📅 *Fecha:* ${fmtFecha($('fecha').value) || 'Por definir'}`,
+      neg ? `🏢 *Negocio:* ${negocio}` : null,
+      neg ? null : `📅 *Fecha:* ${fmtFecha($('fecha').value) || 'Por definir'}`,
       invitados() ? `👥 *Invitados:* ${invitados()}` : null,
-      `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}`, '',
+      neg && mensual() ? `📦 *Pizzas al mes (estimado):* ${mensual()}` : null,
+      neg ? `🧪 *Quiere muestras:* ${$('muestras').value}` : null,
+      `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}`,
+      `🚚 *Envío:* ${envio()}`, '',
       `🔥 *Modalidad:* ${m.nombre}${c.mayor ? ' — precio por mayor' : ''}`,
       modalidad() === 'selladas' ? `♨️ *Horno:* ${conHorno ? 'Necesito que me faciliten horno(s)' : 'No necesito'}` : null,
       `🍕 *Pizzas:* ${n} (≈${n * R.porcionesPorPizza} porciones)`,
@@ -254,12 +298,13 @@
       `💳 *Anticipo 40%:* ${R.formatCLP(total * R.anticipo)}`, '',
       `☎️ *Prefiero que me llamen:* ${$('horario').value}`,
       coment ? `📝 *Comentarios:* ${coment}` : null, '',
-      `_Precio referencial; puede variar según comuna. Agendaremos una llamada para revisar los detalles._`
+      `_Precio referencial. Agendaremos una llamada para revisar los detalles._`
     ].filter(l => l !== null).join(NL);
 
     $('send').disabled = true;
     const recibido = await R.enviarFormulario({
-      nombre, whatsapp: tel, email, tipo: $('tipo').value, fecha: $('fecha').value, comuna, direccion: dir,
+      nombre, whatsapp: tel, email, tipo: $('tipo').value, negocio: neg ? negocio : '', pizzasAlMes: neg ? mensual() || null : null,
+      muestras: neg ? $('muestras').value : '', envio: envio(), fecha: neg ? '' : $('fecha').value, comuna, direccion: dir,
       invitados: invitados(), modalidad: m.nombre + (c.mayor ? ' (por mayor)' : ''), pizzas: n, sabores, total, neto: c.neto || null, iva: c.iva || null, horno: conHorno, horario: $('horario').value, comentarios: coment
     });
     $('send').disabled = false;

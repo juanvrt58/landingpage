@@ -27,9 +27,11 @@ window.ROBLE = {
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
-  // Precio por mayor: pizzas selladas desde 100 unidades, neto + IVA.
-  // ($6.700 y $7.500 son precios finales con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY).
-  porMayor: { precio: 4350, minimo: 100, iva: 0.19 },
+  // Precio por mayor: pizzas selladas desde 40 unidades, neto + IVA ($5.177 con IVA).
+  // ($6.700 y $7.500 son precios finales con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY, MIN_MAY).
+  porMayor: { precio: 4350, minimo: 40, iva: 0.19 },
+  // Comunas con envío incluido; el resto de la RM se cotiza. Si cambian, cámbialas también en el generador (COMUNAS_ENVIO).
+  comunasEnvio: ['Las Condes', 'Vitacura', 'Lo Barnechea', 'Providencia', 'La Reina', 'Ñuñoa'],
   // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
   // (100 personas → mínimo 70 pizzas). Si lo cambias, cámbialo también en el generador (npz).
   pizzasPorPersona: 0.7,
@@ -42,7 +44,10 @@ window.ROBLE.formatCLP = n => '$' + Math.round(n).toLocaleString('es-CL');
 window.ROBLE.recomendar = invitados =>
   Math.ceil(Math.round(invitados * window.ROBLE.pizzasPorPersona * 1000) / 1000);
 
-// Total de un pedido según modalidad y cantidad. Desde 100 pizzas selladas aplica el precio por mayor (+ IVA).
+// Texto sin tildes, en minúsculas y con espacios simples, para comparar comunas.
+window.ROBLE.normalizar = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+// Total de un pedido según modalidad y cantidad. Desde porMayor.minimo pizzas selladas aplica el precio por mayor (+ IVA).
 window.ROBLE.cotizar = (mod, n) => {
   const R = window.ROBLE, m = R.modalidades[mod], pm = R.porMayor;
   if (mod === 'selladas' && n >= pm.minimo) {
