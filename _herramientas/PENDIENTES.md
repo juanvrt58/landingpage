@@ -1,6 +1,6 @@
 # Pendientes del sitio Roble Pizzas
 
-Generado por `generar_paginas.py` el 2026-12-17. Se actualiza solo al regenerar.
+Generado por `generar_paginas.py` el 2026-12-21. Se actualiza solo al regenerar.
 
 ## Marcadores visibles en las páginas
 
@@ -11,7 +11,7 @@ Generado por `generar_paginas.py` el 2026-12-17. Se actualiza solo al regenerar.
 - `/pizzas-por-mayor/coctel/`: [CONFIRMAR: ¿ofrecemos el corte cóctel? ¿Cuántos trozos salen por pizza?]
 - `/pizzas-por-mayor/reventa/`: [CONFIRMAR]
 - `/pizzas-por-mayor/reventa/`: [CONFIRMAR: ¿vendemos a revendedores? Condiciones, precio mayorista y rotulación del envase para venta a público]
-- `/nosotros.html`: [CONTENIDO REAL: quiénes forman el equipo (nombre, rol y foto de cada persona)]
+- `/nosotros`: [CONTENIDO REAL: quiénes forman el equipo (nombre, rol y foto de cada persona)]
 
 ## Decisiones y configuración pendientes
 

@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
       out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
       const cV = R.cotizar('selladas', qV);
       out.selladas.textContent = reco ? `${R.formatCLP(cV.total)}${cV.mayor ? ' (por mayor, IVA incl.)' : qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
-      const href = `/cotizar.html?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
+      const href = `/cotizar?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
       out.links.forEach(a => { a.href = href; });
     };
     calc.addEventListener('input', update);

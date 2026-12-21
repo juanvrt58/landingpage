@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>¿Cuántas pizzas por persona? Calculadora | Roble Pizzas</title>
-  <meta name="description" content="Cuántas pizzas por persona necesitas: cada pizza rinde 6 porciones y calculamos 4 por persona más un margen. Para 100 personas, mínimo 70 pizzas.">
+  <meta name="description" content="Cuántas pizzas por persona: tabla de 5 a 500 invitados y calculadora. Cada pizza rinde 6 porciones; calculamos 4 por persona más un margen.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#F7F2EA">
   <meta name="geo.region" content="CL-RM">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="es_CL">
   <meta property="og:site_name" content="Roble Pizzas">
   <meta property="og:title" content="¿Cuántas pizzas por persona? Calculadora | Roble Pizzas">
-  <meta property="og:description" content="Cuántas pizzas por persona necesitas: cada pizza rinde 6 porciones y calculamos 4 por persona más un margen. Para 100 personas, mínimo 70 pizzas.">
+  <meta property="og:description" content="Cuántas pizzas por persona: tabla de 5 a 500 invitados y calculadora. Cada pizza rinde 6 porciones; calculamos 4 por persona más un margen.">
   <meta property="og:url" content="https://roblepizzas.cl/cuantas-pizzas-por-persona/">
   <meta property="og:image" content="https://roblepizzas.cl/img/og-roble-pizzas.jpg">
   <meta property="og:image:width" content="1200">
@@ -191,10 +191,50 @@
   },
   {
    "@type": "Question",
+   "name": "¿Cuántas pizzas necesito para 7 personas?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "5 pizzas rectangulares de 14×34 cm (30 porciones) o 3 pizzas familiares redondas de 8 trozos."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "¿Cuántas pizzas necesito para 15 personas?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "11 pizzas rectangulares de 14×34 cm (66 porciones) o 6 pizzas familiares redondas de 8 trozos."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "¿Cuántas pizzas necesito para 20 personas?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "14 pizzas rectangulares de 14×34 cm (84 porciones) o 8 pizzas familiares redondas de 8 trozos."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "¿Cuántas pizzas necesito para 25 personas?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "18 pizzas rectangulares de 14×34 cm (108 porciones) o 10 pizzas familiares redondas de 8 trozos."
+   }
+  },
+  {
+   "@type": "Question",
    "name": "¿Cuántas pizzas necesito para 30 personas?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Mínimo 21 pizzas. Ojo: el pedido mínimo es de 40 pizzas selladas o 35 con horno y pizzero."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "¿Cuántas pizzas necesito para 40 personas?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Mínimo 28 pizzas (168 porciones). Con horno y pizzero el pedido parte en 35 pizzas, así que quedas con margen."
    }
   },
   {
@@ -235,7 +275,7 @@
       </a>
       <ul class="nav__links">
         <li><a href="/pizzas-por-mayor/">Por mayor</a></li><li><a href="/pizzas-para-eventos/">Eventos</a></li><li><a href="/pizza-party-santiago/">Pizza party</a></li><li><a href="/#sabores">Sabores</a></li>
-        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar</a></li>
+        <li><a href="/cotizar" class="btn btn-primary">Cotizar</a></li>
       </ul>
       <button class="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -250,7 +290,7 @@
         <p class="hero__lead">¿Cuántas pizzas por persona necesitas para tu evento? Cada pizza de 14×34 cm rinde 6 porciones; calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.</p>
         
         <div class="hero__btns">
-          <a href="/cotizar.html" class="btn btn-primary">Cotizar ahora →</a>
+          <a href="/cotizar" class="btn btn-primary">Cotizar ahora →</a>
           <a href="#calculadora" class="btn btn-ghost">Usar la calculadora</a>
         </div>
         <ul class="hero__facts"><li>6 porciones por pizza</li><li>4 porciones por persona</li><li>100 personas = 70 pizzas</li></ul>
@@ -282,7 +322,7 @@
             <div class="calc__row"><span>Con horno y pizzero</span><strong id="calc-servicio">—</strong></div>
             <div class="calc__row"><span>Pizzas selladas</span><strong id="calc-selladas">—</strong></div>
           </div>
-          <a href="/cotizar.html" id="calc-link" data-calc-link class="btn btn-primary btn-block">Cotizar esta cantidad →</a>
+          <a href="/cotizar" id="calc-link" data-calc-link class="btn btn-primary btn-block">Cotizar esta cantidad →</a>
         </div>
       </div>
     </div>
@@ -293,8 +333,18 @@
       <div class="section-head text-center fade-up"><span class="eyebrow">Tabla rápida</span><h2>Cuántas pizzas por persona: tabla según invitados</h2><p>Calculamos 4 porciones por persona y sumamos un margen para que nada falte: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.</p></div>
       <div class="table-wrap fade-up"><table class="ref-table">
         <thead><tr><th>Invitados</th><th>Pizzas mínimas</th><th>Porciones</th></tr></thead>
-        <tbody><tr><td>20 personas</td><td>14 pizzas</td><td>≈84</td></tr><tr><td>30 personas</td><td>21 pizzas</td><td>≈126</td></tr><tr><td>40 personas</td><td>28 pizzas</td><td>≈168</td></tr><tr><td>50 personas</td><td>35 pizzas</td><td>≈210</td></tr><tr><td>60 personas</td><td>42 pizzas</td><td>≈252</td></tr><tr><td>80 personas</td><td>56 pizzas</td><td>≈336</td></tr><tr><td>100 personas</td><td>70 pizzas</td><td>≈420</td></tr><tr><td>150 personas</td><td>105 pizzas</td><td>≈630</td></tr><tr><td>200 personas</td><td>140 pizzas</td><td>≈840</td></tr><tr><td>300 personas</td><td>210 pizzas</td><td>≈1.260</td></tr><tr><td>500 personas</td><td>350 pizzas</td><td>≈2.100</td></tr></tbody></table></div>
+        <tbody><tr><td>5 personas</td><td>4 pizzas</td><td>≈24</td></tr><tr><td>7 personas</td><td>5 pizzas</td><td>≈30</td></tr><tr><td>10 personas</td><td>7 pizzas</td><td>≈42</td></tr><tr><td>15 personas</td><td>11 pizzas</td><td>≈66</td></tr><tr><td>20 personas</td><td>14 pizzas</td><td>≈84</td></tr><tr><td>25 personas</td><td>18 pizzas</td><td>≈108</td></tr><tr><td>30 personas</td><td>21 pizzas</td><td>≈126</td></tr><tr><td>40 personas</td><td>28 pizzas</td><td>≈168</td></tr><tr><td>50 personas</td><td>35 pizzas</td><td>≈210</td></tr><tr><td>60 personas</td><td>42 pizzas</td><td>≈252</td></tr><tr><td>80 personas</td><td>56 pizzas</td><td>≈336</td></tr><tr><td>100 personas</td><td>70 pizzas</td><td>≈420</td></tr><tr><td>150 personas</td><td>105 pizzas</td><td>≈630</td></tr><tr><td>200 personas</td><td>140 pizzas</td><td>≈840</td></tr><tr><td>300 personas</td><td>210 pizzas</td><td>≈1.260</td></tr><tr><td>500 personas</td><td>350 pizzas</td><td>≈2.100</td></tr></tbody></table></div>
       <p class="table-note">El pedido mínimo es de 40 pizzas selladas o 35 con horno y pizzero. Precios en <a class="lnk" href="/pizza-party-precios/">precios de pizza party</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="max-width:960px">
+      <div class="section-head text-center fade-up"><span class="eyebrow">Pizza redonda</span><h2>¿Y si son pizzas familiares redondas?</h2><p>Si vas a pedir pizzas familiares redondas de 8 trozos, la regla habitual es 3 trozos por adulto. Es una estimación: con niños o con más comida en la mesa, alcanza con menos.</p></div>
+      <div class="table-wrap fade-up"><table class="ref-table">
+        <thead><tr><th>Personas</th><th>Pizzas familiares (8 trozos)</th><th>Trozos</th></tr></thead>
+        <tbody><tr><td>5 personas</td><td>2 pizzas</td><td>15</td></tr><tr><td>7 personas</td><td>3 pizzas</td><td>21</td></tr><tr><td>10 personas</td><td>4 pizzas</td><td>30</td></tr><tr><td>15 personas</td><td>6 pizzas</td><td>45</td></tr><tr><td>20 personas</td><td>8 pizzas</td><td>60</td></tr><tr><td>25 personas</td><td>10 pizzas</td><td>75</td></tr><tr><td>30 personas</td><td>12 pizzas</td><td>90</td></tr><tr><td>40 personas</td><td>15 pizzas</td><td>120</td></tr><tr><td>50 personas</td><td>19 pizzas</td><td>150</td></tr></tbody></table></div>
+      <p class="table-note">Nuestras pizzas son rectangulares de 14×34 cm y rinden 6 porciones; por eso la tabla de arriba usa otra cuenta. Vendemos desde 35 pizzas: para un grupo chico, usa esta tabla en tu pizzería de siempre.</p>
     </div>
   </section>
 
@@ -328,7 +378,7 @@
             <li>6 sabores para combinar en el pedido</li>
             <li>Envío incluido en el sector oriente de Santiago</li>
           </ul>
-          <a href="/cotizar.html?modalidad=selladas&pizzas=40&tipo=Compra+por+mayor" class="btn btn-primary btn-block">Cotizar pizzas selladas</a>
+          <a href="/cotizar?modalidad=selladas&pizzas=40&tipo=Compra+por+mayor" class="btn btn-primary btn-block">Cotizar pizzas selladas</a>
           <a class="plan__more" href="/pizzas-por-mayor/">Pizzas congeladas por mayor</a>
         </article>
         <article class="plan fade-up">
@@ -343,7 +393,7 @@
             <li>Una persona que hornea y sirve</li>
             <li>Combina los sabores que quieras</li>
           </ul>
-          <a href="/cotizar.html?modalidad=servicio" class="btn btn-dark btn-block">Cotizar con horno y pizzero</a>
+          <a href="/cotizar?modalidad=servicio" class="btn btn-dark btn-block">Cotizar con horno y pizzero</a>
           <a class="plan__more" href="/pizzas-con-horno-para-eventos/">Servicio de pizzas con horno y pizzero</a>
         </article>
       </div>
@@ -354,7 +404,7 @@
   <section class="section section--alt" id="preguntas">
     <div class="container">
       <div class="section-head text-center fade-up"><span class="eyebrow">Dudas</span><h2>Preguntas frecuentes</h2></div>
-      <div class="faq"><details class="fade-up"><summary>¿Cuántas porciones tiene una pizza?</summary><p>Cada pizza rectangular de 14×34 cm rinde 6 porciones.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 30 personas?</summary><p>Mínimo 21 pizzas. Ojo: el pedido mínimo es de 40 pizzas selladas o 35 con horno y pizzero.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 50 personas?</summary><p>Mínimo 35 pizzas.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 100 personas?</summary><p>Mínimo 70 pizzas.</p></details><details class="fade-up"><summary>¿Por qué recomiendan más pizzas que otros cálculos?</summary><p>Porque en un evento es peor que falte. Calculamos 4 porciones por persona y le sumamos un margen; si compras pizzas selladas, las que no hornees se guardan congeladas.</p></details></div>
+      <div class="faq"><details class="fade-up"><summary>¿Cuántas porciones tiene una pizza?</summary><p>Cada pizza rectangular de 14×34 cm rinde 6 porciones.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 7 personas?</summary><p>5 pizzas rectangulares de 14×34 cm (30 porciones) o 3 pizzas familiares redondas de 8 trozos.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 15 personas?</summary><p>11 pizzas rectangulares de 14×34 cm (66 porciones) o 6 pizzas familiares redondas de 8 trozos.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 20 personas?</summary><p>14 pizzas rectangulares de 14×34 cm (84 porciones) o 8 pizzas familiares redondas de 8 trozos.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 25 personas?</summary><p>18 pizzas rectangulares de 14×34 cm (108 porciones) o 10 pizzas familiares redondas de 8 trozos.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 30 personas?</summary><p>Mínimo 21 pizzas. Ojo: el pedido mínimo es de 40 pizzas selladas o 35 con horno y pizzero.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 40 personas?</summary><p>Mínimo 28 pizzas (168 porciones). Con horno y pizzero el pedido parte en 35 pizzas, así que quedas con margen.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 50 personas?</summary><p>Mínimo 35 pizzas.</p></details><details class="fade-up"><summary>¿Cuántas pizzas necesito para 100 personas?</summary><p>Mínimo 70 pizzas.</p></details><details class="fade-up"><summary>¿Por qué recomiendan más pizzas que otros cálculos?</summary><p>Porque en un evento es peor que falte. Calculamos 4 porciones por persona y le sumamos un margen; si compras pizzas selladas, las que no hornees se guardan congeladas.</p></details></div>
     </div>
   </section>
 
@@ -370,7 +420,7 @@
       <h2>Cotiza la cantidad que calculaste</h2>
       <p>Pasamos tus invitados y pizzas al cotizador para que veas el total al instante.</p>
       <div class="cta-band__btns">
-        <a href="/cotizar.html" class="btn btn-primary" data-calc-link>Cotizar ahora →</a>
+        <a href="/cotizar" class="btn btn-primary" data-calc-link>Cotizar ahora →</a>
         <a href="https://wa.me/56991999301" target="_blank" rel="noopener" class="btn btn-light">Escribir por WhatsApp</a>
       </div>
     </div>
@@ -392,7 +442,7 @@
         <div><h4>Servicios</h4><ul><li><a href="/pizzas-por-mayor/">Pizzas congeladas por mayor</a></li><li><a href="/pizzas-por-mayor/hoteles/">Pizzas congeladas para hoteles</a></li><li><a href="/pizzas-por-mayor/casinos-y-restaurantes/">Pizzas congeladas para restaurantes</a></li><li><a href="/pizzas-por-mayor/coctel/">Mini pizzas para cóctel por mayor</a></li><li><a href="/pizzas-por-mayor/reventa/">Proveedor de pizzas congeladas</a></li><li><a href="/pizzas-para-eventos/">Pizzas para eventos</a></li><li><a href="/pizzas-con-horno-para-eventos/">Servicio de pizzas con horno y pizzero</a></li><li><a href="/pizzas-congeladas-para-eventos/">Pizzas congeladas para eventos</a></li><li><a href="/pizza-party-santiago/">Pizza party en Santiago</a></li><li><a href="/pizza-party-precios/">Precios de pizza party</a></li><li><a href="/catering-para-eventos-santiago/">Catering de pizzas</a></li></ul></div>
         <div><h4>Tipos de evento</h4><ul><li><a href="/pizzas-para-cumpleanos/">Pizzas para cumpleaños</a></li><li><a href="/pizzas-eventos-corporativos/">Pizzas para eventos corporativos</a></li><li><a href="/pizza-para-matrimonios/">Pizzas para matrimonios</a></li><li><a href="/pizzas-fiesta-fin-de-ano/">Pizzas para fiesta de fin de año</a></li><li><a href="/pizzas-para-colegios/">Pizzas para colegios</a></li><li><a href="/pizza-para-graduaciones/">Pizzas para graduaciones</a></li><li><a href="/pizzas-para-trasnoche/">Pizzas para trasnoche</a></li><li><a href="/pizza-para-fiestas/">Pizzas para fiestas</a></li><li><a href="/pizzas-eventos-masivos/">Pizzas para eventos masivos</a></li></ul></div>
         <div><h4>Guías</h4><ul><li><a href="/cuantas-pizzas-por-persona/">¿Cuántas pizzas por persona?</a></li><li><a href="/como-organizar-comida-evento-50-personas/">Comida para un evento de 50 personas</a></li><li><a href="/pizzas-para-100-personas/">Pizzas para 100 personas</a></li></ul></div>
-        <div><h4>Roble Pizzas</h4><ul><li><a href="/nosotros.html">Nosotros</a></li><li><a href="/archivo.html">Galería</a></li><li><a href="/cotizar.html">Cotizar</a></li></ul></div>
+        <div><h4>Roble Pizzas</h4><ul><li><a href="/nosotros">Nosotros</a></li><li><a href="/archivo">Galería</a></li><li><a href="/cotizar">Cotizar</a></li></ul></div>
       </div>
       <div class="footer__bottom">
         <span>© 2026 Roble Pizzas · Juan Vial</span>

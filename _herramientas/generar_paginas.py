@@ -17,7 +17,8 @@ WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\', 
 SITE = 'https://roblepizzas.cl'
 PHONE = '+56 9 9199 9301'
 WA = '56991999301'
-TODAY = '2026-12-17'
+import datetime
+TODAY = datetime.date.today().isoformat()   # fecha real del día en que se regenera
 
 P_SERV, MIN_SERV = 7500, 35
 # Las pizzas selladas se venden solo por mayor: desde 40 unidades a $4.350 + IVA (neto), también para
@@ -94,13 +95,15 @@ FLAVORS = [
 # ───────────────────────── mapa del sitio ─────────────────────────
 # slug → miga de pan, texto de enlace (keyword de la página destino), descripción de tarjeta, padre
 PAGES = {}
-def reg(slug, crumb, anchor, desc, parent=None, url=None):
-    PAGES[slug] = dict(slug=slug, crumb=crumb, anchor=anchor, desc=desc, parent=parent, url=url or f'/{slug}/')
+def reg(slug, crumb, anchor, desc, parent=None, url=None, file=None):
+    # url: dirección pública (canonical, sitemap y enlaces). file: archivo que se escribe, si no es <slug>/index.html.
+    # Cloudflare Pages redirige /x.html a /x, así que la dirección pública va sin .html.
+    PAGES[slug] = dict(slug=slug, crumb=crumb, anchor=anchor, desc=desc, parent=parent, url=url or f'/{slug}/', file=file)
 
 reg('index', 'Inicio', 'Roble Pizzas', '', url='/')
-reg('cotizar', 'Cotizar', 'Cotizar', '', url='/cotizar.html')
-reg('nosotros', 'Nosotros', 'Nosotros', '', url='/nosotros.html')
-reg('archivo', 'Galería', 'Galería', '', url='/archivo.html')
+reg('cotizar', 'Cotizar', 'Cotizar', '', url='/cotizar', file='cotizar.html')
+reg('nosotros', 'Nosotros', 'Nosotros', '', url='/nosotros', file='nosotros.html')
+reg('archivo', 'Galería', 'Galería', '', url='/archivo', file='archivo.html')
 
 M = 'pizzas-por-mayor'
 reg(M, 'Pizzas por mayor', 'Pizzas congeladas por mayor', f'{MAYOR_TXT} c/u desde {MIN_MAY} unidades. Listas y selladas, no son prepizzas.')
@@ -213,7 +216,7 @@ def nav(active=''):
       </a>
       <ul class="nav__links">
         {lis}
-        <li><a href="/cotizar.html" class="btn btn-primary">Cotizar</a></li>
+        <li><a href="/cotizar" class="btn btn-primary">Cotizar</a></li>
       </ul>
       <button class="hamburger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
@@ -339,7 +342,7 @@ def plans(lead='mayor', title='Precios por cantidad', sub=None, alt=False, tipo=
             <li>Una persona que hornea y sirve</li>
             <li>Combina los sabores que quieras</li>
           </ul>
-          <a href="/cotizar.html{qs(modalidad='servicio', tipo=tipo)}" class="btn btn-dark btn-block">Cotizar con horno y pizzero</a>
+          <a href="/cotizar{qs(modalidad='servicio', tipo=tipo)}" class="btn btn-dark btn-block">Cotizar con horno y pizzero</a>
           {more('pizzas-con-horno-para-eventos', 'Servicio de pizzas con horno y pizzero')}
         </article>'''
     may = f'''
@@ -355,7 +358,7 @@ def plans(lead='mayor', title='Precios por cantidad', sub=None, alt=False, tipo=
             <li>6 sabores para combinar en el pedido</li>
             <li>Envío incluido en el sector oriente de Santiago</li>
           </ul>
-          <a href="/cotizar.html{qs(modalidad='selladas', pizzas=MIN_MAY, tipo=tipo or ('' if evento else 'Compra por mayor'))}" class="btn btn-primary btn-block">Cotizar pizzas selladas</a>
+          <a href="/cotizar{qs(modalidad='selladas', pizzas=MIN_MAY, tipo=tipo or ('' if evento else 'Compra por mayor'))}" class="btn btn-primary btn-block">Cotizar pizzas selladas</a>
           {more('pizzas-congeladas-para-eventos', 'Pizzas congeladas para eventos') if evento else more(M, 'Pizzas congeladas por mayor')}
         </article>'''
     cards = serv + may if lead == 'servicio' else may + serv
@@ -426,7 +429,7 @@ def calc(alt=False, title='¿Cuántas pizzas necesito?', value=50):
             <div class="calc__row"><span>Con horno y pizzero</span><strong id="calc-servicio">—</strong></div>
             <div class="calc__row"><span>Pizzas selladas</span><strong id="calc-selladas">—</strong></div>
           </div>
-          <a href="/cotizar.html" id="calc-link" data-calc-link class="btn btn-primary btn-block">Cotizar esta cantidad →</a>
+          <a href="/cotizar" id="calc-link" data-calc-link class="btn btn-primary btn-block">Cotizar esta cantidad →</a>
         </div>
       </div>''', alt=alt, id_='calculadora')
 
@@ -439,7 +442,7 @@ def cards(slugs, title, eyebrow='Según tu evento', alt=False, descs=None, cta_c
     pool = [s for s in slugs if s != CUR]
     html_cards = ''.join(f'<a class="use fade-up" href="{U(s)}"><h3>{PAGES[s]["anchor"]}</h3><p>{descs.get(s, PAGES[s]["desc"])}</p></a>' for s in pool)
     if cta_card and len(pool) % 3:
-        html_cards += '<a class="use use--cta fade-up" href="/cotizar.html"><h3>Cotizar</h3><p>¿No sabes cuál elegir? Cotiza y en la llamada te recomendamos la mejor opción.</p></a>'
+        html_cards += '<a class="use use--cta fade-up" href="/cotizar"><h3>Cotizar</h3><p>¿No sabes cuál elegir? Cotiza y en la llamada te recomendamos la mejor opción.</p></a>'
     return sec(shead(eyebrow, title) + f'\n      <div class="uses">{html_cards}</div>', alt=alt)
 
 def cta(title='¿Cuántas pizzas necesitas?', text='Cotiza en 2 minutos, ve el precio al instante y te llamamos para afinar los detalles.', calc_link=False, label='Cotizar ahora →', **q):
@@ -450,7 +453,7 @@ def cta(title='¿Cuántas pizzas necesitas?', text='Cotiza en 2 minutos, ve el p
       <h2>{title}</h2>
       <p>{text}</p>
       <div class="cta-band__btns">
-        <a href="/cotizar.html{qs(**q)}" class="btn btn-primary"{attr}>{label}</a>
+        <a href="/cotizar{qs(**q)}" class="btn btn-primary"{attr}>{label}</a>
         <a href="https://wa.me/{WA}" target="_blank" rel="noopener" class="btn btn-light">Escribir por WhatsApp</a>
       </div>
     </div>
@@ -473,7 +476,7 @@ def hero(h1, lead, eyebrow, image, alt, q=None, second=('Ver precios', '#modalid
         <p class="hero__lead">{lead}</p>
         {notice}
         <div class="hero__btns">
-          <a href="/cotizar.html{qs(**q)}" class="btn btn-primary">{cta_label}</a>
+          <a href="/cotizar{qs(**q)}" class="btn btn-primary">{cta_label}</a>
           {sec_btn}
         </div>
         <ul class="hero__facts">{fl}</ul>
@@ -577,8 +580,8 @@ def compra_mensual(alt=False, tipo='Compra por mayor', title='Compra mensual', m
       <div class="fade-up"><span class="eyebrow">Para negocios</span><h2>{title}</h2><div class="prose" style="margin-top:1.2rem"><p>{COMPRA_MENSUAL}</p></div></div>
       <div class="fade-up" id="muestras" style="margin-top:2.6rem"><h2>{muestras_title}</h2><div class="prose" style="margin-top:1.2rem"><p>{MUESTRAS}</p></div>
         <div class="b2b-actions">
-          <a href="/cotizar.html{qs(**Q_MUESTRAS(tipo))}" class="btn btn-primary">{cta_label}</a>
-          <a href="/cotizar.html{qs(modalidad='selladas', tipo=tipo)}" class="btn btn-ghost">Cotizar compra mensual</a>
+          <a href="/cotizar{qs(**Q_MUESTRAS(tipo))}" class="btn btn-primary">{cta_label}</a>
+          <a href="/cotizar{qs(modalidad='selladas', tipo=tipo)}" class="btn btn-ghost">Cotizar compra mensual</a>
         </div>
       </div>
     </div>
@@ -609,11 +612,14 @@ def landing(title, desc, kw, hero_html, sections, faqs, products=('mayor', 'serv
     CHECKS.append((slug, kw))
 
 WRITTEN = {}
+CHANGED = {}
 
 def write(slug, content):
     url = U(slug)
-    path = 'index.html' if url == '/' else (url.strip('/') if url.endswith('.html') else url.strip('/') + '/index.html')
+    path = PAGES[slug].get('file') or ('index.html' if url == '/' else url.strip('/') + '/index.html')
     os.makedirs(os.path.dirname(WEB + path), exist_ok=True)
+    viejo = open(WEB + path, encoding='utf-8').read() if os.path.exists(WEB + path) else None
+    CHANGED[slug] = viejo != content   # para que el sitemap solo cambie la fecha de lo que cambió
     with open(WEB + path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(content)
     WRITTEN[slug] = content
@@ -645,8 +651,8 @@ index = head('Pizzas congeladas por mayor en Santiago | $4.350 + IVA',
         <h1>Pizzas congeladas por mayor para <em>hoteles, restaurantes y casinos</em></h1>
         <p class="hero__lead">Pizzas listas para hornear, selladas y congeladas, a <strong>{MAYOR_TXT}</strong> cada una desde {MIN_MAY} unidades. El envío va incluido en {COMUNAS_TXT}. Para otras comunas de la Región Metropolitana, cotizamos el despacho.</p>
         <div class="hero__btns">
-          <a href="/cotizar.html{qs(**Q_MUESTRAS())}" class="btn btn-primary">Pedir muestras</a>
-          <a href="/cotizar.html{qs(modalidad='selladas', tipo='Compra por mayor')}" class="btn btn-ghost">Cotizar compra mensual</a>
+          <a href="/cotizar{qs(**Q_MUESTRAS())}" class="btn btn-primary">Pedir muestras</a>
+          <a href="/cotizar{qs(modalidad='selladas', tipo='Compra por mayor')}" class="btn btn-ghost">Cotizar compra mensual</a>
           <a href="https://wa.me/{WA}?text=Hola%20Roble%20Pizzas%2C%20quiero%20comprar%20pizzas%20por%20mayor" target="_blank" rel="noopener" class="btn btn-wsp">{WSP_SVG} WhatsApp</a>
         </div>
         <ul class="hero__facts"><li>{MAYOR_TXT} desde {MIN_MAY}</li><li>Envío incluido en el sector oriente</li><li>7 min de horno, 6 porciones</li></ul>
@@ -689,7 +695,7 @@ landing('Pizzas congeladas por mayor | $4.350 + IVA desde 40',
     hero('Pizzas congeladas <em>por mayor</em> en Santiago',
          f'Vendemos pizzas congeladas por mayor en Santiago para hoteles, restaurantes y casinos, a <strong>{MAYOR_TXT}</strong> cada una ({MAYOR_CON_IVA} con IVA) desde {MIN_MAY} unidades. Listas, selladas y para hornear en 7 minutos en cualquier horno, en 6 sabores. {ENVIO}',
          'Venta por mayor', 'tabla-capresse-mechada-ancho.webp', 'Muchas porciones de pizza rectangular Capresse y Mechada sobre una tabla',
-         q=dict(modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor'), second=('Pedir muestras', '/cotizar.html' + qs(**Q_MUESTRAS())), notice=NO_PREPIZZA, mayor=True,
+         q=dict(modalidad='selladas', pizzas=MIN_MAY, tipo='Compra por mayor'), second=('Pedir muestras', '/cotizar' + qs(**Q_MUESTRAS())), notice=NO_PREPIZZA, mayor=True,
          cta_label=f'Cotizar {MIN_MAY} pizzas →', facts=(f'{MAYOR_TXT} c/u', f'Desde {MIN_MAY} unidades', f'Porción a {clp(P_MAY / PORC)} + IVA', 'Envío incluido en el sector oriente')),
     [text_section('Para quién', '¿Para quién son nuestras pizzas congeladas por mayor?', f'''
           <ul class="checklist">
@@ -1305,9 +1311,12 @@ landing('Pizzas para eventos masivos en Santiago | Roble Pizzas',
 # ───────────────────────── GUÍAS ─────────────────────────
 
 begin(G)
-qty_rows = [(f'{g} personas', f'{npz(g)} pizzas', f'≈{miles(npz(g) * PORC)}') for g in (20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500)]
+qty_rows = [(f'{g} personas', f'{npz(g)} pizzas', f'≈{miles(npz(g) * PORC)}') for g in (5, 7, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500)]
+# Pizza familiar redonda de 8 trozos, 3 trozos por adulto (regla habitual; hacia arriba).
+redondas = lambda g: -(-g * 3 // 8)
+round_rows = [(f'{g} personas', f'{redondas(g)} pizzas', f'{g * 3}') for g in (5, 7, 10, 15, 20, 25, 30, 40, 50)]
 landing('¿Cuántas pizzas por persona? Calculadora | Roble Pizzas',
-    'Cuántas pizzas por persona necesitas: cada pizza rinde 6 porciones y calculamos 4 por persona más un margen. Para 100 personas, mínimo 70 pizzas.',
+    'Cuántas pizzas por persona: tabla de 5 a 500 invitados y calculadora. Cada pizza rinde 6 porciones; calculamos 4 por persona más un margen.',
     'cuantas pizzas por persona',
     hero('¿Cuántas pizzas <em>por persona</em>?',
          '¿Cuántas pizzas por persona necesitas para tu evento? Cada pizza de 14×34 cm rinde 6 porciones; calculamos 4 porciones por persona más un margen: 0,7 pizzas por invitado. Para 100 personas, mínimo 70 pizzas.',
@@ -1317,6 +1326,9 @@ landing('¿Cuántas pizzas por persona? Calculadora | Roble Pizzas',
      table_section('Tabla rápida', 'Cuántas pizzas por persona: tabla según invitados', RULE, simple_table(
          ('Invitados', 'Pizzas mínimas', 'Porciones'), qty_rows,
          f'El pedido mínimo es de {MIN_MAY} pizzas selladas o {MIN_SERV} con horno y pizzero. Precios en {A("pizza-party-precios", "precios de pizza party")}.'), alt=True),
+     table_section('Pizza redonda', '¿Y si son pizzas familiares redondas?', 'Si vas a pedir pizzas familiares redondas de 8 trozos, la regla habitual es 3 trozos por adulto. Es una estimación: con niños o con más comida en la mesa, alcanza con menos.', simple_table(
+         ('Personas', 'Pizzas familiares (8 trozos)', 'Trozos'), round_rows,
+         f'Nuestras pizzas son rectangulares de 14×34 cm y rinden {PORC} porciones; por eso la tabla de arriba usa otra cuenta. Vendemos desde {MIN_SERV} pizzas: para un grupo chico, usa esta tabla en tu pizzería de siempre.')),
      tips('Por qué calculamos así', 'Mejor que sobre a que falte', [
          ('4 porciones por persona', 'Es lo que come una persona en un evento cuando la pizza es protagonista.'),
          ('Siempre con margen', 'Sumamos pizzas para los que repiten y para que nadie se quede sin su porción.'),
@@ -1325,7 +1337,12 @@ landing('¿Cuántas pizzas por persona? Calculadora | Roble Pizzas',
      cards(GUIAS[1:] + ['pizzas-eventos-masivos'], 'Ejemplos con cantidades y precios', eyebrow='Guías', alt=True),
      plans()],
     [('¿Cuántas porciones tiene una pizza?', 'Cada pizza rectangular de 14×34 cm rinde 6 porciones.'),
+     ('¿Cuántas pizzas necesito para 7 personas?', f'{npz(7)} pizzas rectangulares de 14×34 cm ({npz(7) * PORC} porciones) o {redondas(7)} pizzas familiares redondas de 8 trozos.'),
+     ('¿Cuántas pizzas necesito para 15 personas?', f'{npz(15)} pizzas rectangulares de 14×34 cm ({npz(15) * PORC} porciones) o {redondas(15)} pizzas familiares redondas de 8 trozos.'),
+     ('¿Cuántas pizzas necesito para 20 personas?', f'{npz(20)} pizzas rectangulares de 14×34 cm ({npz(20) * PORC} porciones) o {redondas(20)} pizzas familiares redondas de 8 trozos.'),
+     ('¿Cuántas pizzas necesito para 25 personas?', f'{npz(25)} pizzas rectangulares de 14×34 cm ({npz(25) * PORC} porciones) o {redondas(25)} pizzas familiares redondas de 8 trozos.'),
      ('¿Cuántas pizzas necesito para 30 personas?', f'Mínimo {npz(30)} pizzas. Ojo: el pedido mínimo es de {MIN_MAY} pizzas selladas o {MIN_SERV} con horno y pizzero.'),
+     ('¿Cuántas pizzas necesito para 40 personas?', f'Mínimo {npz(40)} pizzas ({npz(40) * PORC} porciones). Con horno y pizzero el pedido parte en {MIN_SERV} pizzas, así que quedas con margen.'),
      ('¿Cuántas pizzas necesito para 50 personas?', f'Mínimo {npz(50)} pizzas.'),
      ('¿Cuántas pizzas necesito para 100 personas?', f'Mínimo {npz(100)} pizzas.'),
      ('¿Por qué recomiendan más pizzas que otros cálculos?', 'Porque en un evento es peor que falte. Calculamos 4 porciones por persona y le sumamos un margen; si compras pizzas selladas, las que no hornees se guardan congeladas.')],
@@ -1402,7 +1419,7 @@ nos = head('Nosotros | Roble Pizzas, pizzas por cantidad en Santiago',
           <p>Con Roble Pizzas he estado en cumpleaños, matrimonios y eventos de empresa. Lo que más aprendí ahí es que en un evento la comida tiene que ser rica, llegar a tiempo y funcionar sin que el anfitrión tenga que preocuparse.</p>
           <p>Por eso hoy trabajamos con las pizzas de <strong>Come Salvaje</strong>: un producto consistente, fácil de hornear y pensado para volumen. Nosotros ponemos lo que sabemos hacer: la planificación, el horno, el servicio y el trato directo contigo.</p>
         </div>
-        <div style="margin-top:2rem"><a href="/cotizar.html" class="btn btn-primary">Cotizar →</a></div>
+        <div style="margin-top:2rem"><a href="/cotizar" class="btn btn-primary">Cotizar →</a></div>
       </div>
       <div class="media-card media-card--45 fade-up">{img('equipo-roble-evento.webp', 'Equipo de Roble Pizzas sirviendo en un evento')}</div>
     </div>
@@ -1598,8 +1615,15 @@ write('cotizar', cot)
 # ───────────────────────── sitemap / robots / manifest ─────────────────────────
 prio = {'index': '1.0', M: '0.9', E: '0.9', 'cotizar': '0.8'}
 urls = [s for s in WRITTEN if CONFIRMADO.get(s) is not False]
+_sm_prev = open(WEB + 'sitemap.xml', encoding='utf-8').read() if os.path.exists(WEB + 'sitemap.xml') else ''
+PREV_MOD = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', _sm_prev))
+def lastmod(s):
+    """Fecha real del último cambio: hoy si la página cambió; si no, la que ya tenía en el sitemap."""
+    if CHANGED.get(s, True): return TODAY
+    u = SITE + U(s)
+    return PREV_MOD.get(u) or PREV_MOD.get(u + '.html') or TODAY
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-    f'  <url><loc>{SITE}{U(s)}</loc><lastmod>{TODAY}</lastmod><priority>{prio.get(s, "0.5" if s in ("nosotros", "archivo") else "0.7")}</priority></url>\n' for s in urls) + '</urlset>\n'
+    f'  <url><loc>{SITE}{U(s)}</loc><lastmod>{lastmod(s)}</lastmod><priority>{prio.get(s, "0.5" if s in ("nosotros", "archivo") else "0.7")}</priority></url>\n' for s in urls) + '</urlset>\n'
 with open(WEB + 'sitemap.xml', 'w', encoding='utf-8', newline='\n') as f: f.write(sm)
 with open(WEB + 'robots.txt', 'w', encoding='utf-8', newline='\n') as f: f.write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 with open(WEB + 'site.webmanifest', 'w', encoding='utf-8', newline='\n') as f:
@@ -1673,7 +1697,7 @@ for slug, content in WRITTEN.items():
     for href in re.findall(r'href="(/[^"#?]*)', content):
         target = href.lstrip('/')
         target = target + 'index.html' if (target == '' or target.endswith('/')) else target
-        if not os.path.exists(WEB + target): problems.append(f'{slug}: enlace roto {href}')
+        if not os.path.exists(WEB + target) and not os.path.exists(WEB + target + '.html'): problems.append(f'{slug}: enlace roto {href}')
 for slug, kw in CHECKS:
     c = WRITTEN[slug]
     k = norm(kw)
