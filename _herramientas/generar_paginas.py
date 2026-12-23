@@ -776,7 +776,7 @@ landing('Pizzas congeladas por mayor | Desde $4.600 + IVA',
      FAQ_B2B[1],
      FAQ_B2B[2],
      ('¿Puedo mezclar sabores en un pedido?', 'Sí. Puedes pedir un surtido a tu gusto, eligiendo cuántas pizzas de cada sabor, o un aleatorio equitativo entre los 6 sabores.'),
-     ('¿Tienen precio para compras recurrentes?', 'Los precios publicados son referenciales. Si compras todos los meses o en volúmenes grandes, cuéntanos en la cotización y lo conversamos en la llamada.'),
+     ('¿Tienen precio para compras recurrentes?', f'Sí: si compras {CONSTANTE}, pagas {MAYOR_TXT} por pizza y el despacho va incluido en el sector oriente. Para volúmenes grandes, cuéntanos en la cotización y lo conversamos en la llamada.'),
      ('¿Cómo se paga?', 'Se reserva con un anticipo del 40% y el saldo se paga antes de la entrega.')],
     products=('mayor',),
     cta_html=cta('Cotiza tus pizzas congeladas por mayor', f'{DOS_PRECIOS}. Pide muestras o cotiza tu compra. {ENVIO}', **Q_MUESTRAS()))
