@@ -31,7 +31,9 @@ window.ROBLE = {
   //   ocasional: compra puntual, también para eventos ($6.545 con IVA)
   // Si cambian estos precios, cámbialos también en el generador (P_MAY, P_OCA, MIN_MAY).
   porMayor: { constante: 4600, ocasional: 5500, minimo: 40, iva: 0.19 },
-  // Comunas con envío incluido; el resto de la RM se cotiza. Si cambian, cámbialas también en el generador (COMUNAS_ENVIO).
+  // Despacho en las comunas de abajo: incluido en compra constante; en compra ocasional, este valor neto (+ IVA) por pedido.
+  despacho: 5000,
+  // Comunas del sector oriente con despacho; el resto de la RM se cotiza. Si cambian, cámbialas también en el generador (COMUNAS_ENVIO).
   comunasEnvio: ['Las Condes', 'Vitacura', 'Lo Barnechea', 'Providencia', 'La Reina', 'Ñuñoa'],
   // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
   // (100 personas → mínimo 70 pizzas). Si lo cambias, cámbialo también en el generador (npz).
@@ -49,11 +51,12 @@ window.ROBLE.recomendar = invitados =>
 window.ROBLE.normalizar = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Total de un pedido de pizzas selladas (+ IVA) según cantidad y tipo de compra ('constante' u 'ocasional').
+// despacho: valor neto que se suma al pedido (0 si va incluido o se cotiza aparte).
 // Con servicio (pizzero, horno, gas y garzón) no hay precio publicado: aCotizar = true.
-window.ROBLE.cotizar = (mod, n, compra = 'ocasional') => {
+window.ROBLE.cotizar = (mod, n, compra = 'ocasional', despacho = 0) => {
   const R = window.ROBLE;
   if (mod !== 'selladas') return { aCotizar: true };
-  const precio = R.porMayor[compra], neto = n * precio, iva = Math.round(neto * 19 / 100);
+  const precio = R.porMayor[compra], neto = n * precio + despacho, iva = Math.round(neto * 19 / 100);
   return { precioTxt: R.formatCLP(precio) + ' + IVA', neto, iva, total: neto + iva };
 };
 

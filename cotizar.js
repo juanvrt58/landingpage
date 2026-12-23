@@ -127,11 +127,14 @@
     $('send').hidden = false;
   }
 
-  // Envío: incluido en las comunas de R.comunasEnvio; en el resto de la RM, a cotizar.
+  // Despacho en las comunas de R.comunasEnvio: incluido en compra constante y R.despacho + IVA en compra ocasional.
+  // En el resto de la RM, y con servicios, a cotizar.
+  const enSectorOriente = () => { const c = R.normalizar($('comuna').value); return !!c && R.comunasEnvio.some(x => R.normalizar(x) === c); };
+  const despacho = () => modalidad() === 'selladas' && compra() === 'ocasional' && enSectorOriente() ? R.despacho : 0;
   const envio = () => {
-    const c = R.normalizar($('comuna').value);
-    if (!c) return '';
-    return R.comunasEnvio.some(x => R.normalizar(x) === c) ? 'Incluido' : 'A cotizar';
+    if (!$('comuna').value.trim()) return '';
+    if (modalidad() !== 'selladas' || !enSectorOriente()) return 'A cotizar';
+    return despacho() ? `${R.formatCLP(R.despacho)} + IVA` : 'Incluido';
   };
 
   function actualizar() {
@@ -147,7 +150,7 @@
     estadoSabores();
 
     const n = qtyEfectiva();
-    const c = R.cotizar(modalidad(), n, compra());
+    const c = R.cotizar(modalidad(), n, compra(), despacho());
     // Con servicios no hay precio publicado: el resumen dice «A cotizar».
     ['r-precio-row', 'r-neto-row', 'r-iva-row', 'r-pay'].forEach(id => { $(id).hidden = !!c.aCotizar; });
     $('r-serv-row').hidden = !c.aCotizar;
@@ -159,10 +162,11 @@
     $('r-negocio').textContent = $('negocio').value.trim() || '—';
     $('r-mensual').textContent = mensual() ? `${mensual()} pizzas` : '—';
     $('r-muestras').textContent = $('muestras').value;
-    $('r-envio').textContent = envio() || '—';
+    $('r-envio').textContent = envio() || 'Según comuna';
     $('r-qty').textContent = `${n} pizzas · ≈${n * R.porcionesPorPizza} porciones`;
     $('r-total').textContent = $('m-total').textContent = c.aCotizar ? 'A cotizar' : R.formatCLP(c.total);
-    $('r-total-sub').textContent = m.incluye + (modalidad() === 'selladas' && $('horno').checked ? ' · + horno a cotizar' : '');
+    $('r-total-sub').textContent = m.incluye + (modalidad() === 'selladas' && $('horno').checked ? ' · + horno a cotizar' : '') +
+      (modalidad() === 'selladas' && (!envio() || envio() === 'A cotizar') ? ' · no incluye despacho' : '');
     if (c.aCotizar) return;
     $('r-precio').textContent = c.precioTxt;
     $('r-neto').textContent = R.formatCLP(c.neto);
@@ -265,7 +269,7 @@
 
     const m = M();
     const n = qtyEfectiva();
-    const c = R.cotizar(modalidad(), n, compra());
+    const c = R.cotizar(modalidad(), n, compra(), despacho());
     const conHorno = modalidad() === 'selladas' && $('horno').checked;
     const dir = $('direccion').value.trim();
     const coment = $('comentarios').value.trim();
@@ -296,7 +300,7 @@
       ...(c.aCotizar ? ['💰 *Total:* a cotizar'] : [
         `💵 *Precio por pizza:* ${c.precioTxt}`,
         `🧮 *Neto:* ${R.formatCLP(c.neto)} + IVA ${R.formatCLP(c.iva)}`,
-        `💰 *Total referencial con IVA:* ${R.formatCLP(c.total)}${conHorno ? ' + horno a cotizar' : ''}`,
+        `💰 *Total referencial con IVA:* ${R.formatCLP(c.total)}${conHorno ? ' + horno a cotizar' : ''}${envio() === 'A cotizar' ? ' + despacho a cotizar' : ''}`,
         `💳 *Anticipo 40%:* ${R.formatCLP(c.total * R.anticipo)}`]), '',
       `☎️ *Prefiero que me llamen:* ${$('horario').value}`,
       coment ? `📝 *Comentarios:* ${coment}` : null, '',
