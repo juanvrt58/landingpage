@@ -15,10 +15,18 @@
   const flvRows = [...document.querySelectorAll('.q-flavor')];
   const flvInputs = flvRows.map(r => r.querySelector('input'));
   let qtyTouched = false;
+  let compraTouched = false;
 
   const modalidad = () => document.querySelector('input[name="modalidad"]:checked').value;
   const modoSabores = () => document.querySelector('input[name="flv-mode"]:checked').value;
   const M = () => R.modalidades[modalidad()];
+  // Tipo de compra de las pizzas selladas: 'constante' (40 o más por semana o mes) u 'ocasional'. Define el precio.
+  // Un negocio que declara menos de 40 pizzas al mes no alcanza la compra constante.
+  const pocasAlMes = () => esNegocio() && mensual() > 0 && mensual() < R.porMayor.minimo;
+  const compraElegida = () => document.querySelector('input[name="compra"]:checked').value;
+  const compra = () => pocasAlMes() ? 'ocasional' : compraElegida();
+  const marcarCompra = v => { document.querySelector(`input[name="compra"][value="${v}"]`).checked = true; };
+  const compraTxt = () => compra() === 'constante' ? 'Compra constante (semanal o mensual)' : 'Compra ocasional';
   // Tipos de negocio (hotel, restaurante, cafetería…): piden datos del negocio en vez de fecha e invitados.
   const esNegocio = () => { const o = $('tipo').selectedOptions[0]; return !!o && o.hasAttribute('data-negocio'); };
   // Negocios con pizzas selladas compran por mayor: el mínimo es el del precio mayorista.
@@ -40,6 +48,10 @@
   }
   if (/^s[ií]$/i.test(params.get('muestras') || '')) $('muestras').value = 'Sí';
   if (esNegocio() && !params.get('modalidad')) document.querySelector('input[name="modalidad"][value="selladas"]').checked = true;
+  if (['constante', 'ocasional'].includes(params.get('compra'))) { marcarCompra(params.get('compra')); compraTouched = true; }
+  // Sin elección previa: un negocio parte como compra constante y un evento, como ocasional.
+  const autoCompra = () => { if (!compraTouched) marcarCompra(esNegocio() ? 'constante' : 'ocasional'); };
+  autoCompra();
   if (params.get('pizzas')) {
     const p = parseInt(params.get('pizzas'), 10);
     if (p > 0) { qtyInput.value = p; qtyTouched = true; }
@@ -81,17 +93,18 @@
     if (esNegocio()) {
       const pm = R.porMayor;
       box.innerHTML = modalidad() === 'selladas'
-        ? `Precio por mayor desde <strong>${pm.minimo} pizzas</strong>: ${R.formatCLP(pm.precio)} + IVA c/u (${R.formatCLP(pm.precio * (1 + pm.iva))} con IVA). Cada pizza rinde 6 porciones.`
-        : 'Para compras de negocio te recomendamos pizzas selladas: desde ' + pm.minimo + ' pizzas pagas precio por mayor.';
+        ? `${compraTxt()}: <strong>${R.formatCLP(pm[compra()])} + IVA c/u</strong> (${R.formatCLP(pm[compra()] * (1 + pm.iva))} con IVA), desde ${pm.minimo} pizzas. Cada pizza rinde 6 porciones.` +
+          (compraElegida() === 'constante' && pocasAlMes() ? ` <strong>Ojo:</strong> la compra constante es desde ${pm.minimo} pizzas al mes; con menos, calculamos como compra ocasional.` : '')
+        : `Para compras de negocio te recomendamos pizzas selladas: si compras ${pm.minimo} o más cada semana o cada mes, pagas ${R.formatCLP(pm.constante)} + IVA c/u.`;
       return 0;
     }
     if (!inv) {
-      box.innerHTML = 'Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde ≈6 porciones.';
+      box.innerHTML = `Pide la cantidad de pizzas que quieras, desde ${minimo()}: no necesitas calcular por persona. Cada pizza de 14×34 cm rinde ≈6 porciones.`;
       return 0;
     }
     const reco = R.recomendar(inv);
     const sugerida = Math.max(reco, minimo());
-    box.innerHTML = `Para <strong>${inv} personas</strong> te sugerimos mínimo <strong>${reco} pizzas</strong> ≈ ${reco * R.porcionesPorPizza} porciones (4 por persona más un margen para que nada falte).` +
+    box.innerHTML = `Como referencia, para <strong>${inv} personas</strong> sugerimos <strong>${reco} pizzas</strong> (≈ ${reco * R.porcionesPorPizza} porciones). Puedes pedir la cantidad que quieras.` +
       (reco < minimo() ? ` El mínimo para esta modalidad es ${minimo()}.` : '') +
       (qty() !== sugerida ? `<br><button type="button" id="use-reco">Usar ${sugerida} pizzas</button>` : '');
     const b = $('use-reco');
@@ -106,21 +119,6 @@
       w.textContent = `El mínimo para ${que} es ${minimo()} pizzas. Calculamos el precio con ${minimo()}.`;
       w.classList.add('show');
     } else w.classList.remove('show');
-  }
-
-  /* ── Precio por mayor: avisa cuánto cuesta llegar al mínimo mayorista con pizzas selladas ── */
-  function upsell(n) {
-    const box = $('upsell');
-    const pm = R.porMayor;
-    if (modalidad() !== 'selladas' || n >= pm.minimo || esNegocio()) { box.hidden = true; return; }
-    const ahora = R.cotizar('selladas', n).total;
-    const cien = R.cotizar('selladas', pm.minimo).total;
-    const extra = cien <= ahora
-      ? `<strong>¡${pm.minimo} pizzas te salen más baratas que tus ${n} actuales!</strong> (${R.formatCLP(ahora)}).`
-      : `Son solo ${R.formatCLP(cien - ahora)} más que tus ${n} pizzas actuales, por ${pm.minimo - n} pizzas extra.`;
-    box.innerHTML = `💡 Desde ${pm.minimo} pizzas pagas precio por mayor: <strong>${R.formatCLP(pm.precio)} + IVA c/u</strong>. ${pm.minimo} pizzas = ${R.formatCLP(cien)} con IVA. ${extra}<br><button type="button" id="use-mayor">Llevar a ${pm.minimo} pizzas</button>`;
-    box.hidden = false;
-    $('use-mayor').onclick = () => { setQty(pm.minimo); ocultarConfirmacion(); };
   }
 
   /* ── Resumen ── */
@@ -141,7 +139,7 @@
     const neg = esNegocio();
     $('fecha-wrap').hidden = $('inv-wrap').hidden = $('r-fecha-row').hidden = $('r-inv-row').hidden = neg;
     ['negocio-wrap', 'mensual-wrap', 'muestras-wrap', 'r-negocio-row', 'r-mensual-row', 'r-muestras-row'].forEach(id => { $(id).hidden = !neg; });
-    $('horno-wrap').hidden = modalidad() !== 'selladas';
+    $('horno-wrap').hidden = $('compra-wrap').hidden = modalidad() !== 'selladas';
     $('r-horno-row').hidden = !(modalidad() === 'selladas' && $('horno').checked);
 
     recomendacion();
@@ -149,12 +147,11 @@
     estadoSabores();
 
     const n = qtyEfectiva();
-    const c = R.cotizar(modalidad(), n);
-    const total = c.total;
-    upsell(n);
-    $('r-neto-row').hidden = $('r-iva-row').hidden = !c.mayor;
-    if (c.mayor) { $('r-neto').textContent = R.formatCLP(c.neto); $('r-iva').textContent = R.formatCLP(c.iva); }
-    $('r-mod').textContent = c.mayor ? 'Pizzas selladas · por mayor' : m.corto;
+    const c = R.cotizar(modalidad(), n, compra());
+    // Con servicios no hay precio publicado: el resumen dice «A cotizar».
+    ['r-precio-row', 'r-neto-row', 'r-iva-row', 'r-pay'].forEach(id => { $(id).hidden = !!c.aCotizar; });
+    $('r-serv-row').hidden = !c.aCotizar;
+    $('r-mod').textContent = c.aCotizar ? m.corto : 'Pizzas selladas · compra ' + compra();
     $('r-evento').textContent = $('tipo').value || '—';
     $('r-fecha').textContent = fmtFecha($('fecha').value) || '—';
     $('r-comuna').textContent = $('comuna').value.trim() || '—';
@@ -164,12 +161,14 @@
     $('r-muestras').textContent = $('muestras').value;
     $('r-envio').textContent = envio() || '—';
     $('r-qty').textContent = `${n} pizzas · ≈${n * R.porcionesPorPizza} porciones`;
-    $('r-precio').textContent = c.precioTxt;
-    $('r-total').textContent = R.formatCLP(total);
-    $('m-total').textContent = R.formatCLP(total);
+    $('r-total').textContent = $('m-total').textContent = c.aCotizar ? 'A cotizar' : R.formatCLP(c.total);
     $('r-total-sub').textContent = m.incluye + (modalidad() === 'selladas' && $('horno').checked ? ' · + horno a cotizar' : '');
-    $('r-ant').textContent = R.formatCLP(total * R.anticipo);
-    $('r-saldo').textContent = R.formatCLP(total * (1 - R.anticipo));
+    if (c.aCotizar) return;
+    $('r-precio').textContent = c.precioTxt;
+    $('r-neto').textContent = R.formatCLP(c.neto);
+    $('r-iva').textContent = R.formatCLP(c.iva);
+    $('r-ant').textContent = R.formatCLP(c.total * R.anticipo);
+    $('r-saldo').textContent = R.formatCLP(c.total * (1 - R.anticipo));
   }
 
   /* ── Eventos ── */
@@ -191,7 +190,9 @@
     if (qty() < minimo()) qtyInput.value = minimo();
     autoQty(); repartir(); actualizar();
   }));
+  document.querySelectorAll('input[name="compra"]').forEach(r => r.addEventListener('change', () => { compraTouched = true; actualizar(); }));
   $('tipo').addEventListener('change', () => {
+    autoCompra();
     // Un negocio compra pizzas selladas por mayor.
     if (esNegocio() && modalidad() === 'servicio') document.querySelector('input[name="modalidad"][value="selladas"]').checked = true;
     if (qty() < minimo()) qtyInput.value = minimo();
@@ -264,8 +265,7 @@
 
     const m = M();
     const n = qtyEfectiva();
-    const c = R.cotizar(modalidad(), n);
-    const total = c.total;
+    const c = R.cotizar(modalidad(), n, compra());
     const conHorno = modalidad() === 'selladas' && $('horno').checked;
     const dir = $('direccion').value.trim();
     const coment = $('comentarios').value.trim();
@@ -288,24 +288,26 @@
       neg ? `🧪 *Quiere muestras:* ${$('muestras').value}` : null,
       `📍 *Lugar:* ${dir ? dir + ', ' : ''}${comuna}`,
       `🚚 *Envío:* ${envio()}`, '',
-      `🔥 *Modalidad:* ${m.nombre}${c.mayor ? ' — precio por mayor' : ''}`,
+      `🔥 *Modalidad:* ${m.nombre}`,
+      c.aCotizar ? '👨‍🍳 *Servicios:* pizzero, horno, gas y garzón (a cotizar)' : `🔁 *Tipo de compra:* ${compraTxt()}`,
       modalidad() === 'selladas' ? `♨️ *Horno:* ${conHorno ? 'Necesito que me faciliten horno(s)' : 'No necesito'}` : null,
       `🍕 *Pizzas:* ${n} (≈${n * R.porcionesPorPizza} porciones)`,
       `🧾 *Sabores:* ${sabores}`, '',
-      `💵 *Precio por pizza:* ${c.precioTxt}`,
-      c.mayor ? `🧮 *Neto:* ${R.formatCLP(c.neto)} + IVA ${R.formatCLP(c.iva)}` : null,
-      `💰 *Total referencial${c.mayor ? ' con IVA' : ''}:* ${R.formatCLP(total)}${conHorno ? ' + horno a cotizar' : ''}`,
-      `💳 *Anticipo 40%:* ${R.formatCLP(total * R.anticipo)}`, '',
+      ...(c.aCotizar ? ['💰 *Total:* a cotizar'] : [
+        `💵 *Precio por pizza:* ${c.precioTxt}`,
+        `🧮 *Neto:* ${R.formatCLP(c.neto)} + IVA ${R.formatCLP(c.iva)}`,
+        `💰 *Total referencial con IVA:* ${R.formatCLP(c.total)}${conHorno ? ' + horno a cotizar' : ''}`,
+        `💳 *Anticipo 40%:* ${R.formatCLP(c.total * R.anticipo)}`]), '',
       `☎️ *Prefiero que me llamen:* ${$('horario').value}`,
       coment ? `📝 *Comentarios:* ${coment}` : null, '',
-      `_Precio referencial. Agendaremos una llamada para revisar los detalles._`
+      c.aCotizar ? '_Quiero que me coticen los servicios para mi evento._' : '_Precio referencial. Agendaremos una llamada para revisar los detalles._'
     ].filter(l => l !== null).join(NL);
 
     $('send').disabled = true;
     const recibido = await R.enviarFormulario({
       nombre, whatsapp: tel, email, tipo: $('tipo').value, negocio: neg ? negocio : '', pizzasAlMes: neg ? mensual() || null : null,
       muestras: neg ? $('muestras').value : '', envio: envio(), fecha: neg ? '' : $('fecha').value, comuna, direccion: dir,
-      invitados: invitados(), modalidad: m.nombre + (c.mayor ? ' (por mayor)' : ''), pizzas: n, sabores, total, neto: c.neto || null, iva: c.iva || null, horno: conHorno, horario: $('horario').value, comentarios: coment
+      invitados: invitados(), modalidad: m.nombre + (c.aCotizar ? ' (a cotizar)' : ' (compra ' + compra() + ')'), pizzas: n, sabores, total: c.total || null, neto: c.neto || null, iva: c.iva || null, horno: conHorno, horario: $('horario').value, comentarios: coment
     });
     $('send').disabled = false;
 

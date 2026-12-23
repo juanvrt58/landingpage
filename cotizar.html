@@ -50,7 +50,7 @@
   </script>
 </head>
 <body class="has-mobilebar">
-  <a class="promo" href="/pizzas-por-mayor/">Pizzas congeladas por mayor: <strong>$4.350 + IVA</strong> c/u desde 40 unidades <span aria-hidden="true">→</span></a>
+  <a class="promo" href="/pizzas-por-mayor/">Pizzas congeladas por mayor: <strong>desde $4.600 + IVA</strong> c/u con compra semanal o mensual <span aria-hidden="true">→</span></a>
   <nav class="nav" aria-label="Principal">
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="Roble Pizzas, inicio">
@@ -70,7 +70,7 @@
       <nav class="breadcrumb" aria-label="Migas de pan"><a href="/">Inicio</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Cotizar</span></nav>
       <span class="eyebrow">Cotizador</span>
       <h1>Cotiza tus pizzas</h1>
-      <p>Elige modalidad, cantidad y sabores. Ves el precio referencial al instante y te llamamos para afinar los detalles.</p>
+      <p>Elige cantidad y sabores. Con pizzas selladas ves el precio al instante; si necesitas servicios, te los cotizamos.</p>
     </div>
   </header>
 
@@ -81,10 +81,19 @@
         <div class="q-card">
           <div class="q-step"><div class="q-step__n">1</div><h2>¿Cómo quieres tus pizzas?</h2></div>
           <div class="q-modes">
-            <label class="q-mode"><input type="radio" name="modalidad" value="servicio" checked>
-              <div class="q-mode__box"><div class="q-mode__title">Con horno y pizzero</div><div class="q-mode__price">$7.500 / pizza · mín. 35</div><div class="q-mode__desc">Llevamos un horno industrial y una persona que hornea y sirve en tu evento.</div></div></label>
-            <label class="q-mode"><input type="radio" name="modalidad" value="selladas">
-              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">$4.350 + IVA / pizza · mín. 40</div><div class="q-mode__desc">Congeladas y selladas, listas en 7 minutos. Precio por mayor: $5.177 con IVA.</div></div></label>
+            <label class="q-mode"><input type="radio" name="modalidad" value="selladas" checked>
+              <div class="q-mode__box"><div class="q-mode__title">Pizzas selladas</div><div class="q-mode__price">Desde $4.600 + IVA / pizza · mín. 40</div><div class="q-mode__desc">Congeladas y selladas, listas en 7 minutos. El precio depende de cada cuánto compras.</div></div></label>
+            <label class="q-mode"><input type="radio" name="modalidad" value="servicio">
+              <div class="q-mode__box"><div class="q-mode__title">¿Necesitas servicios con tus pizzas?</div><div class="q-mode__price">Cotiza con nosotros · mín. 35</div><div class="q-mode__desc">Pizzero, horno, gas y garzón para tu evento. Te enviamos el valor según lo que necesites.</div></div></label>
+          </div>
+          <div id="compra-wrap" style="margin-top:1.4rem" hidden>
+            <h3 id="compra-t" style="font-size:1.05rem;margin-bottom:.7rem">¿Cada cuánto vas a comprar?</h3>
+            <div class="q-modes" role="radiogroup" aria-labelledby="compra-t">
+              <label class="q-mode"><input type="radio" name="compra" value="ocasional" checked>
+                <div class="q-mode__box"><div class="q-mode__title">Compra ocasional</div><div class="q-mode__price">$5.500 + IVA / pizza</div><div class="q-mode__desc">Una sola vez o de vez en cuando, desde 40 pizzas. $6.545 con IVA.</div></div></label>
+              <label class="q-mode"><input type="radio" name="compra" value="constante">
+                <div class="q-mode__box"><div class="q-mode__title">Compra constante</div><div class="q-mode__price">$4.600 + IVA / pizza</div><div class="q-mode__desc">40 pizzas o más cada semana o cada mes. $5.474 con IVA.</div></div></label>
+            </div>
           </div>
           <label class="q-check" id="horno-wrap" hidden><input type="checkbox" id="horno"><div><strong>Necesito que me faciliten horno(s)</strong><span>Lo cotizamos aparte en la llamada, según cantidad y fechas.</span></div></label>
         </div>
@@ -96,7 +105,7 @@
             <div class="field" id="fecha-wrap"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
             <div class="field" id="negocio-wrap" hidden><label for="negocio">Nombre del negocio *</label><input id="negocio" autocomplete="organization" placeholder="Ej: Hotel Las Lilas"></div>
             <div class="field"><label for="comuna">Comuna *</label><input id="comuna" autocomplete="address-level2" placeholder="Ej: Ñuñoa"></div>
-            <div class="field" id="inv-wrap"><label for="invitados">Nº de invitados o personas a atender</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
+            <div class="field" id="inv-wrap"><label for="invitados">Nº de invitados (opcional)</label><input id="invitados" type="number" min="1" inputmode="numeric" placeholder="Ej: 60"></div>
             <div class="field" id="mensual-wrap" hidden><label for="mensual">Pizzas al mes que calculas comprar</label><input id="mensual" type="number" min="1" inputmode="numeric" placeholder="Ej: 120"></div>
             <div class="field" id="muestras-wrap" hidden><label for="muestras">¿Quieres muestras?</label><select id="muestras"><option value="No">No</option><option value="Sí">Sí</option></select></div>
             <div class="field full"><label for="direccion">Dirección</label><input id="direccion" autocomplete="street-address" placeholder="Calle y número (opcional)"></div>
@@ -107,10 +116,9 @@
           <div class="q-step"><div class="q-step__n">3</div><h2>Cantidad de pizzas</h2></div>
           <div class="q-qty">
             <div class="stepper" id="qty-stepper"><button type="button" data-d="-1" aria-label="Una pizza menos">−</button><input type="number" id="qty" inputmode="numeric" aria-label="Cantidad total de pizzas"><button type="button" data-d="1" aria-label="Una pizza más">+</button></div>
-            <div class="q-reco" id="reco">Ingresa tus invitados y te sugerimos una cantidad. Cada pizza de 14×34 cm rinde 6 porciones.</div>
+            <div class="q-reco" id="reco">Pide la cantidad de pizzas que quieras: no necesitas calcular por persona. Cada pizza de 14×34 cm rinde 6 porciones.</div>
           </div>
           <div class="q-warning" id="qty-warn"></div>
-          <div class="q-upsell" id="upsell" hidden></div>
         </div>
 
         <div class="q-card">
@@ -181,13 +189,14 @@
           <div class="q-row" id="r-mensual-row" hidden><span>Pizzas al mes</span><span id="r-mensual">—</span></div>
           <div class="q-row" id="r-muestras-row" hidden><span>Muestras</span><span id="r-muestras">—</span></div>
           <div class="q-row"><span>Pizzas</span><span id="r-qty" class="accent">—</span></div>
-          <div class="q-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
-          <div class="q-row" id="r-neto-row" hidden><span>Neto</span><span id="r-neto">—</span></div>
-          <div class="q-row" id="r-iva-row" hidden><span>IVA 19%</span><span id="r-iva">—</span></div>
+          <div class="q-row" id="r-precio-row"><span>Precio por pizza</span><span id="r-precio">—</span></div>
+          <div class="q-row" id="r-serv-row" hidden><span>Servicios</span><span>Pizzero, horno, gas y garzón</span></div>
+          <div class="q-row" id="r-neto-row"><span>Neto</span><span id="r-neto">—</span></div>
+          <div class="q-row" id="r-iva-row"><span>IVA 19%</span><span id="r-iva">—</span></div>
           <div class="q-row" id="r-horno-row" hidden><span>Horno</span><span>A cotizar en la llamada</span></div>
           <div class="q-total"><div class="q-total__label">Total estimado</div><div class="q-total__value" id="r-total">$—</div><div class="q-total__sub" id="r-total-sub">—</div></div>
-          <div class="q-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
-          <p class="q-disclaimer"><strong>Precio referencial.</strong> Envío incluido en Las Condes, Vitacura, Lo Barnechea, Providencia, La Reina y Ñuñoa. Resto de la RM: despacho a cotizar. Por mayor (desde 40 pizzas selladas): $4.350 + IVA ($5.177 con IVA). Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
+          <div class="q-pay" id="r-pay"><div><small>Anticipo 40%</small><strong id="r-ant">$—</strong></div><div><small>Saldo 60%</small><strong id="r-saldo">$—</strong></div></div>
+          <p class="q-disclaimer"><strong>Precio referencial.</strong> Envío incluido en Las Condes, Vitacura, Lo Barnechea, Providencia, La Reina y Ñuñoa. Resto de la RM: despacho a cotizar. Pizzas selladas: $4.600 + IVA por pizza si compras 40 pizzas o más cada semana o cada mes, y $5.500 + IVA en compras ocasionales desde 40 pizzas. El servicio con pizzero, horno, gas y garzón se cotiza según tu evento, desde 35 pizzas. Al recibir tu cotización agendamos una llamada para afinar cantidades, sabores y logística.</p>
           <p class="form-err" id="q-err" hidden></p>
           <button type="button" class="btn btn-primary btn-block" id="send" style="margin-top:1.2rem">Enviar cotización</button>
           <div class="done-box" id="q-done" hidden>
@@ -230,7 +239,7 @@
 
   <a class="wsp-float" href="https://wa.me/56991999301?text=Hola%20Roble%20Pizzas%2C%20quiero%20cotizar%20pizzas" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
-  <script src="/script.js" defer></script>
-  <script src="/cotizar.js" defer></script>
+  <script src="/script.js?v=20261223f" defer></script>
+  <script src="/cotizar.js?v=20261223f" defer></script>
 </body>
 </html>

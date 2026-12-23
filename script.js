@@ -12,24 +12,25 @@ window.ROBLE = {
   anticipo: 0.4,             // 40% para confirmar la fecha
   porcionesPorPizza: 6,      // pizza 14×34 cm ≈ 6 porciones
   modalidades: {
-    servicio: {
+    servicio: {                // sin precio publicado: se cotiza según el evento
       nombre: 'Servicio con horno y pizzero',
       corto: 'Con horno y pizzero',
-      precio: 7500,
       minimo: 35,
-      incluye: 'Pizzas + horno + una persona que hornea en tu evento'
+      incluye: 'Te enviamos el valor según tu evento'
     },
-    selladas: {                // siempre a precio por mayor (porMayor): neto + IVA
+    selladas: {                // el precio neto (+ IVA) sale de porMayor, según sea compra constante u ocasional
       nombre: 'Pizzas selladas (congeladas)',
       corto: 'Pizzas selladas',
-      precio: 4350,
+      precio: 5500,
       minimo: 40,
       incluye: 'Pizzas congeladas y selladas, listas para hornear en 7 minutos'
     }
   },
-  // Precio por mayor: las pizzas selladas se venden solo así, desde 40 unidades, neto + IVA ($5.177 con IVA).
-  // ($7.500 con horno y pizzero es precio final con IVA incluido.) Si cambia, cámbialo también en el generador (P_MAY, MIN_MAY).
-  porMayor: { precio: 4350, minimo: 40, iva: 0.19 },
+  // Pizzas selladas: se venden desde 40 unidades, a precio neto + IVA.
+  //   constante: compra de 40 pizzas o más cada semana o cada mes ($5.474 con IVA)
+  //   ocasional: compra puntual, también para eventos ($6.545 con IVA)
+  // Si cambian estos precios, cámbialos también en el generador (P_MAY, P_OCA, MIN_MAY).
+  porMayor: { constante: 4600, ocasional: 5500, minimo: 40, iva: 0.19 },
   // Comunas con envío incluido; el resto de la RM se cotiza. Si cambian, cámbialas también en el generador (COMUNAS_ENVIO).
   comunasEnvio: ['Las Condes', 'Vitacura', 'Lo Barnechea', 'Providencia', 'La Reina', 'Ñuñoa'],
   // Cantidad recomendada: 4 porciones por persona + margen = 0,7 pizzas por invitado
@@ -47,14 +48,13 @@ window.ROBLE.recomendar = invitados =>
 // Texto sin tildes, en minúsculas y con espacios simples, para comparar comunas.
 window.ROBLE.normalizar = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-// Total de un pedido según modalidad y cantidad. Desde porMayor.minimo pizzas selladas aplica el precio por mayor (+ IVA).
-window.ROBLE.cotizar = (mod, n) => {
-  const R = window.ROBLE, m = R.modalidades[mod], pm = R.porMayor;
-  if (mod === 'selladas' && n >= pm.minimo) {
-    const neto = n * pm.precio, iva = Math.round(neto * 19 / 100);
-    return { mayor: true, precioTxt: R.formatCLP(pm.precio) + ' + IVA', neto, iva, total: neto + iva };
-  }
-  return { mayor: false, precioTxt: R.formatCLP(m.precio), total: n * m.precio };
+// Total de un pedido de pizzas selladas (+ IVA) según cantidad y tipo de compra ('constante' u 'ocasional').
+// Con servicio (pizzero, horno, gas y garzón) no hay precio publicado: aCotizar = true.
+window.ROBLE.cotizar = (mod, n, compra = 'ocasional') => {
+  const R = window.ROBLE;
+  if (mod !== 'selladas') return { aCotizar: true };
+  const precio = R.porMayor[compra], neto = n * precio, iva = Math.round(neto * 19 / 100);
+  return { precioTxt: R.formatCLP(precio) + ' + IVA', neto, iva, total: neto + iva };
 };
 
 // Valida un RUT chileno (dígito verificador, módulo 11).
@@ -126,20 +126,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const out = {
       pizzas: document.getElementById('calc-pizzas'),
       porciones: document.getElementById('calc-porciones'),
-      servicio: document.getElementById('calc-servicio'),
       selladas: document.getElementById('calc-selladas'),
       links: document.querySelectorAll('[data-calc-link]')
     };
     const update = () => {
       const n = Math.max(0, parseInt(inv.value, 10) || 0);
       const reco = n ? R.recomendar(n) : 0;
-      const ms = R.modalidades.servicio, mv = R.modalidades.selladas;
-      const qS = Math.max(reco, ms.minimo), qV = Math.max(reco, mv.minimo);
+      const mv = R.modalidades.selladas;
+      const qV = Math.max(reco, mv.minimo);
       out.pizzas.textContent = reco || '—';
       out.porciones.textContent = reco ? `≈ ${reco * R.porcionesPorPizza} porciones` : 'Ingresa tus invitados';
-      out.servicio.textContent = reco ? `${R.formatCLP(qS * ms.precio)}${qS > reco ? ` (mín. ${ms.minimo})` : ''}` : '—';
       const cV = R.cotizar('selladas', qV);
-      out.selladas.textContent = reco ? `${R.formatCLP(cV.total)}${cV.mayor ? ' (por mayor, IVA incl.)' : qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
+      out.selladas.textContent = reco ? `${R.formatCLP(cV.total)}${qV > reco ? ` (mín. ${mv.minimo})` : ''}` : '—';
       const href = `/cotizar?invitados=${n || ''}${reco ? `&pizzas=${reco}` : ''}`;
       out.links.forEach(a => { a.href = href; });
     };
